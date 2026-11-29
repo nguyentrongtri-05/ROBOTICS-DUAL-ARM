@@ -1,0 +1,139 @@
+function S = createInitialState(baseDir, jbiFile)
+    % Gioi han khop theo motomini_macro.xacro (deg)
+    S.jointLimitsDeg = [
+        -170.0,  170.0;   % J1 (S)
+         -85.0,   90.0;   % J2 (L)
+         -50.0,   90.0;   % J3 (U)
+        -140.0,  140.0;   % J4 (R)
+         -30.0,  210.0;   % J5 (B)
+        -360.0,  360.0    % J6 (T)
+    ];
+    S.jointNames = {'S (J1)', 'L (J2)', 'U (J3)', 'R (J4)', 'B (J5)', 'T (J6)'};
+    S.jointMaxSpd = [315 315 420 600 600 600];   % deg/s - MotoMINI
+
+    % Vi tri robot & he toa do theo motomini_workcell.xacro
+    S.T_world_r1 = eye(4);
+    S.T_world_r2 = trvec2tform_local([0.58, 0.14, 0.0]) * rotz_tform(pi/2);
+    S.userFrameDef = [220 0 0 30];                % X, Y, Z (mm), Rz (deg)
+    S.T_world_user1 = userFrameFromDef(S.userFrameDef);
+    S.ufTeachPts = nan(3, 3);
+    S.toolOffsetMM = [0 0 50];                    % TOOL#0: dau hut 50 mm duoi tool0
+    S.homeDeg = [0, 15, 25, 0, -10, 0; 0, 15, 25, 0, -10, 0];
+
+    S.qDeg = S.homeDeg;
+    S.rotaryAngleDeg = 0;
+    S.activeRobot = 1;
+    S.coordMode = 'WORLD';
+    S.servoOn = true;
+    S.eStop = false;
+    S.alarm = '';
+    S.mode = 'TEACH';
+    S.cycleMode = '1CYCLE';
+    S.ovrPct = 50;
+    S.spdLevel = 3;
+    S.running = false;
+    S.busy = false;
+    S.holdReq = false;
+
+    % I/O & thanh ghi
+    S.out = false(1, 8);
+    S.inForce = nan(1, 9);       % IN#1..IN#9 (NaN = tu dong theo cam bien)
+    S.doorClosed = true;
+    S.analyzerReady = true;
+    S.regI = zeros(1, 100);
+    S.regB = zeros(1, 100);
+    S.regR = zeros(1, 100);
+    S.regCache = [];
+    S.ioCache = [];
+    S.posVarsP = containers.Map('KeyType', 'char', 'ValueType', 'any');
+    S.varKeys = {};
+    S.shiftOn = false;
+    S.shiftVec = [0; 0; 0];
+    S.runFrame = 'WORLD';
+
+    % Hien thi
+    S.showSafetyGlass = true;
+    S.showFrames = true;
+    S.showPath = true;
+    S.showZone = true;
+    S.trail = {zeros(0, 3), zeros(0, 3)};
+    S.pathPts = zeros(0, 3);
+    S.pathRob = zeros(0, 1);
+    S.orbitOn = false;
+    S.orbitP0 = [0 0];
+    S.orbitV0 = [0 0];
+    S.keyJog = false;
+
+    % Phoi mau, bang tai, khay
+    S.samplePos = [0.22, -0.32, 0.021];
+    S.sampleState = 'conv1';     % conv1 | r1_grip | rotary | r2_grip | conv2 | free | fallen | none
+    S.rackSlots = false(1, 6);   % 6 o khay mau
+    S.rack = struct('state', 'station', 'T', rackPoseAt('station', 0), 'gripT', eye(4));
+                                 % station | r1_grip | r2_grip | drawer | inside | free
+    S.an = struct('state', 'open', 'pos', 0, 't', 0, 'nDone', 0);
+                                 % May PT: open | closing | running | opening; pos 0 = ngan keo ra, 1 = vao
+    S.gripOffset = [0 0 0.028];  % tam mau trong he TCP khi dang hut (ghi lai do lech luc hut)
+    S.places = {};
+    S.conv1StopY = -0.10;
+    S.conv2StopX = 0.64;
+    S.sampleNo = 1;              % so thu tu phoi mau da cap
+    S.sampleGood = true;         % phoi hien tai co nhan ma vach doc duoc
+    S.ngEvery = 5;               % quy luat: phoi thu 5, 10, 15... bi loi nhan
+    S.nextNG = false;            % nut "MAU KE TIEP: LOI NHAN" (tab I/O)
+    S.scan = struct('done', false, 'ok', false);   % ket qua tram quet ma (chot vao IN#9)
+    S.scanX = 0.50;              % vi tri cong quet ma tren Bang tai 2 (m)
+    S.binCount = 0;              % so mau trong thung loai
+    S.convSpeed = 0.15;          % m/s
+    S.lastWorldTic = tic;
+
+    % An toan
+    S.zoneEnable = true;
+    S.zoneCenter = [0.22, 0.26, 0.13];
+    S.zoneSize = [0.20, 0.20, 0.26];
+    S.collEnable = true;
+    S.collClear = 0.005;         % khe ho toi thieu R1-R2 (m)
+    S.envCollEnable = true;      % va cham robot - vat the trong phong
+    S.envTol = 0.0015;           % dung sai ngam (m)
+    S.obstacles = getLabObstacles();
+    S.hitVisible = false;
+
+    % Dong ho mo phong & ghi du lieu
+    S.simTime = 0;
+    S.simDt = 0.02;              % buoc mo phong co dinh 20 ms
+    S.rtFactor = 1;              % 1x, 2x, 5x, Inf (toi da)
+    S.paceTic = tic;
+    S.paceSim0 = 0;
+    S.lastRenderWall = -inf;
+    S.recOn = true;
+    S.rec.nCols = numel(getRecColumns());
+    S.rec.data = nan(10000, S.rec.nCols);
+    S.rec.n = 0;
+    S.lastRun = [];
+
+    % Phong thi nghiem: bai tap, cham diem, loi gia lap
+    S.lab = struct('id', 0, 'startSim', 0, 'startTime', datetime('now'), 'alarms', 0, ...
+        'blocked', 0, 'targetT', eye(4), 'result', {{}}, 'fwdSteps', 0);
+    S.lab3Baseline = 38.1;       % thoi gian chu ky job mau (OVR 100%, dong ho mo phong)
+    S.lab3Target = 32.0;         % muc tieu bai 3 (~84% job mau)
+    S.fault.in1Stuck = false;
+
+    % Job
+    S.jobLines = getDefaultInformProgram();
+    S.jobDir = baseDir;
+    S.jobFile = jbiFile;
+    S.jobName = 'LAB_WORKCELL_AUTO';
+    S.prog = compileJob({});
+    S.cursor = 1;
+    S.ctx = [];
+    S.stack = {};
+    S.pendingCall = [];
+    S.undo = {};
+    S.textMode = false;
+    S.lineEditAuto = '';
+    S.cycleCount = 0;
+    S.cycleSimStart = [];
+    S.lastCycleTime = 0;
+    S.log = {};
+    S.vjTeach = 50;
+    S.vTeach = 150;
+end

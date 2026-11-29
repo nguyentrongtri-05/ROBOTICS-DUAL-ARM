@@ -1,0 +1,9 @@
+function buildLogTab(app, t, ~)
+    app.UI.lstLog = uicontrol('Parent', t, 'Style', 'listbox', 'String', {''}, 'Value', 1, ...
+        'FontName', 'Consolas', 'FontSize', 8.5, ...
+        'BackgroundColor', [0.08 0.08 0.10], 'ForegroundColor', [1.0 0.85 0.80], ...
+        'Units', 'normalized', 'Position', [0.010 0.140 0.980 0.840]);
+    mkBtn(t, 'RESET ALARM', [0.010 0.020 0.320 0.100], [0.55 0.22 0.22], @(src, evt) onResetAlarm(app, src, evt), 8.5);
+    mkBtn(t, 'XOA LOG', [0.340 0.020 0.320 0.100], [0.32 0.36 0.44], @(src, evt) onClearLog(app, src, evt), 8.5);
+    mkBtn(t, 'XUAT LOG (.txt)', [0.670 0.020 0.320 0.100], [0.32 0.36 0.44], @(src, evt) onExportLog(app, src, evt), 8.5);
+end

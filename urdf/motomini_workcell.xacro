@@ -1,0 +1,259 @@
+<?xml version="1.0" ?>
+<robot name="motomini_workcell" xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:include filename="$(find motomini_description)/urdf/motomini_macro.xacro" />
+
+  <link name="world"/>
+
+  <!-- ================================================================== -->
+  <!-- ROBOT 1 (R1 - TRÁI): Đặt tại (X=0.0, Y=0.0, Z=0.0), hướng +X        -->
+  <!-- ================================================================== -->
+  <xacro:motoman_motomini prefix=""/>
+  <joint name="world_to_base" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="vacuum_gripper">
+    <visual>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.012" length="0.05"/></geometry>
+      <material name="dark_grey"><color rgba="0.2 0.2 0.2 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.012" length="0.05"/></geometry>
+    </collision>
+  </link>
+  <joint name="tool0_to_gripper" type="fixed">
+    <parent link="tool0"/>
+    <child link="vacuum_gripper"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="tcp_link"/>
+  <joint name="gripper_to_tcp" type="fixed">
+    <parent link="vacuum_gripper"/>
+    <child link="tcp_link"/>
+    <origin xyz="0 0 0.05" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ================================================================== -->
+  <!-- ROBOT 2 (R2 - TRẠM BĂNG TẢI 2): Đặt tại (X=0.58, Y=0.14, Z=0.0)     -->
+  <!-- Xoay 90 độ (yaw=pi/2) hướng thẳng vào Mâm Xoay & Băng Tải 2        -->
+  <!-- ================================================================== -->
+  <xacro:motoman_motomini prefix="r2_"/>
+  <joint name="world_to_r2_base" type="fixed">
+    <parent link="world"/>
+    <child link="r2_base_link"/>
+    <origin xyz="0.58 0.14 0.0" rpy="0 0 1.5707963267948966"/>
+  </joint>
+
+  <link name="r2_vacuum_gripper">
+    <visual>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.012" length="0.05"/></geometry>
+      <material name="orange_gripper"><color rgba="0.9 0.4 0.1 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.012" length="0.05"/></geometry>
+    </collision>
+  </link>
+  <joint name="r2_tool0_to_gripper" type="fixed">
+    <parent link="r2_tool0"/>
+    <child link="r2_vacuum_gripper"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="r2_tcp_link"/>
+  <joint name="r2_gripper_to_tcp" type="fixed">
+    <parent link="r2_vacuum_gripper"/>
+    <child link="r2_tcp_link"/>
+    <origin xyz="0 0 0.05" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ================================================================== -->
+  <!-- 2 BĂNG TẢI ĐẶT VUÔNG GÓC NHAU (90° L-SHAPE) + ĐĨA XOAY TRỤC A      -->
+  <!-- - Băng tải 1 (conveyor_frame): Dọc trục Y (từ Y=-0.42 đến Y=+0.14) -->
+  <!-- - Đĩa xoay (rotary_table_a): Đặt riêng ở khoảng trống góc vuông    -->
+  <!--   (X=0.22, Y=0.26, mặt trên cao hơn băng tải một chút Z=+0.005)    -->
+  <!-- - Băng tải 2 (conveyor2_frame): Đặt vuông góc dọc trục X           -->
+  <!--   (từ X=0.34 đến X=0.94 tại Y=0.26) -> KHÔNG BAO GIỜ CHỒNG LÊN ĐĨA -->
+  <!-- ================================================================== -->
+  <link name="conveyor_frame">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.14 0.56 0.06"/></geometry>
+      <material name="conveyor_green"><color rgba="0.10 0.52 0.32 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.14 0.56 0.06"/></geometry>
+    </collision>
+  </link>
+  <joint name="world_to_conveyor" type="fixed">
+    <parent link="world"/>
+    <child link="conveyor_frame"/>
+    <origin xyz="0.22 -0.14 -0.03" rpy="0 0 0"/>
+  </joint>
+
+  <link name="conveyor2_frame">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.14 0.60 0.06"/></geometry>
+      <material name="conveyor2_teal"><color rgba="0.08 0.45 0.55 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.14 0.60 0.06"/></geometry>
+    </collision>
+  </link>
+  <joint name="world_to_conveyor2" type="fixed">
+    <parent link="world"/>
+    <child link="conveyor2_frame"/>
+    <!-- Xoay 90 do (yaw = -pi/2) de Bang tai 2 nam VUONG GOC voi Bang tai 1 -->
+    <origin xyz="0.64 0.26 -0.03" rpy="0 0 -1.5707963267948966"/>
+  </joint>
+
+  <!-- Đĩa xoay trung gian Trục A (Đặt gọn trong góc vuông giữa 2 băng tải, không đè lên băng tải) -->
+  <link name="rotary_table_a">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.085" length="0.05"/></geometry>
+      <material name="silver_table"><color rgba="0.82 0.84 0.88 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.085" length="0.05"/></geometry>
+    </collision>
+  </link>
+  <joint name="world_to_rotary_table" type="fixed">
+    <parent link="world"/>
+    <child link="rotary_table_a"/>
+    <origin xyz="0.22 0.26 -0.025" rpy="0 0 0"/>
+  </joint>
+
+  <!-- He toa do USER#1 (user_frame_1): Dat tren mat phang bang tai 1 (Z=0.0) va xoay 30 do -->
+  <link name="user_frame_1"/>
+  <joint name="world_to_user_frame_1" type="fixed">
+    <parent link="world"/>
+    <child link="user_frame_1"/>
+    <origin xyz="0.22 0.0 0.0" rpy="0 0 0.523599"/>
+  </joint>
+
+  <!-- ================================================================== -->
+  <!-- MÔ HÌNH PHÒNG THÍ NGHIỆM NHỎ (SMALL LABORATORY WORKCELL MODEL)     -->
+  <!-- Bàn thí nghiệm, bệ đỡ robot, khay ống nghiệm, máy phân tích,       -->
+  <!-- tủ điều khiển YRC1000micro, cột đèn báo và vách kính an toàn       -->
+  <!-- ================================================================== -->
+
+  <!-- Mặt bàn thí nghiệm (Lab Workbench Top): đỡ toàn bộ hệ thống tại Z=-0.06 -->
+  <link name="lab_table_top">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="1.40 1.10 0.04"/></geometry>
+      <material name="lab_table_grey"><color rgba="0.85 0.87 0.89 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="1.40 1.10 0.04"/></geometry>
+    </collision>
+  </link>
+  <joint name="world_to_lab_table" type="fixed">
+    <parent link="world"/>
+    <child link="lab_table_top"/>
+    <origin xyz="0.42 -0.02 -0.08" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Bệ gá Robot 1 và Robot 2 (Cao 60mm từ mặt bàn Z=-0.06 lên Z=0.0) -->
+  <link name="r1_pedestal">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.09" length="0.06"/></geometry>
+      <material name="pedestal_dark"><color rgba="0.22 0.24 0.28 1.0"/></material>
+    </visual>
+  </link>
+  <joint name="world_to_r1_pedestal" type="fixed">
+    <parent link="world"/>
+    <child link="r1_pedestal"/>
+    <origin xyz="0.0 0.0 -0.03" rpy="0 0 0"/>
+  </joint>
+
+  <link name="r2_pedestal">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.09" length="0.06"/></geometry>
+      <material name="pedestal_dark"><color rgba="0.22 0.24 0.28 1.0"/></material>
+    </visual>
+  </link>
+  <joint name="world_to_r2_pedestal" type="fixed">
+    <parent link="world"/>
+    <child link="r2_pedestal"/>
+    <origin xyz="0.58 0.14 -0.03" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Khay đựng mẫu / ống nghiệm phòng Lab (Lab Sample Rack) trong tầm với R2 -->
+  <link name="lab_sample_rack">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.16 0.12 0.04"/></geometry>
+      <material name="rack_blue"><color rgba="0.18 0.48 0.82 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.16 0.12 0.04"/></geometry>
+    </collision>
+  </link>
+  <joint name="world_to_sample_rack" type="fixed">
+    <parent link="world"/>
+    <child link="lab_sample_rack"/>
+    <origin xyz="0.78 -0.02 -0.04" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Máy phân tích mẫu tự động (Lab Analyzer Machine) ở cuối Băng tải 2 -->
+  <link name="lab_analyzer">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.20 0.26 0.28"/></geometry>
+      <material name="analyzer_white"><color rgba="0.92 0.94 0.96 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.20 0.26 0.28"/></geometry>
+    </collision>
+  </link>
+  <joint name="world_to_lab_analyzer" type="fixed">
+    <parent link="world"/>
+    <child link="lab_analyzer"/>
+    <origin xyz="0.98 0.26 0.08" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Tủ điều khiển Yaskawa YRC1000micro đặt tại góc bàn thí nghiệm -->
+  <link name="yrc1000_controller">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.22 0.18 0.24"/></geometry>
+      <material name="controller_blue"><color rgba="0.12 0.25 0.65 1.0"/></material>
+    </visual>
+  </link>
+  <joint name="world_to_controller" type="fixed">
+    <parent link="world"/>
+    <child link="yrc1000_controller"/>
+    <origin xyz="-0.12 -0.36 0.06" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Cột đèn báo trạng thái phòng thí nghiệm (Signal Tower Light) -->
+  <link name="signal_tower">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.018" length="0.32"/></geometry>
+      <material name="tower_green"><color rgba="0.15 0.80 0.30 1.0"/></material>
+    </visual>
+  </link>
+  <joint name="world_to_signal_tower" type="fixed">
+    <parent link="world"/>
+    <child link="signal_tower"/>
+    <origin xyz="-0.12 0.38 0.10" rpy="0 0 0"/>
+  </joint>
+</robot>

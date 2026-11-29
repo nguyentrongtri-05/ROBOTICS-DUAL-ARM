@@ -1,0 +1,6 @@
+function h = mkBtn(parent, str, pos, bg, cb, fs)
+    if nargin < 6, fs = 8; end
+    h = uicontrol('Parent', parent, 'Style', 'pushbutton', 'String', str, ...
+        'FontSize', fs, 'FontWeight', 'bold', 'BackgroundColor', bg, 'ForegroundColor', 'w', ...
+        'Units', 'normalized', 'Position', pos, 'Callback', cb);
+end
