@@ -26,6 +26,7 @@ function refreshJobList(app)
     end
     app.S.ctx = [];
     app.S.stack = {};
+    resetTasks(app);
     app.S.cycleSimStart = [];
     computePathPreview(app);
     updatePathGraphics(app);

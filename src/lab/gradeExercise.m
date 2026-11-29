@@ -44,7 +44,8 @@ function rows = gradeExercise(app, id)
                 strcmp(lr.mode, 'PLAY') && strcmp(lr.stopReason, 'end')};
             rows(end+1, :) = {'Khong alarm khi chay', sprintf('%d alarm', lr.alarms), lr.alarms == 0};
             pl = lastPlaceOfKind(lr.places, 'rotary');
-            rows(end+1, :) = {'Mau nam tren Truc A', app.S.sampleState, strcmp(app.S.sampleState, 'rotary')};
+            onRot = any(strcmp({app.S.smp.state}, 'rotary'));
+            rows(end+1, :) = {'Mau nam tren Truc A', onOff(onRot, 'rotary', strjoin({app.S.smp.state}, ',')), onRot};
             if isempty(pl)
                 rows(end+1, :) = {'Sai so dat so voi vong muc tieu', 'khong co lan dat len Truc A', 0};
                 rows(end+1, :) = {'Do cao tha mau', '-', 0};

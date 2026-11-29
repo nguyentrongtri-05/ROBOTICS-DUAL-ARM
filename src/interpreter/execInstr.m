@@ -80,6 +80,30 @@ function [res, nextPc, didWork] = execInstr(app, lin, pc, prog)
         return;
     end
 
+    % --- Da nhiem: PSTART / PWAIT ---
+    tok = regexp(u, '^PSTART\s+JOB:(\w+)\s+SUB([12])$', 'tokens', 'once');
+    if ~isempty(tok)
+        if app.S.curTask > 0
+            raiseAlarm(app, 2006, sprintf('PSTART chi dung trong job chinh (dong %04d cua SUB%d)', pc - 1, app.S.curTask));
+            res = 'alarm';
+        elseif ~strcmp(app.S.mode, 'PLAY')
+            showStatus(app, sprintf('[PSTART] TEACH/FWD khong chay task con - bo qua JOB:%s (chay o PLAY).', tok{1}), 'warn');
+        else
+            res = startSubTask(app, tok{1}, str2double(tok{2}), pc);
+        end
+        return;
+    end
+    tok = regexp(u, '^PWAIT\s+SUB([12])$', 'tokens', 'once');
+    if ~isempty(tok)
+        if app.S.curTask > 0
+            raiseAlarm(app, 2006, sprintf('PWAIT chi dung trong job chinh (dong %04d cua SUB%d)', pc - 1, app.S.curTask));
+            res = 'alarm';
+        else
+            res = waitSubTasks(app, str2double(tok{1}));
+        end
+        return;
+    end
+
     % --- Chon robot / he toa do ---
     tok = regexp(u, '^(?:SETROBOT|ROBOT)\s+(\d+)$', 'tokens', 'once');
     if ~isempty(tok)
@@ -112,7 +136,10 @@ function [res, nextPc, didWork] = execInstr(app, lin, pc, prog)
     % --- Thoi gian / I/O ---
     tok = regexp(u, '^TIMER\s+T\s*=\s*([\d\.]+)$', 'tokens', 'once');
     if ~isempty(tok)
-        if ~waitSeconds(app, str2double(tok{1}))
+        if app.S.noBlock
+            app.S.pendingOp = struct('type', 'timer', 't0', app.S.simTime, 'T', str2double(tok{1}), 'offOut', 0);
+            res = 'op';
+        elseif ~waitSeconds(app, str2double(tok{1}))
             res = 'hold';
         end
         return;
@@ -133,6 +160,11 @@ function [res, nextPc, didWork] = execInstr(app, lin, pc, prog)
         n = str2double(tok{1});
         tP = parseNumParam(u, 'T', 0.3);
         setOutput(app, n, true);
+        if app.S.noBlock
+            app.S.pendingOp = struct('type', 'timer', 't0', app.S.simTime, 'T', tP, 'offOut', n);
+            res = 'op';
+            return;
+        end
         waitSeconds(app, tP);
         setOutput(app, n, false);
         return;

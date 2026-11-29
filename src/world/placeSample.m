@@ -1,5 +1,6 @@
-function placeSample(app, rIdx, T_tcp)
-    c = heldCenter(app, T_tcp);
+function placeSample(app, rIdx, T_tcp, k)
+    c = heldCenter(app, T_tcp, k);
+    no = app.S.smp(k).no;
     bottom = c(3) - 0.018;
     [surf, kind, tgt, slot] = findSupport(app, c(1:2));
     drop = max(bottom - surf, 0);
@@ -8,7 +9,7 @@ function placeSample(app, rIdx, T_tcp)
         errXY = norm(c(1:2) - tgt);
     end
     if strcmp(kind, 'bin')
-        app.S.sampleState = 'none';
+        app.S.smp(k) = [];
         app.S.binCount = app.S.binCount + 1;
         rec = struct('t', app.S.simTime, 'kind', kind, 'err', 0, 'drop', drop * 1000, ...
             'ok', true, 'robot', rIdx, 'slot', 0);
@@ -17,7 +18,7 @@ function placeSample(app, rIdx, T_tcp)
             app.S.lastRun.places{end+1} = rec;
         end
         showStatus(app, sprintf('[THUNG LOAI] R%d bo mau #%d vao thung loai (tong %d mau loai).', ...
-            rIdx, app.S.sampleNo, app.S.binCount), 'ok');
+            rIdx, no, app.S.binCount), 'ok');
         return;
     end
     fallen = drop > 0.030 || strcmp(kind, 'rackbusy');
@@ -25,20 +26,19 @@ function placeSample(app, rIdx, T_tcp)
         'rotary', 'Truc A', 'conv1', 'Bang tai 1', 'conv2', 'Bang tai 2', 'free', 'mat ban');
     if fallen
         if strcmp(kind, 'rackbusy'), surf = -0.0245; end
-        app.S.sampleState = 'fallen';
-        app.S.samplePos = [c(1:2), surf + 0.018];
+        app.S.smp(k).state = 'fallen';
+        app.S.smp(k).pos = [c(1:2), surf + 0.018];
     else
         switch kind
             case 'rack'
                 app.S.rackSlots(slot) = true;
-                app.S.sampleState = 'none';
-                app.S.samplePos = [tgt, 0.002];
+                app.S.smp(k).state = 'none';     % mau nam trong khay (ve bang hRackSamples)
             case {'rotary', 'conv1', 'conv2'}
-                app.S.sampleState = kind;
-                app.S.samplePos = [c(1:2), surf + 0.018];
+                app.S.smp(k).state = kind;
+                app.S.smp(k).pos = [c(1:2), surf + 0.018];
             otherwise
-                app.S.sampleState = 'free';
-                app.S.samplePos = [c(1:2), surf + 0.018];
+                app.S.smp(k).state = 'free';
+                app.S.smp(k).pos = [c(1:2), surf + 0.018];
         end
     end
     ok = ~fallen && ~any(strcmp(kind, {'free', 'racktop'})) && drop <= 0.005 && ...
@@ -57,5 +57,8 @@ function placeSample(app, rIdx, T_tcp)
     else
         showStatus(app, sprintf('[DAT MAU - CHUA DAT] R%d -> %s | sai so %.1f mm | tha %.1f mm', rIdx, names.(kind), ...
             errXY * 1000, drop * 1000), 'warn');
+    end
+    if strcmp(app.S.smp(k).state, 'none')
+        app.S.smp(k) = [];
     end
 end

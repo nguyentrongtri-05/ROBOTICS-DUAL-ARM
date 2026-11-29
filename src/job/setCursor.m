@@ -5,6 +5,7 @@ function setCursor(app, i)
     app.UI.lstJob.Value = app.S.cursor;
     app.S.ctx = [];
     app.S.stack = {};
+    resetTasks(app);
     app.S.cycleSimStart = [];
     updateLineEditFromCursor(app);
     updateExecLabel(app, 'CURSOR');

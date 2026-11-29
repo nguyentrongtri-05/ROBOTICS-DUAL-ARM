@@ -26,8 +26,9 @@ function onLabStart(app, ~, ~)
         case 'pick'
             setJobLines(app, ex(k).starter, false);
         case 'cycle'
-            app.S.jobFile = app.jbiFileDefault;
-            setJobLines(app, getDefaultInformProgram(), false);
+            % Bai 3 xuat phat tu ban TUAN TU; sinh vien co the dung PSTART de chay song song
+            app.S.jobFile = fullfile(app.baseDir, 'LAB_WORKCELL_SEQ.JBI');
+            setJobLines(app, getSequentialInformProgram(), false);
             setOverride(app, 100);
         case 'fault'
             setJobLines(app, ex(k).starter, false);

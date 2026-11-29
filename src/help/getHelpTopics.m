@@ -30,7 +30,7 @@ function T = getHelpTopics()
         ''
         'CAC TAB: JOB INFORM (soan va chay job), I/O (dau ra / dau vao, cua an toan), BIEN (bien vi tri C/P, thanh ghi), SETUP (TOOL, USER#1, HOME, an toan), DU LIEU (ghi du lieu, ve do thi, CSV), THI NGHIEM (bai tap cham diem), ALARM / LOG, HUONG DAN.'
         ''
-        'KHONG GIAN 3D: keo chuot = xoay, lan chuot = zoom, double-click = goc ISO. Truc X do, Y xanh la, Z xanh duong. Tick "Duong day diem" de xem quy dao cua job.'
+        'KHONG GIAN 3D: keo chuot = xoay, lan chuot = zoom, double-click = goc ISO. Nut AN PENDANT / phim F2: an Teach Pendant de khung 3D to toan man hinh (bam lai de hien). Truc X do, Y xanh la, Z xanh duong. Tick "Duong day diem" de xem quy dao cua job.'
         }, '', 0);
 
     T(end+1) = topic('TEACH / PLAY & AN TOAN', {
@@ -44,7 +44,7 @@ function T = getHelpTopics()
         ''
         'KHAY & MAY PHAN TICH: khay day 6/6 thi robot hut TAY CAM CAM (thanh mau cam tren khay) de dua khay len NGAN KEO May PT. Hut duoc khi dau hut cham mat tren tay cam (lech ngang <= 5 mm, doc tay cam <= 40 mm, Z -4..+5 mm).'
         'Dat khay dung cho: lech <= 6 mm, xoay <= 5 deg, tha <= 8 mm. PULSE OT#(6) khi khay nam tren ngan keo -> ngan keo dong, may phan tich (IN#8 OFF), xong tra khay rong ra (IN#8 ON). Robot dua khay rong ve tram (IN#6 ON).'
-        'Job mau LAB_WORKCELL_AUTO lam tu dong buoc nay (nhan *RACKFULL, diem P012..P015). Khay bi roi / nam lech: hut lai tay cam hoac bam XOA KHAY LAB (tab I/O).'
+        'Job LAB_R2_SUB (R2, chay song song cung job mau LAB_WORKCELL_AUTO) lam tu dong buoc nay (nhan *RACKFULL, diem P012..P015). Khay bi roi / nam lech: hut lai tay cam hoac bam XOA KHAY LAB (tab I/O).'
         ''
         'TRAM QUET MA VACH (Bang tai 2): mau di qua cong quet -> den tren cong xanh = doc nhan OK (IN#9 ON), do = loi nhan (IN#9 OFF). Ket qua giu toi khi cap phoi moi.'
         'Phoi thu 5, 10, 15... bi loi nhan (nhan mau toi tren than phoi). Nut MAU KE TIEP o tab I/O dat phoi cap tiep theo bi loi de tap.'
@@ -60,7 +60,7 @@ function T = getHelpTopics()
         'USER#1: he toa do gan voi ban lam viec (cai dat o tab SETUP). Bai 1 dung he nay.'
         ''
         'SPD (toc do tay) moi lan bam: INCH 0.2 deg / 0.5 mm, LOW 1 deg / 2 mm, MED 3 deg / 6 mm, HIGH 6 deg / 12 mm. Dung INCH khi tinh chinh.'
-        'Jog phim (tick o khung JOG): 1..6 = truc +, Q W E R T Y = truc -, 7 / U = EXTA +/-, ESC = HOLD.'
+        'Jog phim (tick o khung JOG): 1..6 = truc +, Q W E R T Y = truc -, 7 / U = EXTA +/-, ESC = HOLD. F2 = an/hien Teach Pendant.'
         'HOME POS: dua robot dang chon ve tu the Home.'
         }, '', 0);
 
@@ -110,6 +110,17 @@ function T = getHelpTopics()
         'Dong ho mo phong buoc 20 ms: thoi gian chu ky khong phu thuoc may tinh nhanh hay cham. Tab DU LIEU de chay nhanh 2x / 5x / toi da va ve do thi.'
         }, '', 0);
 
+    T(end+1) = topic('2 ROBOT SONG SONG: PSTART / PWAIT', {
+        'Mot job chay tung dong -> SETROBOT 1 / SETROBOT 2 trong cung job lam 2 robot THAY PHIEN nhau.'
+        'Muon 2 robot lam cung luc: viet job rieng cho R2, job chinh goi PSTART JOB:<TEN> SUB1 -> job do chay SONG SONG tren task con SUB1.'
+        'Task con co con tro, CALL, SETROBOT, UF#, SFTON rieng. Robot ban dau: dong ///GROUP1 RB2 trong file job (mac dinh SUB1 -> R2).'
+        'Dong bo bang bien dung chung: R1 xong viec -> SET B001 1; R2: WAIT B001=1, lam xong -> SET B001 0.'
+        'PWAIT SUB1: job chinh cho SUB1 toi END. Job chinh toi END cung tu cho moi task con.'
+        'Moi robot / Truc A chi do 1 task dieu khien (AL4004). Vung giao thoa Truc A van kiem tra (AL4002): chi bao robot kia SAU KHI da ra khoi vung.'
+        'Task con chi chay o PLAY (TEACH/FWD bo qua PSTART). Dong mau tim duoi tab JOB INFORM hien lenh dang chay cua SUB1.'
+        'Job mau: LAB_WORKCELL_AUTO (R1, job chinh) + LAB_R2_SUB (R2). Ban tuan tu: LAB_WORKCELL_SEQ.'
+        }, 'PSTART JOB:LAB_R2_SUB SUB1', 0);
+
     T(end+1) = topic('MA ALARM THUONG GAP', {
         'AL1001  Cua an toan mo (IN#7 = OFF) khi PLAY -> dong cua o tab I/O.'
         'AL2001  Lenh hoac dieu kien sai cu phap -> bam CHECK, doc goi y, bam ? de xem dang dung.'
@@ -122,6 +133,8 @@ function T = getHelpTopics()
         'AL4001  Nguy co va cham R1 - R2.'
         'AL4002  Vung giao thoa Truc A dang bi robot kia chiem.'
         'AL4003  Va cham moi truong (ban, bang tai, khay, vach kinh...) -> nang diem tiep can / doi quy dao.'
+        'AL2006  PSTART khi SUBn dang chay (them PWAIT SUBn truoc), hoac PSTART / PWAIT nam trong job con.'
+        'AL4004  Hai task (job chinh / SUBn) cung dieu khien 1 robot hoac Truc A.'
         'AL5001  CALL JOB long nhau qua 8 cap.'
         ''
         'Sau khi sua nguyen nhan: bam RESET (canh LCD hoac tab ALARM / LOG).'

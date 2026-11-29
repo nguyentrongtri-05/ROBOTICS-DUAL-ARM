@@ -31,7 +31,9 @@ Quy trình xử lý một mẫu xét nghiệm:
    - mẫu lỗi nhãn: bỏ vào **thùng loại**.
 6. Khay đầy 6/6: R2 hút **tay cầm khay**, đặt khay lên **ngăn kéo máy phân tích**, kích máy (OT#6). Phân tích xong, máy trả khay rỗng ra (IN#8 = ON) và R2 đưa khay về trạm.
 
-Job mẫu [LAB_WORKCELL_AUTO.JBI](LAB_WORKCELL_AUTO.JBI) làm toàn bộ quy trình trên và chạy được ở chế độ AUTO liên tục. Bấm **MAU LAB** trong tab JOB INFORM để nạp job này.
+Job mẫu [LAB_WORKCELL_AUTO.JBI](LAB_WORKCELL_AUTO.JBI) làm toàn bộ quy trình trên và chạy được ở chế độ AUTO liên tục. Bấm **MAU LAB** trong tab JOB INFORM để nạp job này. Hai robot chạy **song song**: job chính điều khiển R1 và Trục A, còn R2 chạy job [LAB_R2_SUB.JBI](LAB_R2_SUB.JBI) trên task con SUB1 (`PSTART JOB:LAB_R2_SUB SUB1`). Trong lúc R2 xử lý mẫu trước ở băng tải 2 / khay, R1 đã cấp và gắp mẫu tiếp theo. Hai task bắt tay qua biến `B001` để không robot nào vào vùng giao thoa Trục A khi robot kia đang ở đó.
+
+Bản tuần tự cũ (một job, `SETROBOT 1` / `SETROBOT 2` thay phiên) nằm ở [LAB_WORKCELL_SEQ.JBI](LAB_WORKCELL_SEQ.JBI) và là job xuất phát của Bài 3. Một chu kỳ 3 mẫu ở OVR 100%: bản tuần tự 38,1 s, bản song song khoảng 26–32 s (tùy có mẫu lỗi nhãn hay không).
 
 ### Tín hiệu I/O
 
@@ -52,8 +54,9 @@ Job mẫu [LAB_WORKCELL_AUTO.JBI](LAB_WORKCELL_AUTO.JBI) làm toàn bộ quy tr�
 - **Teach Pendant**: E-STOP, SERVO ON/OFF, khóa TEACH/PLAY, START/HOLD, chọn robot R1/R2, hệ tọa độ JOINT/WORLD/TOOL/USER#1, tốc độ tay INCH–HIGH, override 10–100%, màn hình LCD.
 - **Jog**: từng khớp S-L-U-R-B-T, jog Đề-các 6 trục, jog bằng bàn phím, bàn xoay EXTA.
 - **Soạn job INFORM III**: danh sách dòng có con trỏ; dạy điểm +MOVJ/+MOVL/+MOVC; MODIFY POS; chèn, sửa, xóa, UNDO; chế độ TEXT; CHECK cú pháp có gợi ý sửa lỗi; NEW/LOAD/SAVE `.JBI`; nút **?** tra cứu lệnh.
+- **Giao diện**: ẩn/hiện Teach Pendant (nút AN PENDANT hoặc phím F2) để khung 3D chiếm toàn cửa sổ.
 - **Chạy job**: FWD/BWD từng lệnh (TEACH); STEP, 1 CYCLE, AUTO (PLAY); đếm chu kỳ và thời gian chu kỳ; đường dạy điểm hiển thị trong không gian 3D.
-- **Tập lệnh**: `MOVJ`, `MOVL`, `MOVC`, `IMOV`, `SETROBOT`, `UF#`, `EXTA=`, `DOUT`, `PULSE`, `WAIT … T=`, `DIN`, `TIMER`, `SET/ADD/SUB/MUL/DIV/INC/DEC`, `JUMP … IF`, `CALL JOB:`, `RET`, `PAUSE`, `MSG`, `SFTON/SFTOFF`, `SETE/GETE`, nhãn `*LABEL`, ghi chú `'`.
+- **Tập lệnh**: `MOVJ`, `MOVL`, `MOVC`, `IMOV`, `SETROBOT`, `UF#`, `EXTA=`, `DOUT`, `PULSE`, `WAIT … T=`, `DIN`, `TIMER`, `SET/ADD/SUB/MUL/DIV/INC/DEC`, `JUMP … IF`, `CALL JOB:`, `RET`, `PAUSE`, `MSG`, `SFTON/SFTOFF`, `SETE/GETE`, `PSTART JOB: … SUBn` / `PWAIT SUBn` (2 robot chạy song song), nhãn `*LABEL`, ghi chú `'`.
 - **Vật lý đơn giản**: hút/đặt mẫu và khay theo dung sai vị trí (lệch XY, Z, độ nghiêng), mẫu rơi đổ khi thả cao, băng tải, bàn xoay, máy phân tích có ngăn kéo, trạm quét mã vạch, thùng loại.
 - **An toàn**: phát hiện va chạm R1–R2 và va chạm với môi trường (bàn, băng tải, khay, máy phân tích, vách kính…), vùng giao thoa quanh Trục A, cửa an toàn; hệ thống ALARM có mã lỗi.
 - **Dữ liệu**: ghi góc khớp, tọa độ TCP, I/O theo thời gian mô phỏng; vẽ đồ thị; xuất CSV.
@@ -97,7 +100,9 @@ END
 ```
 btl/
 ├── motomini_teach_pendant.m   # file khởi động
-├── LAB_WORKCELL_AUTO.JBI      # job mẫu của phòng thí nghiệm
+├── LAB_WORKCELL_AUTO.JBI      # job mẫu của phòng thí nghiệm (job chính: R1 + Trục A)
+├── LAB_R2_SUB.JBI             # job của R2, chạy song song qua PSTART ... SUB1
+├── LAB_WORKCELL_SEQ.JBI       # job mẫu bản tuần tự (xuất phát của Bài 3)
 ├── HUONG_DAN_SINH_VIEN.md     # hướng dẫn cho người mới
 ├── src/                       # mã nguồn, mỗi hàm một file, chia theo module
 ├── meshes/motomini/           # mesh STL của MotoMINI (visual, collision)
@@ -130,7 +135,7 @@ Mô phỏng đã đơn giản hóa một số điểm. Khi chuyển sang robot Y
 
 - `SETROBOT`, `EXTA=` và cách ghi tọa độ trực tiếp trong lệnh (`MOVJ X=… Y=… Z=…`) là lệnh riêng của mô phỏng. Trên robot thật, nhiều robot hoặc trục ngoài được điều khiển qua nhóm điều khiển (control group) và điểm dạy.
 - YRC1000micro thường điều khiển một robot. Hai cánh tay thật thường cần hai tủ điều khiển, mỗi tủ một job, phối hợp với nhau qua I/O.
-- Trong mô phỏng, hai robot chạy tuần tự theo từng dòng job, không chạy song song.
+- `PSTART` / `PWAIT` mô phỏng chức năng điều khiển độc lập (independent control) của tủ nhiều robot: một job chính và tối đa 2 task con (SUB1, SUB2) chạy song song, đồng bộ qua biến B / I dùng chung. Với hai tủ YRC1000micro thật, mỗi tủ chạy một job riêng và bắt tay qua I/O. Mô phỏng chỉ chạy task con ở PLAY (TEACH/FWD bỏ qua `PSTART`) và không mô phỏng nhóm điều khiển trong header job, chỉ đọc dòng `///GROUP1 RB1|RB2` để chọn robot ban đầu.
 - Biến C lưu góc khớp (độ) thay cho xung encoder. Mô phỏng không có công tắc ENABLE ba vị trí.
 - Trạm quét mã vạch không xử lý ảnh: mẫu lỗi được định sẵn (phôi thứ 5, 10, 15…, hoặc bấm nút **MAU KE TIEP** ở tab I/O).
 

@@ -22,14 +22,14 @@ function [pen, name, box] = envPenetration(app, C, R)
             box = [B(k).mn; B(k).mx];
         end
     end
-    [mn, mx, resting] = sampleBox(app);
-    if resting
+    [mnS, mxS] = sampleBox(app);
+    for k = 1:size(mnS, 1)
         % Dau hut cao su cho phep ep nhe 4 mm len nap mau
-        p = max(R - distPtsToBox(C, mn, mx)) - 0.004;
+        p = max(R - distPtsToBox(C, mnS(k, :), mxS(k, :))) - 0.004;
         if p > pen
             pen = p;
             name = 'Phoi mau';
-            box = [mn; mx];
+            box = [mnS(k, :); mxS(k, :)];
         end
     end
 end

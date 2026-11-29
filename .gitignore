@@ -4,3 +4,6 @@
 slprj/
 *.slxc
 *.mex*
+
+# Claude context (local only)
+CLAUDE.md

@@ -1,20 +1,29 @@
 function res = animateRotary(app, angGoal, vj)
+% ANIMATEROTARY  Quay ban xoay Truc A (EXTA) toi goc tuyet doi.
+%   Task con PSTART (S.noBlock): chi tao lenh cho -> res = 'op'.
     res = 'next';
-    angGoal = min(max(angGoal, -180), 180);
-    a0 = app.S.rotaryAngleDeg;
-    vj = min(max(vj, 1), 100);
-    T = max(abs(angGoal - a0) / (360 * vj / 100) / speedFactor(app), 0.15);
-    nSteps = max(1, ceil(T / app.S.simDt - 1e-9));
+    op = rotaryOpInit(app, angGoal, vj);
+    if app.S.noBlock
+        app.S.pendingOp = op;
+        res = 'op';
+        return;
+    end
+    if ~claimAxis(app, 3)
+        res = 'alarm';
+        return;
+    end
     paceStart(app);
-    for k = 1:nSteps
+    while true
         if ~motionOk(app)
             res = 'hold';
-            updateAll(app);
-            return;
+            break;
         end
-        uu = 0.5 * (1 - cos(pi * k / nSteps));
-        rotateTableTo(app, a0 + uu * (angGoal - a0));
+        [op, st] = rotaryOpStep(app, op);
         simTick(app);
+        if strcmp(st, 'done')
+            break;
+        end
     end
+    releaseAxis(app, 3);
     updateAll(app);
 end

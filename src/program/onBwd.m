@@ -32,6 +32,7 @@ function onBwd(app, ~, ~)
     app.S.busy = false;
     app.S.ctx = [];
     app.S.stack = {};
+    resetTasks(app);
     if strcmp(res, 'next')
         showStatus(app, sprintf('[BWD] R%d da lui ve diem dong %04d.', rob, kPrev - 1), 'ok');
     end

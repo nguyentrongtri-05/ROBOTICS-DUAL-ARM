@@ -1,0 +1,106 @@
+function t = stepSubTask(app, t)
+% STEPSUBTASK  Chay task con trong 1 nhip 20 ms (ngu canh task da nap vao app.S).
+%   - Lenh khong chuyen dong ton 4 ms -> toi da 5 lenh / nhip.
+%   - Lenh can thoi gian (MOVx, EXTA=, WAIT, TIMER, PULSE) tao "lenh cho" t.op,
+%     moi nhip tien them 1 buoc; xong thi chay tiep dong sau.
+%   - Moi nhip truc chi di chuyen toi da 1 buoc.
+    budget = 5;
+    moved = false;
+    while true
+        if ~isempty(t.op)
+            isMove = any(strcmp(t.op.type, {'move', 'rotary'}));
+            if isMove && moved, break; end
+            [t.op, st] = taskOpStep(app, t.op);
+            if isMove && ~strcmp(st, 'until'), moved = true; end
+            if strcmp(st, 'run') || strcmp(st, 'alarm')
+                break;
+            end
+            t = finishOp(app, t);
+            continue;
+        end
+        if budget <= 0 || ~motionOk(app), break; end
+        [res, didWork, lin] = subExec(app);
+        if didWork
+            budget = budget - 1;
+            t.line = lin;
+        end
+        switch res
+            case 'ok'
+                continue;
+            case 'op'
+                op = app.S.pendingOp;
+                app.S.pendingOp = [];
+                if isfield(op, 'rIdx') && ~claimAxis(app, op.rIdx)
+                    break;
+                end
+                t.op = op;
+                t.opNextPc = app.S.opNextPc;
+            case 'end'
+                t.state = 'done';
+                t.line = 'END';
+                showStatus(app, sprintf('[SUB%d] JOB:%s ket thuc.', t.slot, t.job), 'ok');
+                logEvent(app, sprintf('SUB%d (JOB:%s) ket thuc', t.slot, t.job));
+                break;
+            case 'pause'
+                app.S.holdReq = true;
+                break;
+            otherwise   % alarm / hold
+                break;
+        end
+    end
+end
+
+function t = finishOp(app, t)
+    if isfield(t.op, 'rIdx')
+        releaseAxis(app, t.op.rIdx);
+    end
+    if isfield(t.op, 'offOut') && t.op.offOut > 0
+        setOutput(app, t.op.offOut, false);    % ket thuc PULSE
+    end
+    t.op = [];
+    app.S.ctx.pc = t.opNextPc;
+end
+
+function [res, didWork, lin] = subExec(app)
+    % Giong execStep nhung khong doi con tro / nhan cua job chinh
+    prog = app.S.ctx.prog;
+    pc = app.S.ctx.pc;
+    didWork = false;
+    lin = '';
+    if pc < 1 || pc > numel(prog.lines)
+        res = popOrEnd(app);
+        return;
+    end
+    lin = sprintf('%s [%04d]: %s', prog.name, pc - 1, prog.lines{pc});
+    [r, nextPc, didWork] = execInstr(app, prog.lines{pc}, pc, prog);
+    switch r
+        case 'next'
+            app.S.ctx.pc = nextPc;
+            res = 'ok';
+        case 'end'
+            res = popOrEnd(app);
+        case 'call'
+            app.S.ctx.pc = nextPc;
+            app.S.stack{end+1} = app.S.ctx;
+            app.S.ctx = struct('prog', app.S.pendingCall, 'pc', 1, 'isMain', false);
+            res = 'ok';
+        case 'op'
+            app.S.opNextPc = nextPc;    % con tro giu nguyen toi khi lenh cho xong
+            res = 'op';
+        case 'pause'
+            app.S.ctx.pc = nextPc;
+            res = 'pause';
+        otherwise
+            res = r;
+    end
+end
+
+function res = popOrEnd(app)
+    if isempty(app.S.stack)
+        res = 'end';
+    else
+        app.S.ctx = app.S.stack{end};
+        app.S.stack(end) = [];
+        res = 'ok';
+    end
+end

@@ -33,7 +33,9 @@ end
 
 function w = lineWarning(u, movcPaired)
     w = '';
-    if startsWith(u, 'WAIT ') && isempty(regexp(u, '\sT\s*=\s*[\d\.]+\s*$', 'once'))
+    % WAIT theo bien (B001=1...) la bat tay giua 2 task PSTART -> cho khong gioi han la binh thuong
+    if startsWith(u, 'WAIT ') && isempty(regexp(u, '\sT\s*=\s*[\d\.]+\s*$', 'once')) && ...
+            isempty(regexp(u, '^WAIT\s+[IBR]\d', 'once'))
         w = 'WAIT khong co T= : neu tin hieu khong den, job se cho mai. Nen them T=<giay>, vd T=5.00';
     elseif ~isempty(regexp(u, '^MOVJ\s', 'once')) && isempty(regexp(u, '\<EXTA\s*=', 'once')) ...
             && isempty(regexp(u, '\<VJ\s*=', 'once'))

@@ -17,7 +17,7 @@ function e = checkReferences(app, u)
         e = ['Khong tim thay nhan ', tokJ{1}];
         return;
     end
-    tokCall = regexp(u, '^CALL\s+JOB:(\w+)', 'tokens', 'once');
+    tokCall = regexp(u, '^(?:CALL|PSTART)\s+JOB:(\w+)', 'tokens', 'once');
     if ~isempty(tokCall) && isempty(loadSubJobLines(app, tokCall{1}))
         e = ['Khong tim thay job con ', tokCall{1}, '.JBI'];
     end

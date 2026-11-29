@@ -130,6 +130,16 @@ function H = getInstructionHelp()
         'Job con chay toi RET / END thi quay lai dong ngay sau CALL. Long nhau toi da 8 cap.'
         }, 'CALL JOB:LAB_HOME_ALL');
 
+    H(end+1) = mk('PSTART / PWAIT (2 robot song song)', '^(PSTART|PWAIT)\>', ...
+        'PSTART JOB:<TEN> SUB1|SUB2   |   PWAIT SUB1|SUB2', {
+        'PSTART: chay job <TEN> tren task con SUBn, SONG SONG voi job chinh (job chinh chay tiep ngay dong sau).'
+        'Task con co con tro, CALL, SETROBOT, UF#, SFTON rieng. Robot ban dau: dong ///GROUP1 RB1|RB2 trong file job, mac dinh SUB1 -> R2.'
+        'PWAIT SUBn: job chinh cho task con chay toi END. Job chinh toi END cung tu cho moi task con xong.'
+        'Dong bo giua 2 task bang bien B / I (chung cho ca 2 task): task nay SET B001 1, task kia WAIT B001=1 roi SET B001 0.'
+        'Moi robot / Truc A chi do 1 task dieu khien tai 1 thoi diem (AL4004). Chi chay o PLAY; TEACH/FWD bo qua PSTART.'
+        'PSTART / PWAIT chi dung trong job chinh. Vi du job mau: LAB_WORKCELL_AUTO (R1) + LAB_R2_SUB (R2).'
+        }, 'PSTART JOB:LAB_R2_SUB SUB1');
+
     H(end+1) = mk('PAUSE (tam dung)', '^PAUSE\>', ...
         'PAUSE [IF <dieu kien>]', {
         'Tam dung chuong trinh. Nhan START (PLAY) hoac FWD (TEACH) de chay tiep.'

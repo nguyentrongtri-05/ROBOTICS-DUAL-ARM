@@ -45,16 +45,27 @@ function buildUI(app)
         'Color', [0.20 0.24 0.30], 'FontSize', 8, 'FontWeight', 'normal');
 
     cBtn3 = [0.30 0.36 0.42];
-    mkBtn(p3D, '3D ISO',     [0.010 0.012 0.100 0.045], cBtn3, @(~,~) setView3D(app, [-38 26]));
-    mkBtn(p3D, 'TREN (XY)',  [0.115 0.012 0.100 0.045], cBtn3, @(~,~) setView3D(app, [0 90]));
-    mkBtn(p3D, 'TRUOC (XZ)', [0.220 0.012 0.100 0.045], cBtn3, @(~,~) setView3D(app, [0 0]));
-    mkBtn(p3D, 'XOA VET',    [0.325 0.012 0.100 0.045], [0.58 0.30 0.26], @(src, evt) onClearTrail(app, src, evt));
+    mkBtn(p3D, '3D ISO',     [0.008 0.012 0.080 0.045], cBtn3, @(~,~) setView3D(app, [-38 26]));
+    mkBtn(p3D, 'TREN (XY)',  [0.091 0.012 0.080 0.045], cBtn3, @(~,~) setView3D(app, [0 90]));
+    mkBtn(p3D, 'TRUOC (XZ)', [0.174 0.012 0.080 0.045], cBtn3, @(~,~) setView3D(app, [0 0]));
+    mkBtn(p3D, 'XOA VET',    [0.257 0.012 0.075 0.045], [0.58 0.30 0.26], @(src, evt) onClearTrail(app, src, evt));
+    app.UI.btnPendant = mkBtn(p3D, 'AN PENDANT >>', [0.335 0.012 0.115 0.045], [0.16 0.34 0.58], ...
+        @(src, evt) onTogglePendant(app, src, evt), 8);
+    set(app.UI.btnPendant, 'Tooltip', 'An/hien bang Teach Pendant de phong to khung 3D (phim tat F2)');
     bg3 = [0.76 0.78 0.80];
-    app.UI.chkGlass  = mkChk(p3D, 'Vach kinh',      [0.435 0.015 0.135 0.04], app.S.showSafetyGlass, @(src, evt) onToggleDisplay(app, src, evt), bg3);
-    app.UI.chkFrames = mkChk(p3D, 'Truc toa do',    [0.575 0.015 0.135 0.04], app.S.showFrames, @(src, evt) onToggleDisplay(app, src, evt), bg3);
-    app.UI.chkPath   = mkChk(p3D, 'Duong day diem', [0.715 0.015 0.150 0.04], app.S.showPath, @(src, evt) onToggleDisplay(app, src, evt), bg3);
-    app.UI.chkZone   = mkChk(p3D, 'Vung giao thoa', [0.865 0.015 0.130 0.04], app.S.showZone, @(src, evt) onToggleDisplay(app, src, evt), bg3);
+    app.UI.chkGlass  = mkChk(p3D, 'Vach kinh',      [0.458 0.015 0.120 0.04], app.S.showSafetyGlass, @(src, evt) onToggleDisplay(app, src, evt), bg3);
+    app.UI.chkFrames = mkChk(p3D, 'Truc toa do',    [0.580 0.015 0.130 0.04], app.S.showFrames, @(src, evt) onToggleDisplay(app, src, evt), bg3);
+    app.UI.chkPath   = mkChk(p3D, 'Duong day diem', [0.712 0.015 0.150 0.04], app.S.showPath, @(src, evt) onToggleDisplay(app, src, evt), bg3);
+    app.UI.chkZone   = mkChk(p3D, 'Vung giao thoa', [0.864 0.015 0.134 0.04], app.S.showZone, @(src, evt) onToggleDisplay(app, src, evt), bg3);
     set([app.UI.chkGlass, app.UI.chkFrames, app.UI.chkPath, app.UI.chkZone], 'ForegroundColor', [0.15 0.22 0.32]);
+
+    % Dong trang thai thu nho: chi hien khi an Pendant (sao chep tu LCD)
+    app.UI.lblStatus3D = uicontrol('Parent', p3D, 'Style', 'text', ...
+        'String', '[READY] San sang.', 'FontName', 'Consolas', 'FontSize', 8.5, 'FontWeight', 'bold', ...
+        'BackgroundColor', [0.04 0.18 0.11], 'ForegroundColor', [0.35 1.0 0.55], ...
+        'HorizontalAlignment', 'left', 'Units', 'normalized', 'Position', [0.008 0.062 0.984 0.030], ...
+        'Visible', 'off');
+    app.UI.p3D = p3D;
 
     % ---------------- PANEL PHAI: TEACH PENDANT ----------------
     pTP = uipanel('Parent', app.fig, ...
@@ -62,6 +73,7 @@ function buildUI(app)
         'FontSize', 10, 'FontWeight', 'bold', ...
         'ForegroundColor', [1.00 0.85 0.30], 'BackgroundColor', [0.16 0.18 0.22], ...
         'Units', 'normalized', 'Position', [0.552 0.012 0.442 0.976]);
+    app.UI.pTP = pTP;
 
     % ===== 1. THANH HE THONG =====
     cTop = [0.19 0.22 0.27];
@@ -149,4 +161,6 @@ function buildUI(app)
     buildLogTab(app, tLog, cTab);
     buildHelpTab(app, tHlp, cTab);
     app.UI.tabs.SelectedTab = tJob;
+
+    applyPendantLayout(app);
 end

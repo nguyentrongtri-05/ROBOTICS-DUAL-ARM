@@ -16,8 +16,9 @@ function [C, R] = robotSpheres(app, rIdx, qDeg)
     R4 = 0.012 * ones(3, 1);
     C = [C1; C2; C3; C4];
     R = [R1; R2; R3; R4];
-    if strcmp(app.S.sampleState, sprintf('r%d_grip', rIdx))
-        C = [C; heldCenter(app, Ttcp)];
+    kS = sampleHeldBy(app, rIdx);
+    if kS > 0
+        C = [C; heldCenter(app, Ttcp, kS)];
         R = [R; 0.018];
     end
     if rackHeldBy(app) == rIdx

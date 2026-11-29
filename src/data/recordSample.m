@@ -16,6 +16,15 @@ function recordSample(app)
     end
     app.S.rec.n = app.S.rec.n + 1;
     app.S.rec.data(app.S.rec.n, :) = [app.S.simTime, lineNo, app.S.activeRobot, app.S.qDeg(1, :), app.S.qDeg(2, :), ...
-        T1(1:3, 4)' * 1000, T2(1:3, 4)' * 1000, app.S.rotaryAngleDeg, double(app.S.out), ins, app.S.samplePos * 1000, ...
+        T1(1:3, 4)' * 1000, T2(1:3, 4)' * 1000, app.S.rotaryAngleDeg, double(app.S.out), ins, newestSamplePos(app) * 1000, ...
         getInput(app, 9)];
+end
+
+function p = newestSamplePos(app)
+    % Vi tri phoi mau cap gan nhat (NaN neu khong co phoi tren day chuyen)
+    p = nan(1, 3);
+    if ~isempty(app.S.smp)
+        [~, k] = max([app.S.smp.no]);
+        p = app.S.smp(k).pos;
+    end
 end

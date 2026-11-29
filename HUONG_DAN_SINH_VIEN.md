@@ -20,6 +20,8 @@ Cửa sổ có hai nửa: bên trái là **phòng thí nghiệm 3D** với 2 rob
 
 Thao tác camera 3D: kéo chuột để xoay, lăn chuột để zoom, double-click để về góc nhìn ISO.
 
+Muốn nhìn robot to hơn: bấm **AN PENDANT >>** (dưới khung 3D) hoặc phím `F2` để ẩn Teach Pendant, khung 3D sẽ chiếm toàn bộ cửa sổ và tự phóng to. Dòng trạng thái của LCD vẫn hiện ngay trên hàng nút. Bấm **<< HIEN PENDANT** hoặc `F2` lần nữa để hiện lại. Job vẫn chạy bình thường khi pendant đang ẩn; `ESC` vẫn là HOLD.
+
 ## 2. Teach Pendant gồm những gì
 
 | Khu vực | Dùng để |
@@ -56,7 +58,7 @@ Thao tác camera 3D: kéo chuột để xoay, lăn chuột để zoom, double-cl
 
 Mỗi lần bấm, robot đi một bước theo **SPD**: INCH 0.2° / 0.5 mm, LOW 1° / 2 mm, MED 3° / 6 mm, HIGH 6° / 12 mm. Khi tinh chỉnh vị trí, dùng INCH.
 
-Jog bằng bàn phím: tick **Jog phim** ở khung JOG, rồi giữ phím `1`…`6` để đi chiều +, `Q W E R T Y` để đi chiều −, `7` / `U` để xoay EXTA, `ESC` để HOLD.
+Jog bằng bàn phím: tick **Jog phim** ở khung JOG, rồi giữ phím `1`…`6` để đi chiều +, `Q W E R T Y` để đi chiều −, `7` / `U` để xoay EXTA, `ESC` để HOLD. Phím `F2` ẩn/hiện Teach Pendant (luôn dùng được, không cần tick Jog phim).
 
 ## 5. Bài 0: dạy và chạy job đầu tiên (làm theo từng bước)
 
@@ -112,13 +114,42 @@ END                                           <- dong cuoi, luon la END
 | INC / DEC | `INC I000` | Tăng / giảm 1 |
 | *NHAN, JUMP | `*VONG` … `JUMP *VONG IF I001<3` | Nhãn và lệnh nhảy (có điều kiện) để tạo vòng lặp, rẽ nhánh |
 | CALL / RET | `CALL JOB:LAB_HOME_ALL` | Gọi job con / quay về |
+| PSTART / PWAIT | `PSTART JOB:LAB_R2_SUB SUB1` … `PWAIT SUB1` | Chạy job khác **song song** trên task con SUBn / chờ task con chạy xong (xem mục 7a) |
 | PAUSE | `PAUSE IF IN#(8)=OFF` | Tạm dừng |
 | MSG | `MSG "Loi cam bien"` | Hiện thông báo trên LCD |
 | SFTON / SFTOFF | `SFTON P010` … `SFTOFF` | Dịch song song quỹ đạo theo vector X Y Z của biến P |
 | DIN, SETE / GETE | `DIN B001 IN#(4)`, `SETE P010(1) 40` | Đọc đầu vào vào biến B; ghi / đọc 1 thành phần của biến P |
 | `'` | `' Gap mau tu BT1` | Ghi chú |
 
-**Điều kiện** dùng trong WAIT / IF: `IN#(n)=ON|OFF`, `OT#(n)=ON|OFF`, hoặc so sánh thanh ghi như `I001>=5`, `R002<1.5`.
+**Điều kiện** dùng trong WAIT / IF: `IN#(n)=ON|OFF`, `OT#(n)=ON|OFF`, hoặc so sánh thanh ghi như `I001>=5`, `R002<1.5`, `B001=1`.
+
+### 7a. Cho 2 robot chạy song song: PSTART / PWAIT
+
+Một job chỉ chạy từng dòng một, nên `SETROBOT 1` / `SETROBOT 2` trong cùng job làm hai robot **thay phiên** nhau. Muốn hai robot làm việc cùng lúc, tách công việc của R2 sang một job riêng và khởi động nó bằng `PSTART`:
+
+```
+' Job chinh (R1)                       ' Job LAB_R2_SUB (R2, task con SUB1)
+SET B001 0                              ///GROUP1 RB2      <- header: robot ban dau R2
+PSTART JOB:LAB_R2_SUB SUB1              *CYCLE
+SETROBOT 1                              WAIT B001=1        <- cho R1 dat mau
+...  gap mau, dat len Truc A            ...  lay mau tren Truc A
+MOVJ P000 VJ=60.00   <- ra khoi Truc A  MOVJ P006 VJ=60.00 <- ra khoi Truc A
+SET B001 1           <- bao R2          SET B001 0         <- tra Truc A cho R1
+...                                     ...
+PWAIT SUB1           <- cho R2 xong     END
+END
+```
+
+- `PSTART JOB:<TEN> SUB1` chạy job `<TEN>.JBI` trên **task con SUB1**; job chính chạy tiếp ngay dòng sau. Có thể dùng SUB1 và SUB2.
+- Task con có con trỏ, CALL, `SETROBOT`, `UF#`, `SFTON` riêng. Robot ban đầu lấy từ dòng `///GROUP1 RB1|RB2` trong file job; không có thì SUB1 điều khiển R2.
+- Hai task dùng **chung** thanh ghi I / B / R và biến P, nên bắt tay bằng biến: một bên `SET B001 1`, bên kia `WAIT B001=1` rồi `SET B001 0`. CHECK không cảnh báo WAIT theo biến không có `T=`, vì chờ bắt tay là bình thường.
+- `PWAIT SUB1`: job chính chờ SUB1 chạy tới END. Job chính tới END cũng tự chờ mọi task con xong rồi mới kết thúc chu kỳ.
+- Mỗi robot và Trục A chỉ do **một** task điều khiển tại một thời điểm. Hai task cùng di chuyển một robot sẽ báo **AL4004**.
+- Vùng giao thoa Trục A vẫn được kiểm tra: robot vào vùng khi robot kia đang ở trong sẽ báo AL4002. Vì vậy chỉ báo cho robot kia (`SET B001 …`) **sau khi** robot của mình đã ra khỏi vùng.
+- Task con chỉ chạy ở **PLAY**. Trong TEACH, FWD bỏ qua `PSTART` / `PWAIT`. Muốn chạy thử job của R2 từng bước, mở riêng job đó (LOAD .JBI) và FWD như job thường.
+- Khi đang chạy, dòng màu tím dưới tab JOB INFORM hiện lệnh mà task con đang thực hiện. HOLD dừng cả hai task; START chạy tiếp cả hai.
+
+Job mẫu `LAB_WORKCELL_AUTO` (nút MAU LAB) và `LAB_R2_SUB` làm đúng như trên. Bản tuần tự cũ là `LAB_WORKCELL_SEQ`.
 
 ## 8. Tín hiệu I/O của phòng thí nghiệm
 
@@ -138,7 +169,7 @@ END                                           <- dong cuoi, luon la END
 
 ### Trạm quét mã vạch và thùng loại
 
-Giữa băng tải 2 có một **cổng quét mã vạch**. Khi mẫu chạy qua cổng, máy quét đọc nhãn và giữ kết quả ở **IN#9** cho tới khi cấp phôi mới:
+Giữa băng tải 2 có một **cổng quét mã vạch**. Khi mẫu chạy qua cổng, máy quét đọc nhãn và giữ kết quả ở **IN#9** cho tới khi mẫu tiếp theo chạy qua cổng:
 
 - Đèn trên cổng **xanh**, IN#9 = ON: nhãn đọc được, mẫu tốt, xếp vào khay như bình thường.
 - Đèn **đỏ**, IN#9 = OFF: nhãn lỗi (thân phôi có nhãn màu tối). R2 bỏ mẫu vào **thùng loại** màu đỏ phía sau băng tải 2 (điểm P016).
@@ -157,7 +188,7 @@ Khay mẫu có một **tay cầm màu cam**. Robot hút vào mặt trên tay c�
 | 4. Chờ xong | `WAIT IN#(8)=ON T=15.00` | Máy trả khay rỗng ra ngăn kéo |
 | 5. Đưa khay rỗng về trạm | Hút lại ở P015, đặt ở P013 | IN#6 (khay trống) = ON |
 
-Job mẫu `LAB_WORKCELL_AUTO` làm sẵn các bước này ở nhãn `*RACKFULL` (điểm P012…P015), nên chạy **AUTO** liên tục được mà không phải bấm XOA KHAY. Nếu khay bị đặt lệch hoặc rơi, hút lại tay cầm để chỉnh, hoặc bấm **XOA KHAY LAB** ở tab I/O để đặt khay mới tại trạm.
+Job `LAB_R2_SUB` (R2, chạy song song cùng job mẫu `LAB_WORKCELL_AUTO`) làm sẵn các bước này ở nhãn `*RACKFULL` (điểm P012…P015), nên chạy **AUTO** liên tục được mà không phải bấm XOA KHAY. Nếu khay bị đặt lệch hoặc rơi, hút lại tay cầm để chỉnh, hoặc bấm **XOA KHAY LAB** ở tab I/O để đặt khay mới tại trạm.
 
 ## 9. Mã alarm và cách xử lý
 
@@ -172,6 +203,8 @@ Job mẫu `LAB_WORKCELL_AUTO` làm sẵn các bước này ở nhãn `*RACKFULL`
 | AL3001 | Điểm ngoài tầm với của robot | Đưa điểm lại gần robot |
 | AL3002 | Điểm vượt giới hạn mềm của khớp | Dạy lại điểm |
 | AL4001 / 4002 / 4003 | Va chạm R1–R2 / vùng giao thoa Trục A / va chạm môi trường | Nâng điểm tiếp cận, đổi quỹ đạo, đợi robot kia rời Trục A |
+| AL2006 | PSTART khi task con đó đang chạy, hoặc PSTART / PWAIT nằm trong job con | Thêm `PWAIT SUBn` trước khi PSTART lại; chỉ dùng PSTART / PWAIT trong job chính |
+| AL4004 | Hai task cùng điều khiển một robot / Trục A | Mỗi robot chỉ do một job di chuyển; kiểm tra `SETROBOT` trong hai job |
 | AL5001 | CALL lồng nhau quá 8 cấp | Kiểm tra CALL đệ quy |
 
 ## 10. Lỗi người mới hay gặp
@@ -200,7 +233,7 @@ Chi tiết từng thông báo nằm ở tab ALARM / LOG.
 | **0 – Làm quen** | Dạy job 2 điểm, chạy thử FWD, chạy PLAY | Vòng làm việc cơ bản |
 | **1 – Jog & hệ tọa độ USER#1** | Đưa TCP tới điểm đích với sai số ≤ 2 mm và ≤ 2° | Jog chính xác, đọc tọa độ |
 | **2 – Gắp – đặt chính xác** | Gắp mẫu từ băng tải 1, đặt lên vòng mục tiêu trên Trục A | Điểm tiếp cận, MOVJ / MOVL, I/O, WAIT |
-| **3 – Tối ưu chu kỳ** | Rút ngắn thời gian chu kỳ của job mẫu mà vẫn đạt chất lượng | Tốc độ, quỹ đạo, đọc đồ thị ở tab DỮ LIỆU |
+| **3 – Tối ưu chu kỳ** | Rút ngắn thời gian chu kỳ của job tuần tự `LAB_WORKCELL_SEQ` mà vẫn đạt chất lượng | Tốc độ, quỹ đạo, cho 2 robot chạy song song bằng PSTART, đọc đồ thị ở tab DỮ LIỆU |
 | **4 – Xử lý sự cố cảm biến** | Sửa job để không bị treo khi IN#1 hỏng | WAIT có T=, JUMP … IF, báo lỗi |
 
 Ở mỗi bài: chọn bài, bấm **BẮT ĐẦU BÀI**, đọc yêu cầu, làm bài, rồi bấm **CHẤM ĐIỂM**. Bấm **XUẤT BÁO CÁO** để lấy file kết quả nộp.

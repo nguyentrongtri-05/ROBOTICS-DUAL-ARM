@@ -56,6 +56,8 @@ function S = createInitialState(baseDir, jbiFile)
     S.showFrames = true;
     S.showPath = true;
     S.showZone = true;
+    S.pendantVisible = true;   % false = an Teach Pendant, khung 3D chiem toan man hinh
+    S.pendantHiddenZoom = 1.15; % he so phong to them khi an Pendant (ngoai phan tu dong do khung rong hon)
     S.trail = {zeros(0, 3), zeros(0, 3)};
     S.pathPts = zeros(0, 3);
     S.pathRob = zeros(0, 1);
@@ -65,25 +67,27 @@ function S = createInitialState(baseDir, jbiFile)
     S.keyJog = false;
 
     % Phoi mau, bang tai, khay
-    S.samplePos = [0.22, -0.32, 0.021];
-    S.sampleState = 'conv1';     % conv1 | r1_grip | rotary | r2_grip | conv2 | free | fallen | none
+    % Cac phoi mau dang co tren day chuyen (toi da S.maxSamples), moi phan tu:
+    %   pos [x y z] (m), state conv1 | r1_grip | rotary | r2_grip | conv2 | free | fallen,
+    %   good (nhan ma vach doc duoc), no (so thu tu), grip (tam mau trong he TCP khi dang hut)
+    S.smp = newSample([0.22, -0.32, 0.021], 1, true);
+    S.maxSamples = 4;
     S.rackSlots = false(1, 6);   % 6 o khay mau
     S.rack = struct('state', 'station', 'T', rackPoseAt('station', 0), 'gripT', eye(4));
                                  % station | r1_grip | r2_grip | drawer | inside | free
     S.an = struct('state', 'open', 'pos', 0, 't', 0, 'nDone', 0);
                                  % May PT: open | closing | running | opening; pos 0 = ngan keo ra, 1 = vao
-    S.gripOffset = [0 0 0.028];  % tam mau trong he TCP khi dang hut (ghi lai do lech luc hut)
     S.places = {};
     S.conv1StopY = -0.10;
     S.conv2StopX = 0.64;
     S.sampleNo = 1;              % so thu tu phoi mau da cap
-    S.sampleGood = true;         % phoi hien tai co nhan ma vach doc duoc
     S.ngEvery = 5;               % quy luat: phoi thu 5, 10, 15... bi loi nhan
     S.nextNG = false;            % nut "MAU KE TIEP: LOI NHAN" (tab I/O)
-    S.scan = struct('done', false, 'ok', false);   % ket qua tram quet ma (chot vao IN#9)
+    S.scan = struct('done', false, 'ok', false);   % ket qua tram quet ma (chot vao IN#9 toi lan quet sau)
     S.scanX = 0.50;              % vi tri cong quet ma tren Bang tai 2 (m)
     S.binCount = 0;              % so mau trong thung loai
     S.convSpeed = 0.15;          % m/s
+    S.convGap = 0.040;           % khoang cach toi thieu giua 2 phoi tren bang tai (m)
     S.lastWorldTic = tic;
 
     % An toan
@@ -127,6 +131,16 @@ function S = createInitialState(baseDir, jbiFile)
     S.ctx = [];
     S.stack = {};
     S.pendingCall = [];
+    % Da nhiem PSTART / PWAIT (task con chay song song voi job chinh)
+    S.tasks = {};               % cell cac task con (xem startSubTask)
+    S.curTask = 0;              % task dang thuc thi: 0 = job chinh, n = SUBn
+    S.noBlock = false;          % true khi dang chay task con: lenh can thoi gian tra ve 'op'
+    S.pendingOp = [];           % lenh cho vua tao (task con)
+    S.opNextPc = 1;
+    S.axisOwner = [-1 -1 -1];   % task dang dieu khien R1, R2, EXTA (-1 = tu do)
+    S.inSubTick = false;
+    S.subAccum = 0;             % thoi gian lenh khong chuyen dong cua job chinh chua chia cho task con
+    S.subLine = '';
     S.undo = {};
     S.textMode = false;
     S.lineEditAuto = '';

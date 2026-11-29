@@ -12,15 +12,25 @@ end
 
 function v = getInputRaw(app, n)
     switch n
-        case 1, v = strcmp(app.S.sampleState, 'conv1') && abs(app.S.samplePos(2) - app.S.conv1StopY) < 0.0005;   % phoi da ti vao chan
-        case 2, v = app.S.out(1) && (strcmp(app.S.sampleState, 'r1_grip') || rackHeldBy(app) == 1);
-        case 3, v = app.S.out(2) && (strcmp(app.S.sampleState, 'r2_grip') || rackHeldBy(app) == 2);
-        case 4, v = strcmp(app.S.sampleState, 'rotary');
-        case 5, v = strcmp(app.S.sampleState, 'conv2') && abs(app.S.samplePos(1) - app.S.conv2StopX) < 0.0005;
+        case 1, v = anyAt(app, 'conv1', 2, app.S.conv1StopY);   % phoi da ti vao chan cuoi BT1
+        case 2, v = app.S.out(1) && (sampleHeldBy(app, 1) > 0 || rackHeldBy(app) == 1);
+        case 3, v = app.S.out(2) && (sampleHeldBy(app, 2) > 0 || rackHeldBy(app) == 2);
+        case 4, v = any(strcmp({app.S.smp.state}, 'rotary'));
+        case 5, v = anyAt(app, 'conv2', 1, app.S.conv2StopX);   % phoi toi cuoi BT2
         case 6, v = strcmp(app.S.rack.state, 'station') && ~any(app.S.rackSlots);   % khay rong nam tai tram
         case 7, v = app.S.doorClosed;
         case 8, v = app.S.analyzerReady && strcmp(app.S.an.state, 'open');   % san sang & ngan keo dang mo
         case 9, v = app.S.scan.done && app.S.scan.ok;   % tram quet: nhan ma vach doc OK (chot toi khi cap phoi moi)
         otherwise, v = false;
+    end
+end
+
+function v = anyAt(app, state, axisIdx, stopVal)
+    v = false;
+    for k = find(strcmp({app.S.smp.state}, state))
+        if abs(app.S.smp(k).pos(axisIdx) - stopVal) < 0.0005
+            v = true;
+            return;
+        end
     end
 end

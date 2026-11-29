@@ -14,20 +14,31 @@ function updateAll(app)
     % 2. Ban xoay Truc A
     set(app.G.hRotary, 'Matrix', trvec2tform_local([0.22, 0.26, -0.025]) * rotz_tform(deg2rad(app.S.rotaryAngleDeg)));
 
-    % 3. Phoi mau (dang hut: giu nguyen do lech luc hut; do: nam ngang; vao khay: an)
-    if strcmp(app.S.sampleState, 'r1_grip')
-        app.S.samplePos = heldCenter(app, Ttcp1);
-    elseif strcmp(app.S.sampleState, 'r2_grip')
-        app.S.samplePos = heldCenter(app, Ttcp2);
+    % 3. Phoi mau (dang hut: giu nguyen do lech luc hut; do: nam ngang)
+    nS = numel(app.S.smp);
+    for m = 1:numel(app.G.hSamples)
+        if m > nS
+            setIfChanged(app.G.hSamples(m), 'Visible', 'off');
+            continue;
+        end
+        s = app.S.smp(m);
+        switch s.state
+            case 'r1_grip'
+                s.pos = heldCenter(app, Ttcp1, m);
+                app.S.smp(m).pos = s.pos;
+            case 'r2_grip'
+                s.pos = heldCenter(app, Ttcp2, m);
+                app.S.smp(m).pos = s.pos;
+        end
+        if strcmp(s.state, 'fallen')
+            set(app.G.hSamples(m), 'Matrix', trvec2tform_local(s.pos) * rotx_tform(pi/2));
+        else
+            set(app.G.hSamples(m), 'Matrix', trvec2tform_local(s.pos));
+        end
+        setIfChanged(app.G.hSamples(m), 'Visible', onOff(strcmp(s.state, 'none'), 'off', 'on'));
+        set(app.G.hSampleLabels{m}, 'FaceColor', onOff(s.good, [0.96 0.96 0.96], [0.25 0.22 0.20]));
     end
-    if strcmp(app.S.sampleState, 'fallen')
-        set(app.G.hSample, 'Matrix', trvec2tform_local(app.S.samplePos) * rotx_tform(pi/2));
-    else
-        set(app.G.hSample, 'Matrix', trvec2tform_local(app.S.samplePos));
-    end
-    setIfChanged(app.G.hSample, 'Visible', onOff(strcmp(app.S.sampleState, 'none'), 'off', 'on'));
-    if isfield(app.G, 'hSampleLabel')
-        set(app.G.hSampleLabel, 'FaceColor', onOff(app.S.sampleGood, [0.96 0.96 0.96], [0.25 0.22 0.20]));
+    if isfield(app.G, 'hBinSamples')
         for m = 1:numel(app.G.hBinSamples)
             setIfChanged(app.G.hBinSamples(m), 'Visible', onOff(app.S.binCount >= m, 'on', 'off'));
         end

@@ -32,6 +32,7 @@ function api = buildTestApi(app)
     api.goHome     = @() onGoHome(app, [], []);
     api.close      = @() onCloseFigure(app, [], []);
     api.setSimSpeed = @(f) setSimSpeed(app, f);
+    api.showPendant = @(tf) onTogglePendant(app, [], [], tf);   % true/false; [] = dao trang thai
     api.fk         = @(rIdx, qDeg) fkR(app, rIdx, qDeg);
     api.ik         = @(rIdx, T_goal, qSeedDeg) ikR(app, rIdx, T_goal, qSeedDeg);
     api.setJoints  = @(rIdx, qNew) applyJogJoints(app, rIdx, qNew);

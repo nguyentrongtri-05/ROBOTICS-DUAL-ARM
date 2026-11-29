@@ -8,6 +8,14 @@ function res = execWait(app, condStr, tStr, pc)
     end
     tmo = inf;
     if ~isempty(tStr), tmo = str2double(tStr); end
+    if app.S.noBlock
+        % Task con: tao lenh cho, bo lap lich kiem tra moi nhip
+        if ~evalCond(app, condStr)
+            app.S.pendingOp = struct('type', 'wait', 'cond', condStr, 't0', app.S.simTime, 'tmo', tmo);
+            res = 'op';
+        end
+        return;
+    end
     t0 = app.S.simTime;
     shown = false;
     paceStart(app);

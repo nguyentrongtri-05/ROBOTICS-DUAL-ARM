@@ -4,6 +4,10 @@ function onKeyPress(app, ~, evt)
         onHold(app, [], []);
         return;
     end
+    if strcmp(key, 'f2')
+        onTogglePendant(app, [], []);
+        return;
+    end
     if ~app.S.keyJog, return; end
     obj = app.fig.CurrentObject;
     if ~isempty(obj) && isprop(obj, 'Style') && strcmp(obj.Style, 'edit')

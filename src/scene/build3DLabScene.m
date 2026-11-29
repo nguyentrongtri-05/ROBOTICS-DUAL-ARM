@@ -120,12 +120,17 @@ function G = build3DLabScene(ax, meshDir, S)
     line('Parent', G.hTarget, 'XData', 0, 'YData', 0, 'ZData', 0, 'Marker', 'o', 'MarkerSize', 9, ...
         'MarkerFaceColor', [1.0 0.85 0.10], 'MarkerEdgeColor', [0.2 0.2 0.2], 'LineStyle', 'none');
 
-    % 5. Phoi mau di dong
-    G.hSample = hgtransform('Parent', ax);
-    drawCylinder(G.hSample, 0.018, 0.036, [0, 0, 0], [0.95 0.75 0.15], 1.0);
-    drawCylinder(G.hSample, 0.012, 0.012, [0, 0, 0.022], [0.92 0.20 0.25], 1.0);
-    hLab = drawCylinder(G.hSample, 0.0185, 0.014, [0, 0, 0.002], [0.96 0.96 0.96], 1.0);   % nhan ma vach
-    G.hSampleLabel = [hLab; G.hSample.Children(1)];
+    % 5. Phoi mau di dong (bo S.maxSamples doi tuong dung lai cho cac phoi tren day chuyen)
+    G.hSamples = gobjects(1, S.maxSamples);
+    G.hSampleLabels = cell(1, S.maxSamples);
+    for m = 1:S.maxSamples
+        hS = hgtransform('Parent', ax, 'Visible', 'off');
+        drawCylinder(hS, 0.018, 0.036, [0, 0, 0], [0.95 0.75 0.15], 1.0);
+        drawCylinder(hS, 0.012, 0.012, [0, 0, 0.022], [0.92 0.20 0.25], 1.0);
+        hLab = drawCylinder(hS, 0.0185, 0.014, [0, 0, 0.002], [0.96 0.96 0.96], 1.0);   % nhan ma vach
+        G.hSamples(m) = hS;
+        G.hSampleLabels{m} = [hLab; hS.Children(1)];
+    end
 
     % 6. Mesh STL MotoMINI cho R1 & R2
     stlFiles = {'base_link.stl', 'link_1_s.stl', 'link_2_l.stl', 'link_3_u.stl', ...

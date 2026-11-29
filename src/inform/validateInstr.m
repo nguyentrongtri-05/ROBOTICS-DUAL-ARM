@@ -32,6 +32,8 @@ function err = validateInstr(u)
         '^MSG\s+.+'
         '^JUMP\s+\*\w+$'
         '^CALL\s+JOB:\w+$'
+        '^PSTART\s+JOB:\w+\s+SUB[12]$'
+        '^PWAIT\s+SUB[12]$'
         '^(SET|ADD|SUB|MUL|DIV)\s+[IBR]\d{1,3}\s+(-?[\d\.]+|[IBR]\d{1,3})$'
         '^(INC|DEC)\s+[IBR]\d{1,3}$'
         '^SFTON\s+P\d+(\s+UF#\(1\))?$'

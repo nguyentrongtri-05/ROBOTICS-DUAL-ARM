@@ -2,6 +2,9 @@ function runProgram(app, singleStep)
     app.S.running = true;
     app.S.holdReq = false;
     freshStart = isempty(app.S.ctx);
+    if freshStart
+        resetTasks(app);
+    end
     ensureContext(app);
     isPlay = strcmp(app.S.mode, 'PLAY');
     if freshStart || isempty(app.S.lastRun)
@@ -25,6 +28,13 @@ function runProgram(app, singleStep)
             break;
         end
         [res, didWork] = execStep(app);
+        if strcmp(res, 'end') && ~isempty(app.S.tasks)
+            % Job chinh toi END: cho cac task con PSTART chay xong (nhu PWAIT)
+            if strcmp(waitSubTasks(app, 0), 'hold')
+                stopReason = 'hold';
+                break;
+            end
+        end
         if strcmp(res, 'end')
             if isPlay
                 app.S.cycleCount = app.S.cycleCount + 1;
@@ -57,6 +67,9 @@ function runProgram(app, singleStep)
             stopReason = 'step';
             break;
         end
+    end
+    if ~strcmp(stopReason, 'end')
+        suspendSubTasks(app);
     end
     app.S.running = false;
     app.S.lastRun.endSim = app.S.simTime;

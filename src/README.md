@@ -39,6 +39,7 @@ api = motomini_teach_pendant;   % mo giao dien + tra ve API dieu khien bang code
 | `status/` | Thanh trạng thái (`showStatus`), ALARM, LOG, kiểm tra điều kiện (`checkReady`, `isBusy`, `canJog`, `canEdit`) |
 | `controls/` | E-STOP, SERVO, TEACH/PLAY, chọn robot, hệ tọa độ, tốc độ tay, override, chế độ chu kỳ |
 | `view3d/` | Xoay/zoom camera bằng chuột, tùy chọn hiển thị, xóa vết TCP |
+
 | `jog/` | Jog khớp / Đề-các / bàn phím, bàn xoay EXTA |
 | `kinematics/` | Động học thuận / nghịch MotoMINI (`fkR`, `ikR` theo TOOL hiện tại) |
 | `io/` | Đầu ra OT#, đầu vào IN# (cảm biến mô phỏng + FORCE), cửa an toàn, máy phân tích |
@@ -47,7 +48,8 @@ api = motomini_teach_pendant;   % mo giao dien + tra ve API dieu khien bang code
 | `job/` | Job Editor INFORM III (danh sách dòng + con trỏ, chèn/sửa/xóa, UNDO, TEXT, NEW/LOAD/SAVE), CHECK lỗi / cảnh báo (`collectJobIssues`), dạy điểm, đường dạy điểm 3D |
 | `vars/` | Tab BIẾN: biến vị trí C/P, thanh ghi I/B/R |
 | `program/` | START / HOLD / FWD / BWD, vòng lặp chạy chương trình (`runProgram`, `execStep`) |
-| `interpreter/` | Bộ thông dịch một dòng lệnh INFORM III (`execInstr`), WAIT/TIMER, điều kiện, biến |
+| `task/` | Đa nhiệm `PSTART` / `PWAIT`: task con chạy song song với job chính (`startSubTask`, `runSubTasks`, `stepSubTask`), giữ quyền điều khiển trục (`claimAxis`, AL4004) |
+| `interpreter/` | Bộ thông dịch một dòng lệnh INFORM III (`execInstr`, kể cả `PSTART` / `PWAIT`), WAIT/TIMER, điều kiện, biến |
 | `inform/` | Biên dịch & kiểm tra cú pháp job, job mẫu, thư viện job con, mẫu lệnh, bảng tra cứu lệnh (`getInstructionHelp`) và gợi ý sửa lỗi (`syntaxHint`) |
 | `motion/` | Giải điểm đích, nội suy MOVJ / MOVL / MOVC / IMOV, chuyển động bàn xoay |
 | `safety/` | Mô hình khối cầu robot, va chạm robot-robot / môi trường, vùng giao thoa |
@@ -58,6 +60,17 @@ api = motomini_teach_pendant;   % mo giao dien + tra ve API dieu khien bang code
 | `math/` | Ma trận biến đổi, RPY, trục-góc, cung tròn 3 điểm |
 | `util/` | Đọc/ghi file dòng, `onOff` |
 | `help/` | Tab HƯỚNG DẪN cho người mới (`getHelpTopics`), nút `?` tra cứu lệnh (`onInstrHelp`), bắt đầu nhanh Bài 0 |
+
+Ẩn/hiện Teach Pendant: `ui/onTogglePendant` (nút AN PENDANT, phím F2, `api.showPendant(tf)`) → `ui/applyPendantLayout` đặt lại vị trí panel theo `S.pendantVisible`; `status/mirrorStatus3D` sao chép dòng LCD xuống khung 3D khi pendant ẩn.
+
+## Chạy song song: PSTART / PWAIT (`src/task/`)
+
+- Job chính chạy kiểu **chặn** như trước (`runProgram` → `execStep` → `execInstr`; chuyển động lặp `simTick`). Mỗi `simTick` (và cứ 5 lệnh không chuyển động của job chính, trong `advanceInstr`) gọi `runSubTasks`, chạy các task con thêm một nhịp 20 ms.
+- Mỗi task con (`S.tasks{i}`) có ngữ cảnh riêng: `ctx`, CALL `stack`, robot, `runFrame`, SFTON. `runSubTasks` nạp ngữ cảnh đó vào `app.S`, chạy, rồi trả lại cho job chính, nên `execInstr` / `execMotion` dùng chung cho cả hai.
+- Trong task con `S.noBlock = true`: lệnh cần thời gian (MOVx, `EXTA=`, WAIT, TIMER, PULSE) không lặp mà trả `'op'` kèm “lệnh chờ” `S.pendingOp`; `stepSubTask` tiến lệnh chờ mỗi nhịp một bước (`motionOpStep`, `rotaryOpStep`, `taskOpStep`). `moveRobot` / `animateRotary` của job chính dùng chung các hàm bước này.
+- Job chính dừng (HOLD, alarm, PAUSE, STEP): `suspendSubTasks` hủy lệnh chờ, task con chạy lại từ dòng đó khi START. Đặt lại con trỏ / nạp job / reset cell: `resetTasks`.
+- `S.axisOwner` (R1, R2, EXTA) ghi task đang điều khiển trục; hai task cùng di chuyển một trục → AL4004.
+- Phôi mẫu là mảng `S.smp` (tối đa `S.maxSamples`), nên hai robot xử lý được hai phôi cùng lúc; băng tải xếp hàng phôi cách nhau `S.convGap`.
 
 ## Thêm một chức năng mới (ví dụ: nút mới)
 

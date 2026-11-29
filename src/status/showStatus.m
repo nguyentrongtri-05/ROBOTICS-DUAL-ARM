@@ -14,6 +14,7 @@ function showStatus(app, msg, level, doLog)
             app.UI.lblStatus.ForegroundColor = [1.0 0.40 0.40];
             app.UI.lblStatus.BackgroundColor = [0.28 0.06 0.06];
     end
+    mirrorStatus3D(app);
     if doLog
         logEvent(app, msg);
     end

@@ -33,9 +33,10 @@ function ex = getLabExercises(lab3Target, lab3Baseline)
         'END'};
     ex(3).title = 'BAI 3 - Toi uu thoi gian chu ky';
     ex(3).desc = {
-        'MUC TIEU: Giam thoi gian chu ky cua job mau LAB_WORKCELL_AUTO (3 mau: BT1 -> Truc A -> BT2 -> khay) ma van dam bao chat luong.'
+        'MUC TIEU: Giam thoi gian chu ky cua job TUAN TU LAB_WORKCELL_SEQ (3 mau: BT1 -> Truc A -> BT2 -> khay) ma van dam bao chat luong.'
         'DIEU KIEN: PLAY - 1 CYCLE, OVR = 100%. Thoi gian tinh bang DONG HO MO PHONG (buoc 20 ms) nen khong phu thuoc toc do may tinh.'
         'GOI Y: tang VJ / V hop ly, ha thap diem tiep can, bo lenh cho thua; xem do thi o tab DU LIEU de tim doan ton thoi gian.'
+        'GOI Y 2: trong job tuan tu R1 dung yen khi R2 lam viec. Tach phan cua R2 sang job rieng va chay song song bang PSTART / PWAIT (tab HUONG DAN > 2 ROBOT SONG SONG).'
         sprintf('TIEU CHI: chay toi END khong alarm / va cham; 3 mau vao dung 3 o khay (sai so <= 5 mm, tha <= 5 mm); thoi gian chu ky <= %.1f s (job mau: %.1f s).', lab3Target, lab3Baseline)
     };
     ex(3).starter = {};
