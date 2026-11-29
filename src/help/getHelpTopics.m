@@ -20,7 +20,7 @@ function T = getHelpTopics()
         '5. Bam CHECK de kiem tra loi. Bam CON TRO -> 0000 roi FWD tung buoc de chay thu cham.'
         '6. Chuyen PLAY, CHU KY = 1 CYCLE, bam START. Gap ALARM: doc thong bao, sua nguyen nhan, bam RESET.'
         ''
-        'Tai lieu day du: file HUONG_DAN_SINH_VIEN.md trong thu muc btl.'
+        'Tai lieu day du: file HUONG_DAN_SINH_VIEN.pdf (ban in) hoac HUONG_DAN_SINH_VIEN.md trong thu muc btl.'
         }, '', 0);
 
     T(end+1) = topic('GIAO DIEN TEACH PENDANT', {

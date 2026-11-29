@@ -16,7 +16,7 @@ cd btl                          % thư mục chứa motomini_teach_pendant.m
 motomini_teach_pendant          % mở giao diện
 ```
 
-Người mới: mở tab **HUONG DAN** trong chương trình, hoặc đọc [HUONG_DAN_SINH_VIEN.md](HUONG_DAN_SINH_VIEN.md). Làm theo mục 1–5 (khoảng 30 phút) là tự dạy và chạy được job đầu tiên.
+Người mới: mở tab **HUONG DAN** trong chương trình, hoặc đọc [HUONG_DAN_SINH_VIEN.md](HUONG_DAN_SINH_VIEN.md) (bản in: [HUONG_DAN_SINH_VIEN.pdf](HUONG_DAN_SINH_VIEN.pdf)). Làm theo mục 1–5 (khoảng 30 phút) là tự dạy và chạy được job đầu tiên.
 
 ## Phòng thí nghiệm mô phỏng
 
@@ -103,7 +103,7 @@ btl/
 ├── LAB_WORKCELL_AUTO.JBI      # job mẫu của phòng thí nghiệm (job chính: R1 + Trục A)
 ├── LAB_R2_SUB.JBI             # job của R2, chạy song song qua PSTART ... SUB1
 ├── LAB_WORKCELL_SEQ.JBI       # job mẫu bản tuần tự (xuất phát của Bài 3)
-├── HUONG_DAN_SINH_VIEN.md     # hướng dẫn cho người mới
+├── HUONG_DAN_SINH_VIEN.md     # hướng dẫn cho người mới (+ bản PDF HUONG_DAN_SINH_VIEN.pdf)
 ├── src/                       # mã nguồn, mỗi hàm một file, chia theo module
 ├── meshes/motomini/           # mesh STL của MotoMINI (visual, collision)
 ├── urdf/                      # mô tả robot và workcell (URDF / Xacro)
