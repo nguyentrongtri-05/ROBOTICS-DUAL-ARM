@@ -1,6 +1,6 @@
 function tryPickSample(app, rIdx, T_tcp)
-    % Hut phoi mau gan dau hut nhat (trong cac phoi dang nam tren bang tai / Truc A / ban)
-    cand = find(ismember({app.S.smp.state}, {'conv1', 'conv2', 'rotary', 'push', 'free'}));
+    % Hut phoi mau gan dau hut nhat (trong cac phoi dang nam tren bang tai / ban)
+    cand = find(ismember({app.S.smp.state}, {'conv1', 'conv2', 'free'}));
     if isempty(cand)
         showStatus(app, sprintf('[DOUT OT#(%d) ON] R%d bat hut - khong co mau de hut.', rIdx, rIdx), 'ok');
         return;

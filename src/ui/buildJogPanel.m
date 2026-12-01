@@ -24,14 +24,7 @@ function buildJogPanel(app, parent)
     end
 
     yR = 0.035;
-    mkTxt(pJog, 'EXTA(°):', [0.010 yR 0.095 0.12], [1 0.85 0.35], cJ, 8, 'left');
-    mkBtn(pJog, '-45', [0.108 yR 0.045 0.12], [0.35 0.30 0.20], @(~,~) onSetRotary(app, app.S.rotaryAngleDeg - 45), 7.5);
-    app.UI.sldRotary = uicontrol('Parent', pJog, 'Style', 'slider', 'Min', -180, 'Max', 180, 'Value', 0, ...
-        'Units', 'normalized', 'Position', [0.156 yR 0.235 0.12], ...
-        'Callback', @(src,~) onSetRotary(app, src.Value));
-    mkBtn(pJog, '+45', [0.395 yR 0.045 0.12], [0.35 0.30 0.20], @(~,~) onSetRotary(app, app.S.rotaryAngleDeg + 45), 7.5);
-    app.UI.edtRotary = mkEdit(pJog, '0.0', [0.443 yR 0.082 0.12], ...
-        @(src,~) onSetRotary(app, str2double(src.String)), [1 0.85 0.35]);
+    app.UI.lblRacks = mkTxt(pJog, 'KHAY A: 0/6 tram nap | KHAY B: 0/6 tram B', [0.010 yR 0.515 0.12], [1 0.85 0.35], cJ, 8, 'left');
 
     cartAx = {'X', 'Y', 'Z', 'Rx', 'Ry', 'Rz'};
     cartCol = {[0.70 0.22 0.22], [0.20 0.55 0.28], [0.20 0.38 0.72], ...
@@ -57,5 +50,5 @@ function buildJogPanel(app, parent)
     mkBtn(pJog, 'CAP PHOI', [0.733 0.035 0.100 0.15], [0.55 0.38 0.18], @(src, evt) onResetSample(app, src, evt), 7.5);
     app.UI.chkKeyJog = mkChk(pJog, 'Jog phim', [0.840 0.045 0.155 0.13], app.S.keyJog, @(src, evt) onToggleKeyJog(app, src, evt), cJ);
     app.UI.chkKeyJog.Tooltip = sprintf(['Giu phim de jog lien tuc:\n 1..6 = truc +, Q W E R T Y = truc -\n', ...
-        ' 7 / U = EXTA +/-, ESC = HOLD\n(JOINT: J1..J6, cac he khac: X Y Z Rx Ry Rz)']);
+        ' ESC = HOLD\n(JOINT: J1..J6, cac he khac: X Y Z Rx Ry Rz)']);
 end

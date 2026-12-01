@@ -5,7 +5,7 @@ function onModifyPos(app, ~, ~)
     c = app.S.cursor;
     lin = app.S.prog.lines{c};
     u = upper(lin);
-    if isempty(regexp(u, '^(MOVJ|MOVL|MOVC)\s', 'once')) || contains(u, 'EXTA')
+    if isempty(regexp(u, '^(MOVJ|MOVL|MOVC)\s', 'once'))
         showStatus(app, '[MODIFY] Dua con tro toi lenh MOVJ / MOVL / MOVC can sua diem.', 'warn', false);
         return;
     end

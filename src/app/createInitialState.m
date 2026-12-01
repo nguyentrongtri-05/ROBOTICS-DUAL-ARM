@@ -22,7 +22,6 @@ function S = createInitialState(baseDir, jbiFile)
     S.homeDeg = [0, 15, 25, 0, -10, 0; 0, 15, 25, 0, -10, 0];
 
     S.qDeg = S.homeDeg;
-    S.rotaryAngleDeg = 0;
     S.activeRobot = 1;
     S.coordMode = 'WORLD';
     S.servoOn = true;
@@ -74,15 +73,16 @@ function S = createInitialState(baseDir, jbiFile)
 
     % Phoi mau, bang tai, khay
     % Cac phoi mau dang co tren day chuyen (toi da S.maxSamples), moi phan tu:
-    %   pos [x y z] (m), state conv1 | r1_grip | rotary | push | r2_grip | conv2 | free | fallen,
+    %   pos [x y z] (m), state conv1 | conv2 | r1_grip | r2_grip | free | fallen,
     %   good (nhan ma vach doc duoc), scanned (da qua tram quet ma), no (so thu tu),
     %   grip (tam mau trong he TCP khi dang hut)
-    S.conv1FeedY = -0.20;        % vi tri cap phoi (OT#5) tren Bang tai 1 (m) - v6: doi gan chan phoi (truoc -0.32)
+    % Hai lan song song (v8): lan 1 = BT1 (doc +Y) -> R1 -> khay A tai tram nap / thung loai 1,
+    %                       lan 2 = BT2 (doc +X) -> R2 -> khay B tai tram B / thung loai 2.
+    S.conv1FeedY = -0.25;        % vi tri cap phoi (OT#5 TU 1) tren Bang tai 1 (m)
+    S.conv2FeedX = 0.40;         % vi tri cap phoi (OT#8 TU 2) tren Bang tai 2 (m)
     S.smp = newSample([0.22, S.conv1FeedY, 0.021], 1, true);
-    S.maxSamples = 4;
-    S.rackSlots = false(1, 6);   % 6 o khay mau
-    S.rack = struct('state', 'station', 'T', rackPoseAt('station', 0), 'gripT', eye(4));
-                                 % station | r1_grip | r2_grip | drawer | inside | free
+    S.maxSamples = 8;
+    S.racks = newRacks();        % khay A (tram nap, R1 xep) & khay B (tram B, R2 xep) - xem newRacks
     S.an = struct('state', 'open', 'pos', 0, 't', 0, 'nDone', 0);
                                  % May PT: open | closing | running | opening; pos 0 = ngan keo ra, 1 = vao
     S.places = {};
@@ -91,19 +91,20 @@ function S = createInitialState(baseDir, jbiFile)
     S.sampleNo = 1;              % so thu tu phoi mau da cap
     S.ngEvery = 5;               % quy luat: phoi thu 5, 10, 15... bi loi nhan
     S.nextNG = false;            % nut "MAU KE TIEP: LOI NHAN" (tab I/O)
-    S.scan = struct('done', false, 'ok', false);   % ket qua quet gan nhat (IN#9 khi khong co mau o cuoi BT2)
-    S.scanX = 0.50;              % vi tri cong quet ma tren Bang tai 2 (m)
-    S.binCount = 0;              % so mau trong thung loai
-    S.conv1Speed = 0.30;         % toc do Bang tai 1 - cap phoi dau vao (m/s)
-    S.conv2Speed = 0.30;         % toc do Bang tai 2 - qua tram quet ma, hang doi giua 2 robot (m/s)
+    S.scan = struct('done', {false, false}, 'ok', {false, false});   % ket qua quet gan nhat moi lan (IN#9 khi chan cuoi trong)
+    S.scanY = -0.19;             % cong quet ma tren Bang tai 1 (m)
+    S.scanX = 0.50;              % cong quet ma tren Bang tai 2 (m)
+    S.binCount = 0;              % tong so mau trong 2 thung loai
+    S.binN = [0 0];              % so mau trong thung loai 1 (canh R1) / 2 (canh R2)
+    S.conv1Speed = 0.30;         % toc do Bang tai 1 (m/s)
+    S.conv2Speed = 0.30;         % toc do Bang tai 2 (m/s)
     S.convGap = 0.040;           % khoang cach toi thieu giua 2 phoi tren bang tai (m)
-    S.pusher = struct('ext', 0, 'stall', false);   % xi lanh day mau OT#8: ext 0 = thu ve, 1 = day het (pusherGeom)
     S.lastWorldTic = tic;
 
     % An toan
     S.zoneEnable = true;
-    S.zoneCenter = [0.22, 0.26, 0.13];
-    S.zoneSize = [0.20, 0.20, 0.26];
+    S.zoneCenter = [0.27, 0.05, 0.08];   % vung giao thoa quanh tram nap khay A (R1 xep mau, R2 lay khay)
+    S.zoneSize = [0.20, 0.18, 0.16];
     S.collEnable = true;
     S.collClear = 0.005;         % khe ho toi thieu R1-R2 (m)
     S.envCollEnable = true;      % va cham robot - vat the trong phong
@@ -127,8 +128,8 @@ function S = createInitialState(baseDir, jbiFile)
     % Phong thi nghiem: bai tap, cham diem, loi gia lap
     S.lab = struct('id', 0, 'startSim', 0, 'startTime', datetime('now'), 'alarms', 0, ...
         'blocked', 0, 'targetT', eye(4), 'result', {{}}, 'fwdSteps', 0);
-    S.lab3Baseline = 32.4;       % thoi gian chu ky job mau LAB_WORKCELL_SEQ (OVR 100%, dong ho mo phong; v6 BT1 ngan hon, truoc 33.8)
-    S.lab3Target = 27.2;         % muc tieu bai 3 (~84% job mau)
+    S.lab3Baseline = 13.0;       % chu ky cap job tuan tu LAB_WORKCELL_SEQ + LAB_SEQ_R2 (OVR 100%, dong ho mo phong; v8 2 lan song song)
+    S.lab3Target = 11.0;         % muc tieu bai 3 (~85% job mau; job AUTO dat ~6.8 s)
     S.fault.in1Stuck = false;
 
     % Job
@@ -147,7 +148,7 @@ function S = createInitialState(baseDir, jbiFile)
     S.noBlock = false;          % true khi dang chay task con: lenh can thoi gian tra ve 'op'
     S.pendingOp = [];           % lenh cho vua tao (task con)
     S.opNextPc = 1;
-    S.axisOwner = [-1 -1 -1];   % task dang dieu khien R1, R2, EXTA (-1 = tu do)
+    S.axisOwner = [-1 -1 -1];   % task dang dieu khien R1, R2 (o 3 du phong) (-1 = tu do)
     S.inSubTick = false;
     S.subAccum = 0;             % thoi gian lenh khong chuyen dong cua job chinh chua chia cho task con
     S.subLine = '';
@@ -163,7 +164,7 @@ function S = createInitialState(baseDir, jbiFile)
     % Hai tu dieu khien (moi robot 1 YRC1000micro + Teach Pendant rieng, xem src/cab):
     %   app.S chua trang thai cua tu DANG HIEN tren pendant (viewCab); tu kia nam trong
     %   cabStore{k} (cac truong cabFields: job, che do, OVR, bien I/B/R/P...).
-    S.viewCab = 1;              % pendant dang cam: 1 = TU 1 (R1 + Truc A), 2 = TU 2 (R2)
+    S.viewCab = 1;              % pendant dang cam: 1 = TU 1 (R1), 2 = TU 2 (R2)
     S.curCab = 1;               % tu dang thuc thi lenh (I/O, bien, robot duoc phep)
     S.cellAccum = 0;            % thoi gian mo phong con no khi chi tu kia chay nen (cellTick)
     S.cabStore = {[], initCabStore(S, getBuiltinJob('LAB_R2_AUTO'), 'LAB_R2_AUTO', ...

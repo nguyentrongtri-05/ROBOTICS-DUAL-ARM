@@ -9,7 +9,7 @@ function [mn, mx] = sampleBox(app)
             case 'fallen'
                 mn(end+1, :) = [c(1:2) - 0.024, c(3) - 0.018]; %#ok<AGROW>
                 mx(end+1, :) = [c(1:2) + 0.024, c(3) + 0.018]; %#ok<AGROW>
-            case {'conv1', 'conv2', 'rotary', 'free'}
+            case {'conv1', 'conv2', 'free'}
                 mn(end+1, :) = [c(1:2) - 0.018, c(3) - 0.018]; %#ok<AGROW>
                 mx(end+1, :) = [c(1:2) + 0.018, c(3) + 0.028]; %#ok<AGROW>
         end

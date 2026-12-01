@@ -47,14 +47,12 @@ function res = startSubTask(app, jobName, slot, pc)
     t.opNextPc = 1;
     t.state = 'run';
     t.line = '';
-    % Nhan hien thi: job khong co lenh MOVx cho robot ma chi quay EXTA -> "Truc A"
+    % Nhan hien thi: job khong co lenh MOVx -> "I/O" (task con chi dieu khien I/O, vd cap phoi)
     body = upper(strtrim(cellstr(lines)));
-    isMov = ~cellfun(@isempty, regexp(body, '^(MOVJ|MOVL|MOVC|IMOV)(\s|$)', 'once')) & ...
-        cellfun(@isempty, regexp(body, '^MOVJ\s+EXTA', 'once'));
-    isExta = ~cellfun(@isempty, regexp(body, '^(MOVJ\s+EXTA\s*=|EXTA\s*=|ROTATE_A)', 'once'));
+    isMov = ~cellfun(@isempty, regexp(body, '^(MOVJ|MOVL|MOVC|IMOV)(\s|$)', 'once'));
     t.label = sprintf('R%d', rob);
-    if ~any(isMov) && any(isExta)
-        t.label = 'Truc A';
+    if ~any(isMov)
+        t.label = 'I/O';
     end
     app.S.tasks{end+1} = t;
     showStatus(app, sprintf('[PSTART] SUB%d chay JOB:%s song song (%s).', slot, prog.name, t.label), 'ok');

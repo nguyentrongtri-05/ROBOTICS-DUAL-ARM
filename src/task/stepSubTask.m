@@ -1,14 +1,14 @@
 function t = stepSubTask(app, t)
 % STEPSUBTASK  Chay task con trong 1 nhip 20 ms (ngu canh task da nap vao app.S).
 %   - Lenh khong chuyen dong ton 4 ms -> toi da 5 lenh / nhip.
-%   - Lenh can thoi gian (MOVx, EXTA=, WAIT, TIMER, PULSE) tao "lenh cho" t.op,
+%   - Lenh can thoi gian (MOVx, WAIT, TIMER, PULSE) tao "lenh cho" t.op,
 %     moi nhip tien them 1 buoc; xong thi chay tiep dong sau.
 %   - Moi nhip truc chi di chuyen toi da 1 buoc.
     budget = 5;
     moved = false;
     while true
         if ~isempty(t.op)
-            isMove = any(strcmp(t.op.type, {'move', 'rotary'}));
+            isMove = strcmp(t.op.type, 'move');
             if isMove && moved, break; end
             [t.op, st] = taskOpStep(app, t.op);
             if isMove && ~strcmp(st, 'until'), moved = true; end

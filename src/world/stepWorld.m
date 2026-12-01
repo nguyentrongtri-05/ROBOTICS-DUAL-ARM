@@ -1,11 +1,12 @@
 function moved = stepWorld(app, dt)
-    % Bang tai 1 / 2 chay voi van toc S.conv1Speed / S.conv2Speed (m/s) trong khoang thoi gian dt (s).
+    % Hai lan song song: Bang tai 1 (OT#3, doc +Y, toi R1) va Bang tai 2 (OT#4, doc +X, toi R2)
+    % chay voi van toc S.conv1Speed / S.conv2Speed (m/s) trong khoang thoi gian dt (s).
+    % Moi bang tai co cong quet ma vach rieng (BT1: y = S.scanY, BT2: x = S.scanX).
     % Nhieu phoi tren cung bang tai xep hang, cach nhau toi thieu S.convGap. Mau robot vua hut
     % nhung con thap trong lan bang tai van chan hang phia sau (khong cho chay vao duoi dau hut).
     moved = false;
     if app.S.eStop, return; end
     moved = stepAnalyzer(app, dt);
-    moved = stepPusher(app, dt) || moved;
     if isempty(app.S.smp), return; end
     st = {app.S.smp.state};
     if app.S.out(3)
@@ -22,6 +23,9 @@ function moved = stepWorld(app, dt)
                 if y1 > y0
                     app.S.smp(k).pos(2) = y1;
                     moved = true;
+                    if y0 < app.S.scanY && y1 >= app.S.scanY
+                        scanSample(app, k, 1);    % mau di qua cong quet ma vach BT1
+                    end
                 end
                 lim = y1 - app.S.convGap;
             end
@@ -42,7 +46,7 @@ function moved = stepWorld(app, dt)
                     app.S.smp(k).pos(1) = x1;
                     moved = true;
                     if x0 < app.S.scanX && x1 >= app.S.scanX
-                        scanSample(app, k);    % mau di qua cong quet ma vach
+                        scanSample(app, k, 2);    % mau di qua cong quet ma vach BT2
                     end
                 end
                 lim = x1 - app.S.convGap;

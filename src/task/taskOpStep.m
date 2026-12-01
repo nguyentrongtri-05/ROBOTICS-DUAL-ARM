@@ -4,8 +4,6 @@ function [op, st] = taskOpStep(app, op)
     switch op.type
         case 'move'
             [op, st] = motionOpStep(app, op);
-        case 'rotary'
-            [op, st] = rotaryOpStep(app, op);
         case 'timer'
             if app.S.simTime - op.t0 >= op.T - 1e-9
                 st = 'done';

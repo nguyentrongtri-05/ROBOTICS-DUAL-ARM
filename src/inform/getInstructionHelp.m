@@ -5,7 +5,7 @@ function H = getInstructionHelp()
 %   H(k).syntax  - cu phap dung
 %   H(k).desc    - giai thich (cell, moi phan tu 1 doan)
 %   H(k).example - 1 dong vi du hop le (dung cho nut CHEN VI DU)
-%   Thu tu co y nghia: lenh dac biet (EXTA=, SETE...) dung truoc lenh chung (MOVJ, SET...).
+%   Thu tu co y nghia: lenh dac biet (SETE, GETE...) dung truoc lenh chung (MOVJ, SET...).
 %
 %   Xem them: findInstrHelp, syntaxHint, getHelpTopics
 
@@ -16,12 +16,6 @@ function H = getInstructionHelp()
     condTxt = 'Dieu kien: IN#(n)=ON|OFF, OT#(n)=ON|OFF hoac so sanh thanh ghi (I001>=5, R002<1.5, B000=1; toan tu = == <> != < > <= >=).';
 
     H = struct('name', {}, 'match', {}, 'syntax', {}, 'desc', {}, 'example', {});
-
-    H(end+1) = mk('EXTA= (ban xoay Truc A)', '^(MOVJ\s+EXTA\s*=|EXTA\s*=|ROTATE_A)', ...
-        'EXTA=<goc deg> [VJ=<1..100>]   (hoac MOVJ EXTA=<goc>)', {
-        'Xoay ban xoay Truc A (truc ngoai) toi goc TUYET DOI, pham vi -180..180 deg.'
-        'VJ = % toc do toi da cua truc, mac dinh 50.'
-        }, 'EXTA=90.0 VJ=50.00');
 
     H(end+1) = mk('MOVJ (noi suy khop)', '^MOVJ\>', ...
         'MOVJ <C00000 | P000 | X=.. Y=.. Z=.. | J1=..> VJ=<1..100> [PL=n] [UNTIL IN#(n)=ON]', {
@@ -56,7 +50,7 @@ function H = getInstructionHelp()
 
     H(end+1) = mk('SETROBOT (robot cua tu)', '^(SETROBOT|ROBOT)\>', ...
         'SETROBOT <1|2>', {
-        'Moi robot co tu dieu khien + Teach Pendant rieng: TU 1 = R1 (+ Truc A), TU 2 = R2. Job chi dieu khien robot cua tu dang chay.'
+        'Moi robot co tu dieu khien + Teach Pendant rieng: TU 1 = R1 (lan BT1), TU 2 = R2 (lan BT2 + May PT). Job chi dieu khien robot cua tu dang chay.'
         'SETROBOT 1 trong job TU 1 (hoac SETROBOT 2 trong job TU 2) chi ghi ro robot; chon robot cua tu kia -> AL2008. Job khong co SETROBOT dung robot cua tu.'
         'Muon R1 va R2 phoi hop: viet 2 job (moi tu 1 job), bat tay qua day I/O OT#9/10 -> IN#10/11 (vd JOB_MAU/VD08_TU1_LIEN_DONG + VD08_TU2_LIEN_DONG).'
         }, 'SETROBOT 1');
@@ -137,12 +131,12 @@ function H = getInstructionHelp()
     H(end+1) = mk('PSTART / PWAIT (da nhiem trong 1 tu)', '^(PSTART|PWAIT)\>', ...
         'PSTART JOB:<TEN> SUB1|SUB2   |   PWAIT SUB1|SUB2', {
         'PSTART: chay job <TEN> tren task con SUBn cua CUNG TU, SONG SONG voi job chinh (job chinh chay tiep ngay dong sau).'
-        'Trong mo phong dung o TU 1: job chinh di chuyen R1, task con quay Truc A (truc ngoai) cung luc. Task con khong dieu khien duoc R2 (R2 thuoc TU 2).'
+        'Trong mo phong dung o TU 1: job chinh di chuyen R1, task con lam viec I/O cung luc (vd chay BT1 + cap phoi). Task con khong dieu khien duoc R2 (R2 thuoc TU 2).'
         'Task con co con tro, CALL, UF#, SFTON rieng. PWAIT SUBn: job chinh cho task con chay toi END. Job chinh toi END cung tu cho moi task con xong.'
         'Dong bo giua cac task CUNG TU bang bien B / I (dung chung trong tu): task nay SET B001 1, task kia WAIT B001=1 roi SET B001 0.'
         'Moi truc chi do 1 task dieu khien tai 1 thoi diem (AL4004). Chi chay o PLAY; TEACH/FWD bo qua PSTART.'
-        'Vi du: job mau LAB_WORKCELL_AUTO (R1) + LAB_TRUCA_SUB (Truc A, SUB1); JOB_MAU/VD10_PSTART_TRUCA.'
-        }, 'PSTART JOB:LAB_TRUCA_SUB SUB1');
+        'Vi du: JOB_MAU/VD10_PSTART_CAPPHOI (R1 gap mau) + VD10_CAPPHOI_SUB (SUB1 chay BT1 + cap phoi).'
+        }, 'PSTART JOB:VD10_CAPPHOI_SUB SUB1');
 
     H(end+1) = mk('PAUSE (tam dung)', '^PAUSE\>', ...
         'PAUSE [IF <dieu kien>]', {

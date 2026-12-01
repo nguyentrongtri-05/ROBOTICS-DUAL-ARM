@@ -42,12 +42,8 @@ function e = cabIssue(u, cab)
         e = sprintf('TU %d chi dieu khien %s - R%s co tu rieng, viet job cho tu do', cab, cabRobotText(cab), t{1});
         return;
     end
-    if cab ~= 1 && ~isempty(regexp(u, '^(MOVJ\s+EXTA\s*=|EXTA\s*=|ROTATE_A)', 'once'))
-        e = 'Truc A la truc ngoai cua TU 1 - TU 2 khong dieu khien duoc';
-        return;
-    end
     if cab ~= 1 && ~isempty(regexp(u, '^(PSTART|PWAIT)\>', 'once'))
-        e = 'Mo phong chi ho tro PSTART / PWAIT o TU 1 (R1 + Truc A)';
+        e = 'Mo phong chi ho tro PSTART / PWAIT o TU 1 (R1)';
         return;
     end
     io = regexp(u, '(OT|IN)#\((\d+)\)', 'tokens');
@@ -67,8 +63,7 @@ function w = lineWarning(u, movcPaired)
     if startsWith(u, 'WAIT ') && isempty(regexp(u, '\sT\s*=\s*[\d\.]+\s*$', 'once')) && ...
             isempty(regexp(u, '^WAIT\s+[IBR]\d', 'once'))
         w = 'WAIT khong co T= : neu tin hieu khong den, job se cho mai. Nen them T=<giay>, vd T=5.00';
-    elseif ~isempty(regexp(u, '^MOVJ\s', 'once')) && isempty(regexp(u, '\<EXTA\s*=', 'once')) ...
-            && isempty(regexp(u, '\<VJ\s*=', 'once'))
+    elseif ~isempty(regexp(u, '^MOVJ\s', 'once')) && isempty(regexp(u, '\<VJ\s*=', 'once'))
         w = 'MOVJ khong co VJ= : dung toc do mac dinh VJ=25';
     elseif ~isempty(regexp(u, '^(MOVL|MOVC|IMOV)\s', 'once')) && isempty(regexp(u, '\<V\s*=', 'once'))
         w = sprintf('%s khong co V= : dung toc do mac dinh V=100 mm/s', regexp(u, '^\w+', 'match', 'once'));

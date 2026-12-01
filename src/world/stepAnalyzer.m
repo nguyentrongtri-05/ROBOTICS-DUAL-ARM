@@ -13,8 +13,11 @@ function moved = stepAnalyzer(app, dt)
         case 'running'
             app.S.an.t = app.S.an.t + dt;
             if app.S.an.t >= g.tRun
-                n = nnz(app.S.rackSlots);
-                app.S.rackSlots(:) = false;
+                n = 0;
+                for r = find(ismember({app.S.racks.state}, {'drawer', 'inside'}))
+                    n = n + nnz(app.S.racks(r).slots);
+                    app.S.racks(r).slots(:) = false;
+                end
                 app.S.an.nDone = app.S.an.nDone + n;
                 app.S.an.state = 'opening';
                 showStatus(app, sprintf('[MAY PT] Phan tich xong %d mau (tong %d) - mo ngan keo tra khay rong.', ...
@@ -29,12 +32,12 @@ function moved = stepAnalyzer(app, dt)
             end
             moved = true;
     end
-    if any(strcmp(app.S.rack.state, {'drawer', 'inside'}))
-        app.S.rack.T = rackPoseAt('drawer', app.S.an.pos);
+    for r = find(ismember({app.S.racks.state}, {'drawer', 'inside'}))
+        app.S.racks(r).T = rackPoseAt('drawer', app.S.an.pos);
         if app.S.an.pos > 0
-            app.S.rack.state = 'inside';
+            app.S.racks(r).state = 'inside';
         else
-            app.S.rack.state = 'drawer';
+            app.S.racks(r).state = 'drawer';
         end
     end
 end

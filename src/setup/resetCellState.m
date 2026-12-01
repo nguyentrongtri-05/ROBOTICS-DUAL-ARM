@@ -1,7 +1,5 @@
 function resetCellState(app)
     app.S.qDeg = app.S.homeDeg;
-    app.S.rotaryAngleDeg = 0;
-    app.S.pusher = struct('ext', 0, 'stall', false);
     app.S.out(:) = false;
     app.S.xout(:) = false;
     app.S.lamp(:) = false;
@@ -21,10 +19,11 @@ function resetCellState(app)
     resetRack(app);
     app.S.smp = app.S.smp([]);
     app.S.sampleNo = 0;
-    app.S.scan = struct('done', false, 'ok', false);
+    app.S.scan = struct('done', {false, false}, 'ok', {false, false});
     app.S.nextNG = false;
     app.S.binCount = 0;
-    spawnSample(app);
+    app.S.binN = [0 0];
+    spawnSample(app, 1);
     app.S.alarm = '';
     hideHitBox(app);
     app.S.shiftOn = false;

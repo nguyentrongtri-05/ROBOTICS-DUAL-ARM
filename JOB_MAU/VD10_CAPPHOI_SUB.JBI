@@ -1,0 +1,16 @@
+/JOB
+//NAME VD10_CAPPHOI_SUB
+//POS
+' Task con cua VD10 (SUB1): chi dieu khien I/O (BT1 + cap phoi), khong dieu khien robot.
+//INST
+NOP
+DOUT OT#(3) ON
+*LAP
+PULSE OT#(5) T=0.10
+WAIT IN#(1)=ON T=5.00
+SET B010 1
+WAIT B010=0 T=30.00
+INC I010
+JUMP *LAP IF I010<2
+DOUT OT#(3) OFF
+END

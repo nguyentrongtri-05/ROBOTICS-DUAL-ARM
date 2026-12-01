@@ -13,31 +13,32 @@ function ex = getLabExercises(lab3Target, lab3Baseline)
     ex(1).starter = {};
     ex(2).title = 'BAI 2 - Day diem gap - dat chinh xac';
     ex(2).desc = {
-        'MUC TIEU: Lap trinh R1 gap mau tu Bang tai 1 va dat dung vong muc tieu tren Truc A (vong tron vang tren thanh xanh).'
-        'GOI Y: mau dung o chan phoi BT1 tai X = 220, Y = -100 mm, dinh nap mau o Z = 49 mm. Vong muc tieu (Truc A o 0 deg) tai X = 220, Y = 190 mm; dat mau khi TCP o Z = 49 mm.'
+        'MUC TIEU: Lap trinh R1 gap mau tu Bang tai 1 va dat dung vao O 1 cua KHAY A (khay vang o tram nap, giua 2 robot).'
+        'GOI Y: mau dung o chan phoi BT1 tai X = 220, Y = -100 mm, dinh nap mau o Z = 49 mm. O 1 khay A tai X = 225, Y = 5 mm; dat mau khi TCP o Z = 30 mm (dinh nap khi mau nam trong o).'
         'HUT DUOC KHI: lech XY <= 6 mm, lech Z -4..+5 mm so voi dinh nap, dau hut nghieng <= 15 deg. Do lech luc hut se mang theo toi diem dat.'
-        'CAC BUOC: (1) PULSE OT#(5), DOUT OT#(3) ON, WAIT IN#(1)=ON T=..; (2) MOVJ diem tiep can, MOVL xuong diem gap, OT#(1) ON, WAIT IN#(2)=ON; (3) nang len, toi tren muc tieu, MOVL xuong, OT#(1) OFF, nang len, ve Home.'
+        'CAC BUOC: (1) PULSE OT#(5), DOUT OT#(3) ON, WAIT IN#(1)=ON T=..; (2) MOVJ diem tiep can, MOVL xuong diem gap, OT#(1) ON, WAIT IN#(2)=ON; (3) nang len, toi tren o 1 khay A, MOVL xuong, OT#(1) OFF, nang len, ve Home.'
         'CHAM: chay job o PLAY - 1 CYCLE toi END roi nhan CHAM DIEM.'
-        'TIEU CHI: toi END khong alarm; mau nam tren Truc A; sai so dat <= 5 mm; do cao tha <= 5 mm; job co WAIT IN#(1).'
+        'TIEU CHI: toi END khong alarm; mau nam trong o khay A; sai so dat <= 5 mm; do cao tha <= 5 mm; job co WAIT IN#(1).'
     };
     ex(2).starter = {
         '/JOB'; '//NAME BAI2_GAP_DAT'; '//POS'
-        ''' Goi y: gap tai X=220 Y=-100 Z=49 | dat tai X=220 Y=190 Z=49 (mm)'
+        ''' Goi y: gap tai X=220 Y=-100 Z=49 | dat vao o 1 khay A tai X=225 Y=5 Z=30 (mm)'
         'C00000=0.00,15.00,25.00,0.00,-10.00,0.00'
         '//INST'; 'NOP'
         ''' TODO 1: cap phoi PULSE OT#(5), chay BT1 OT#(3), WAIT IN#(1)=ON T=5.00, tat BT1'
         ''' TODO 2: day diem tiep can + diem gap (MOVJ / MOVL), OT#(1) ON, WAIT IN#(2)=ON T=1.00'
-        ''' TODO 3: nang len, toi tren vong muc tieu Truc A, MOVL xuong, OT#(1) OFF, nang len'
+        ''' TODO 3: nang len, toi tren o 1 khay A, MOVL xuong, OT#(1) OFF, nang len'
         'SETROBOT 1'
         'MOVJ C00000 VJ=50.00'
         'END'};
     ex(3).title = 'BAI 3 - Toi uu thoi gian chu ky';
     ex(3).desc = {
-        'MUC TIEU: Giam thoi gian chu ky cua job TUAN TU LAB_WORKCELL_SEQ (3 mau: BT1 -> Truc A -> BT2 -> khay) ma van dam bao chat luong.'
+        'MUC TIEU: Giam thoi gian chu ky cua cap job TUAN TU LAB_WORKCELL_SEQ (TU 1, R1: BT1 -> khay A) + LAB_SEQ_R2 (TU 2, R2: BT2 -> khay B), 3 mau tot moi lan, ma van dam bao chat luong.'
         'DIEU KIEN: PLAY - 1 CYCLE, OVR = 100%. Thoi gian tinh bang DONG HO MO PHONG (buoc 20 ms) nen khong phu thuoc toc do may tinh.'
         'GOI Y: tang VJ / V hop ly, ha thap diem tiep can, bo lenh cho thua; xem do thi o tab DU LIEU de tim doan ton thoi gian.'
-        'GOI Y 2: trong job tuan tu R1 dung yen khi R2 lam viec. Tach phan cua R2 sang job rieng va chay song song bang PSTART / PWAIT (tab HUONG DAN > 2 ROBOT SONG SONG).'
-        sprintf('TIEU CHI: chay toi END khong alarm / va cham; 3 mau vao dung 3 o khay (sai so <= 5 mm, tha <= 5 mm); thoi gian chu ky <= %.1f s (job mau: %.1f s).', lab3Target, lab3Baseline)
+        'GOI Y 2: ban tuan tu cap phoi roi moi cho, ve Home sau moi mau. Cap TRUOC phoi ke tiep ngay sau khi gap (phoi chay trong luc robot dat mau) va doi san tren bang tai thay vi ve Home.'
+        'CACH CHAY: nap / sua job o CA 2 pendant (TP TU 1, TP TU 2), START TU 2 truoc roi START TU 1. Thoi gian chu ky = chu ky cua TU 1 (TU 1 cho TU 2 xong lan BT2).'
+        sprintf('TIEU CHI: chay toi END khong alarm / va cham; >= 6 mau vao dung o khay (sai so <= 5 mm, tha <= 5 mm); thoi gian chu ky <= %.1f s (job mau: %.1f s).', lab3Target, lab3Baseline)
     };
     ex(3).starter = {};
     ex(4).title = 'BAI 4 - Xu ly su co cam bien';
@@ -52,10 +53,10 @@ function ex = getLabExercises(lab3Target, lab3Baseline)
         'C00000=0.00,15.00,25.00,0.00,-10.00,0.00'
         'P000=220.0,-100.0,110.0,180.0,0.0,0.0'
         'P001=220.0,-100.0,49.0,180.0,0.0,0.0'
-        'P002=220.0,190.0,110.0,180.0,0.0,0.0'
-        'P003=220.0,190.0,49.0,180.0,0.0,0.0'
+        'P002=225.0,5.0,95.0,180.0,0.0,0.0'
+        'P003=225.0,5.0,30.0,180.0,0.0,0.0'
         '//INST'; 'NOP'
-        ''' Chuyen mau tu BT1 sang Truc A - CHUA co xu ly loi cam bien'
+        ''' Chuyen mau tu BT1 vao o 1 khay A - CHUA co xu ly loi cam bien'
         'SETROBOT 1'
         'MOVJ C00000 VJ=50.00'
         'PULSE OT#(5)'

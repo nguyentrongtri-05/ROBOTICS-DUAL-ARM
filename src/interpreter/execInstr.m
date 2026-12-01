@@ -302,18 +302,6 @@ function [res, nextPc, didWork] = execInstr(app, lin, pc, prog)
         return;
     end
 
-    % --- Truc ngoai EXTA ---
-    tok = regexp(u, '^(?:MOVJ\s+EXTA\s*=|EXTA\s*=|ROTATE_A\s*)\s*([-\d\.]+)', 'tokens', 'once');
-    if ~isempty(tok)
-        if app.S.curCab ~= 1
-            raiseAlarm(app, 2008, sprintf('EXTA: Truc A la truc ngoai cua TU 1 - TU %d khong dieu khien duoc (dong %04d)', app.S.curCab, pc - 1));
-            res = 'alarm';
-            return;
-        end
-        res = animateRotary(app, str2double(tok{1}), parseNumParam(u, 'VJ', 50));
-        return;
-    end
-
     % --- Lenh di chuyen ---
     if ~isempty(regexp(u, '^(MOVJ|MOVL|MOVC|IMOV)(\s|$)', 'once'))
         [res, nextPc] = execMotion(app, u, pc, prog, true);

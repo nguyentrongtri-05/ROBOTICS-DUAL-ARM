@@ -9,7 +9,7 @@ function onBwd(app, ~, ~)
     kPrev = 0;
     for k = min(app.S.cursor, numel(app.S.prog.lines)) - 1:-1:1
         uk = upper(app.S.prog.lines{k});
-        if ~isempty(regexp(uk, '^(MOVJ|MOVL|MOVC)\s', 'once')) && ~contains(uk, 'EXTA')
+        if ~isempty(regexp(uk, '^(MOVJ|MOVL|MOVC)\s', 'once'))
             kPrev = k;
             break;
         end

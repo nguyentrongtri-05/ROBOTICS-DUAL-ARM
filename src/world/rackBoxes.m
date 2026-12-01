@@ -1,22 +1,25 @@
 function B = rackBoxes(app)
-    % Vat can dong: ngan keo May PT va khay (than, tay cam, ong mau trong o) khi khay khong bi hut.
+    % Vat can dong: ngan keo May PT va 2 khay (than, tay cam, ong mau trong o) khi khay khong bi hut.
     % B: mang struct (name, mn, mx, allow); allow = do ep cho phep (m).
     g = rackGeom();
     dx = g.drawerTravel * app.S.an.pos;
     B = struct('name', {}, 'mn', {}, 'mx', {}, 'allow', {});
     B(end+1) = mkB('Ngan keo May PT', [0.708 + dx, 0.050, -0.057], [0.878 + dx, 0.180, -0.047], 0);
     B(end+1) = mkB('Ngan keo May PT', [0.700 + dx, 0.045, -0.057], [0.708 + dx, 0.185, -0.013], 0);
-    if rackHeldBy(app) > 0 || strcmp(app.S.rack.state, 'inside'), return; end
-    T = app.S.rack.T;
-    h = g.size / 2;
-    [mn, mx] = localBox(T, [-h(1), -h(2), 0], [h(1), h(2), g.size(3)]);
-    B(end+1) = mkB('Khay mau', mn, mx, 0);
-    [mn, mx] = localBox(T, g.handleMin, g.handleMax);
-    B(end+1) = mkB('Tay cam khay', mn, mx, 0.004);   % dau hut cao su ep nhe len tay cam
-    for k = find(app.S.rackSlots)
-        p = rackSlotLocal(k);
-        [mn, mx] = localBox(T, [p(1:2) - 0.012, p(3) - 0.021], [p(1:2) + 0.012, p(3) + 0.021]);
-        B(end+1) = mkB(sprintf('Mau trong o khay %d', k), mn, mx, 0); %#ok<AGROW>
+    for r = 1:numel(app.S.racks)
+        rk = app.S.racks(r);
+        if any(strcmp(rk.state, {'r1_grip', 'r2_grip', 'inside'})), continue; end
+        T = rk.T;
+        h = g.size / 2;
+        [mn, mx] = localBox(T, [-h(1), -h(2), 0], [h(1), h(2), g.size(3)]);
+        B(end+1) = mkB(['Khay mau ' rk.name], mn, mx, 0); %#ok<AGROW>
+        [mn, mx] = localBox(T, g.handleMin, g.handleMax);
+        B(end+1) = mkB(['Tay cam khay ' rk.name], mn, mx, 0.004); %#ok<AGROW>   % dau hut cao su ep nhe len tay cam
+        for k = find(rk.slots)
+            p = rackSlotLocal(k);
+            [mn, mx] = localBox(T, [p(1:2) - 0.012, p(3) - 0.021], [p(1:2) + 0.012, p(3) + 0.021]);
+            B(end+1) = mkB(sprintf('Mau trong o %d khay %s', k, rk.name), mn, mx, 0); %#ok<AGROW>
+        end
     end
 end
 

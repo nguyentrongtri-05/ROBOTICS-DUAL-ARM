@@ -25,7 +25,7 @@ function computePathPreview(app)
             shiftOn = okS;
             continue;
         end
-        if isempty(regexp(u, '^(MOVJ|MOVL|MOVC|IMOV)\s', 'once')) || contains(u, 'EXTA')
+        if isempty(regexp(u, '^(MOVJ|MOVL|MOVC|IMOV)\s', 'once'))
             continue;
         end
         try

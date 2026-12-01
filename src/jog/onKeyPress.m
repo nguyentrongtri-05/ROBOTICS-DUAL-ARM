@@ -24,9 +24,4 @@ function onKeyPress(app, ~, evt)
     if ~isempty(k), onCartesianJog(app, k, +1); return; end
     k = find(strcmp(minusKeys, key), 1);
     if ~isempty(k), onCartesianJog(app, k, -1); return; end
-    if strcmp(key, '7')
-        onSetRotary(app, app.S.rotaryAngleDeg + 2);
-    elseif strcmp(key, 'u')
-        onSetRotary(app, app.S.rotaryAngleDeg - 2);
-    end
 end

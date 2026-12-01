@@ -1,5 +1,5 @@
 function ok = switchPendant(app, cab)
-% SWITCHPENDANT  Doi Teach Pendant dang cam sang tu dieu khien cab (1 = R1 + Truc A, 2 = R2).
+% SWITCHPENDANT  Doi Teach Pendant dang cam sang tu dieu khien cab (1 = R1, 2 = R2).
 %   Moi tu co job, che do, OVR, bien rieng (cabFields). Tu kia van chay tiep neu dang PLAY
 %   (tu 2 chay nen tren task 'cab'). Khong doi duoc khi job cua tu dang hien chay kieu chan
 %   (tu 1 dang PLAY / FWD) - nhan HOLD truoc.

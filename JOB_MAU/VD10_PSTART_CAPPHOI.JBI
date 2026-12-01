@@ -1,0 +1,37 @@
+/JOB
+//NAME VD10_PSTART_CAPPHOI
+//POS
+' VD10 - Da nhiem trong MOT tu: PSTART / PWAIT (TU 1)
+' Job chinh di chuyen R1, task con SUB1 (JOB:VD10_CAPPHOI_SUB) chay BT1 + cap phoi cung luc.
+' Cung 1 tu nen dung chung bien B de dong bo: SUB1 SET B010 1 = co phoi o IN#1, R1 SET B010 0 = da gap xong.
+' Chi chay o PLAY (TEACH: FWD bo qua PSTART / PWAIT). R1 bo 2 mau vao thung loai 1.
+C00000=0.00,15.00,25.00,0.00,-10.00,0.00
+P000=220.0,-100.0,110.0,180.0,0.0,0.0
+P001=220.0,-100.0,49.0,180.0,0.0,0.0
+P004=60.0,-220.0,100.0,180.0,0.0,0.0
+//INST
+NOP
+SET B010 0
+SET I010 0
+SET I011 0
+MOVJ C00000 VJ=50.00
+PSTART JOB:VD10_CAPPHOI_SUB SUB1
+*LAP
+' R1 toi tren BT1 trong luc SUB1 cap phoi
+MOVJ P000 VJ=60.00
+WAIT B010=1 T=10.00
+MOVL P001 V=200.0
+DOUT OT#(1) ON
+WAIT IN#(2)=ON T=1.00
+MOVL P000 V=250.0
+' Bao SUB1: da gap xong, cap phoi tiep
+SET B010 0
+MOVJ P004 VJ=60.00
+DOUT OT#(1) OFF
+INC I011
+JUMP *LAP IF I011<2
+MOVJ C00000 VJ=50.00
+' Cho SUB1 chay toi END
+PWAIT SUB1
+MSG "VD10: R1 va task con cap phoi da xong"
+END

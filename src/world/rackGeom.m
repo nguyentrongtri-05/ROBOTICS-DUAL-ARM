@@ -1,9 +1,11 @@
 function g = rackGeom()
     % Kich thuoc khay mau 6 o, tay cam va ngan keo May phan tich (m, s).
     % He toa do khay: goc = tam mat day khay, X / Y song song canh khay.
+    % Co 2 khay: khay A o TRAM NAP (giua 2 robot, R1 xep mau), khay B o TRAM KHAY B (canh R2).
     g.size = [0.16, 0.12, 0.035];
-    g.stationXY = [0.78, -0.02];          % tram khay tren ban
-    g.stationZ = -0.0595;                 % mat day khay tai tram
+    g.fillXY = [0.27, 0.03];              % tram nap khay A: R1 xep mau, R2 hut tay cam dua di
+    g.stationXY = [0.78, -0.02];          % tram khay B tren ban (R2 xep mau)
+    g.stationZ = -0.0595;                 % mat day khay tai tram (ca 2 tram)
     g.handleMin = [-0.050, 0.045, 0.035]; % hop tay cam (he khay)
     g.handleMax = [ 0.050, 0.060, 0.110];
     g.gripLocal = [0, 0.0525, 0.110];     % diem hut: giua mat tren tay cam

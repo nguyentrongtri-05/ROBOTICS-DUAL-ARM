@@ -15,7 +15,7 @@ function buildDataTab(app, t, cBG)
     info = {
         'Thoi gian chu ky va du lieu deu tinh theo DONG HO MO PHONG: cung mot job luon cho cung ket qua, du may tinh nhanh hay cham.'
         'Toc do mo phong chi doi toc do hien thi (1x = thoi gian thuc), khong doi ket qua do.'
-        'Cot CSV: t_s, line (dong lenh), robot, R1_J1..J6, R2_J1..J6 (deg), R1/R2 X Y Z (mm, WORLD), EXTA, OT1..8, IN1..8, vi tri phoi mau (mm), IN9.'
+        'Cot CSV: t_s, line (dong lenh), robot, R1_J1..J6, R2_J1..J6 (deg), R1/R2 X Y Z (mm, WORLD), so mau trong 2 khay, OT1..8, IN1..8, vi tri phoi mau (mm), IN9.'
         'Du lieu duoc ghi khi chay job (START / FWD / BWD) va khi robot tu di chuyen (HOME, DI TOI); jog tay khong ghi.'
     };
     mkTxt(t, info, [0.010 0.030 0.980 0.590], [0.80 0.85 0.90], cBG, 8, 'left');

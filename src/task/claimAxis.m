@@ -1,5 +1,5 @@
 function ok = claimAxis(app, ax)
-% CLAIMAXIS  Danh dau truc (1 = R1, 2 = R2, 3 = EXTA) dang duoc task hien tai dieu khien.
+% CLAIMAXIS  Danh dau truc (1 = R1, 2 = R2) dang duoc task hien tai dieu khien.
 %   Neu truc dang do task khac (job chinh / SUBn) dieu khien -> AL4004, tra ve false.
 %   S.axisOwner(ax): -1 = tu do, 0 = job chinh, n = SUBn.
     me = app.S.curTask;
@@ -16,7 +16,7 @@ end
 
 function s = axisName(ax)
     if ax == 3
-        s = 'Truc A (EXTA)';
+        s = 'Truc du phong 3';
     else
         s = sprintf('R%d', ax);
     end

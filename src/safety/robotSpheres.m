@@ -21,8 +21,9 @@ function [C, R] = robotSpheres(app, rIdx, qDeg)
         C = [C; heldCenter(app, Ttcp, kS)];
         R = [R; 0.018];
     end
-    if rackHeldBy(app) == rIdx
-        [Ck, Rk] = rackSpheres(app, Ttcp * app.S.rack.gripT);
+    ri = rackHeldBy(app, rIdx);
+    if ri > 0
+        [Ck, Rk] = rackSpheres(app, Ttcp * app.S.racks(ri).gripT, ri);
         C = [C; Ck];
         R = [R; Rk];
     end

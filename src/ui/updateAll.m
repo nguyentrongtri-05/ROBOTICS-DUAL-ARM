@@ -11,12 +11,6 @@ function updateAll(app)
     set(app.G.hTcpFrameR1, 'Matrix', Ttcp1);
     set(app.G.hTcpFrameR2, 'Matrix', Ttcp2);
 
-    % 2. Ban xoay Truc A
-    set(app.G.hRotary, 'Matrix', trvec2tform_local([0.22, 0.26, -0.025]) * rotz_tform(deg2rad(app.S.rotaryAngleDeg)));
-    if isfield(app.G, 'hPusherRod')
-        set(app.G.hPusherRod, 'Matrix', trvec2tform_local([app.S.pusher.ext * pusherGeom().stroke, 0, 0]));
-    end
-
     % 3. Phoi mau (dang hut: giu nguyen do lech luc hut; do: nam ngang)
     nS = numel(app.S.smp);
     for m = 1:numel(app.G.hSamples)
@@ -42,32 +36,37 @@ function updateAll(app)
         set(app.G.hSampleLabels{m}, 'FaceColor', onOff(s.good, [0.96 0.96 0.96], [0.25 0.22 0.20]));
     end
     if isfield(app.G, 'hBinSamples')
-        for m = 1:numel(app.G.hBinSamples)
-            setIfChanged(app.G.hBinSamples(m), 'Visible', onOff(app.S.binCount >= m, 'on', 'off'));
+        for b = 1:2
+            for m = 1:numel(app.G.hBinSamples{b})
+                setIfChanged(app.G.hBinSamples{b}(m), 'Visible', onOff(app.S.binN(b) >= m, 'on', 'off'));
+            end
+            setIfChanged(app.G.hBinText(b), 'String', sprintf('Thung loai %d (%d)', b, app.S.binN(b)));
+            if app.S.scan(b).done
+                cLamp = onOff(app.S.scan(b).ok, [0.15 1.0 0.35], [1.0 0.15 0.15]);
+            else
+                cLamp = [0.30 0.32 0.35];
+            end
+            setIfChanged(app.G.hScanLamp(b), 'FaceColor', cLamp);
         end
-        setIfChanged(app.G.hBinText, 'String', sprintf('Thung loai (%d)', app.S.binCount));
-        if app.S.scan.done
-            cLamp = onOff(app.S.scan.ok, [0.15 1.0 0.35], [1.0 0.15 0.15]);
-        else
-            cLamp = [0.30 0.32 0.35];
-        end
-        setIfChanged(app.G.hScanLamp, 'FaceColor', cLamp);
         setIfChanged(app.UI.btnNextNG, 'String', onOff(app.S.nextNG, 'MAU KE TIEP: LOI NHAN (NG)', 'MAU KE TIEP: THEO QUY LUAT'));
         setIfChanged(app.UI.btnNextNG, 'BackgroundColor', onOff(app.S.nextNG, [0.75 0.25 0.20], [0.40 0.30 0.45]));
     end
-    for m = 1:6
-        setIfChanged(app.G.hRackSamples(m), 'Visible', onOff(app.S.rackSlots(m), 'on', 'off'));
-    end
 
-    % 3b. Khay mau (dang hut: theo TCP) & ngan keo May phan tich
-    switch rackHeldBy(app)
-        case 1, app.S.rack.T = Ttcp1 * app.S.rack.gripT;
-        case 2, app.S.rack.T = Ttcp2 * app.S.rack.gripT;
+    % 3b. 2 khay mau (dang hut: theo TCP) & ngan keo May phan tich
+    Ttcp = {Ttcp1, Ttcp2};
+    for r = 1:numel(app.S.racks)
+        for m = 1:6
+            setIfChanged(app.G.hRackSamples{r}(m), 'Visible', onOff(app.S.racks(r).slots(m), 'on', 'off'));
+        end
+        st = app.S.racks(r).state;
+        if any(strcmp(st, {'r1_grip', 'r2_grip'}))
+            app.S.racks(r).T = Ttcp{st(2) - '0'} * app.S.racks(r).gripT;
+        end
+        set(app.G.hRack(r), 'Matrix', app.S.racks(r).T);
     end
-    if isfield(app.G, 'hRack')
-        set(app.G.hRack, 'Matrix', app.S.rack.T);
-        set(app.G.hDrawer, 'Matrix', trvec2tform_local([rackGeom().drawerTravel * app.S.an.pos, 0, 0]));
-    end
+    set(app.G.hDrawer, 'Matrix', trvec2tform_local([rackGeom().drawerTravel * app.S.an.pos, 0, 0]));
+    setIfChanged(app.UI.lblRacks, 'String', sprintf('KHAY A: %d/6 %s | KHAY B: %d/6 %s', ...
+        nnz(app.S.racks(1).slots), rackWhere(app, 1), nnz(app.S.racks(2).slots), rackWhere(app, 2)));
 
     % 4. Vet TCP
     tcpP = {Ttcp1(1:3, 4)', Ttcp2(1:3, 4)'};
@@ -117,8 +116,6 @@ function updateAll(app)
         setIfChanged(app.UI.sldJoint(j), 'Value', qCur(j));
         setIfChanged(app.UI.edtJoint(j), 'String', sprintf('%.1f', qCur(j)));
     end
-    setIfChanged(app.UI.sldRotary, 'Value', app.S.rotaryAngleDeg);
-    setIfChanged(app.UI.edtRotary, 'String', sprintf('%.1f', app.S.rotaryAngleDeg));
     setIfChanged(app.UI.btnGrip, 'String', sprintf('OT#%d HUT: %s', rIdx, onOff(app.S.out(rIdx))));
     setIfChanged(app.UI.btnGrip, 'BackgroundColor', onOff(app.S.out(rIdx), [0.15 0.72 0.35], [0.35 0.35 0.40]));
     setIfChanged(app.UI.btnConv1, 'String', sprintf('BT1: %s', onOff(app.S.out(3))));
@@ -186,9 +183,9 @@ function updateAll(app)
     setIfChanged(app.UI.lblCartDRO, 'String', sprintf( ...
         '%s: X:%6.1f Y:%6.1f Z:%6.1f mm | Rx:%6.1f° Ry:%6.1f° Rz:%6.1f°', frameTag, posMM, rpyDeg));
     setIfChanged(app.UI.lblIODRO, 'String', sprintf( ...
-        'TU %d | EXTA:%6.1f° | OT1-10:%s | IN1-11:%s | I000:%3d | KHAY:%d/6%s | SFT:%s', ...
-        vc, app.S.rotaryAngleDeg, sprintf('%d', outVals), sprintf('%d', inVals), app.S.regI(1), sum(app.S.rackSlots), ...
-        rackWhere(app), onOff(app.S.shiftOn)));
+        'TU %d | OT1-10:%s | IN1-11:%s | I000:%3d | KHAY A:%d/6 B:%d/6 | SFT:%s', ...
+        vc, sprintf('%d', outVals), sprintf('%d', inVals), app.S.regI(1), nnz(app.S.racks(1).slots), ...
+        nnz(app.S.racks(2).slots), onOff(app.S.shiftOn)));
     if app.S.running
         runState = 'RUNNING';
     elseif app.S.busy
@@ -229,12 +226,13 @@ function updateAll(app)
     drawnow limitrate;
 end
 
-function s = rackWhere(app)
-    % Vi tri khay hien tren LCD (bo trong khi khay nam tai tram)
-    switch app.S.rack.state
-        case 'station', s = '';
-        case {'r1_grip', 'r2_grip'}, s = sprintf('@R%d', rackHeldBy(app));
-        case {'drawer', 'inside'}, s = '@PT';
-        otherwise, s = '@BAN';
+function s = rackWhere(app, r)
+    % Vi tri khay r hien tren thanh jog
+    switch app.S.racks(r).state
+        case 'fill', s = 'tram nap';
+        case 'station', s = 'tram B';
+        case {'r1_grip', 'r2_grip'}, s = sprintf('@R%s', app.S.racks(r).state(2));
+        case {'drawer', 'inside'}, s = '@May PT';
+        otherwise, s = '@ban (lech)';
     end
 end

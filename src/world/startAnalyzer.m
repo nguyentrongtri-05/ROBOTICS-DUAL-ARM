@@ -1,7 +1,8 @@
 function startAnalyzer(app)
     % Suon len OT#(6): co khay tren ngan keo -> dong ngan keo va phan tich.
     % Khong co khay: chi nhay man hinh may (kich may khong tai) nhu truoc.
-    if ~strcmp(app.S.rack.state, 'drawer')
+    ri = find(strcmp({app.S.racks.state}, 'drawer'), 1);
+    if isempty(ri)
         return;
     end
     if ~app.S.analyzerReady
@@ -14,6 +15,6 @@ function startAnalyzer(app)
     end
     app.S.an.state = 'closing';
     app.S.an.t = 0;
-    showStatus(app, sprintf('[MAY PT] Nhan khay %d mau - dong ngan keo, bat dau phan tich (IN#8 OFF).', ...
-        nnz(app.S.rackSlots)), 'ok');
+    showStatus(app, sprintf('[MAY PT] Nhan khay %s (%d mau) - dong ngan keo, bat dau phan tich (IN#8 OFF).', ...
+        app.S.racks(ri).name, nnz(app.S.racks(ri).slots)), 'ok');
 end

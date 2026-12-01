@@ -1,6 +1,6 @@
 function onLoadDefaultInform(app, ~, ~)
 % ONLOADDEFAULTINFORM  Nut MAU LAB: nap job mau cho CA HAI tu dieu khien
-%   TU 1: LAB_WORKCELL_AUTO (R1 + Truc A), TU 2: LAB_R2_AUTO (R2). Tu kia chi duoc nap khi
+%   TU 1: LAB_WORKCELL_AUTO (R1), TU 2: LAB_R2_AUTO (R2). Tu kia chi duoc nap khi
 %   job cua no khong chay. Job cua tu dang hien co the UNDO.
     if ~canEdit(app), return; end
     syncFromText(app);

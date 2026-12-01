@@ -39,7 +39,6 @@ function err = validateInstr(u)
         '^SFTON\s+P\d+(\s+UF#\(1\))?$'
         '^SETE\s+P\d+\s*\(\s*[1-6]\s*\)\s+(-?[\d\.]+|[IBR]\d{1,3})$'
         '^GETE\s+[IBR]\d{1,3}\s+P\d+\s*\(\s*[1-6]\s*\)$'
-        '^(MOVJ\s+EXTA\s*=|EXTA\s*=|ROTATE_A\s*)\s*-?[\d\.]+'
         '^(MOVJ|MOVL|MOVC|IMOV)\s+.+'
     };
     for k = 1:numel(pats)

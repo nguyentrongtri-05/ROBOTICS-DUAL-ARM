@@ -20,9 +20,9 @@ function setOutput(app, n, val)
     switch n
         case {1, 2}
             handleGripperLogic(app, n);
-        case 5
-            if app.S.out(5) && ~prev
-                spawnSample(app);
+        case {5, 8}
+            if app.S.out(n) && ~prev
+                spawnSample(app, 1 + (n == 8));   % OT#5 cap phoi BT1, OT#8 cap phoi BT2
             end
         case 6
             if app.S.out(6) && ~prev

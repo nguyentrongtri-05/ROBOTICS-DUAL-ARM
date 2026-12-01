@@ -43,14 +43,15 @@ function rows = gradeExercise(app, id)
             rows(end+1, :) = {'Chay PLAY toi END', sprintf('%s / %s', lr.mode, lr.stopReason), ...
                 strcmp(lr.mode, 'PLAY') && strcmp(lr.stopReason, 'end')};
             rows(end+1, :) = {'Khong alarm khi chay', sprintf('%d alarm', lr.alarms), lr.alarms == 0};
-            pl = lastPlaceOfKind(lr.places, 'rotary');
-            onRot = any(strcmp({app.S.smp.state}, 'rotary'));
-            rows(end+1, :) = {'Mau nam tren Truc A', onOff(onRot, 'rotary', strjoin({app.S.smp.state}, ',')), onRot};
+            pl = lastPlaceOfKind(lr.places, 'rack');
+            inA = ~isempty(pl) && isfield(pl, 'rack') && pl.rack == 1;
+            if inA, s0 = sprintf('o %d khay A', pl.slot); else, s0 = 'khong'; end
+            rows(end+1, :) = {'Mau nam trong o khay A', s0, inA};
             if isempty(pl)
-                rows(end+1, :) = {'Sai so dat so voi vong muc tieu', 'khong co lan dat len Truc A', 0};
+                rows(end+1, :) = {'Sai so dat so voi tam o khay', 'khong co lan dat vao o khay', 0};
                 rows(end+1, :) = {'Do cao tha mau', '-', 0};
             else
-                rows(end+1, :) = {'Sai so dat so voi vong muc tieu', sprintf('%.2f mm (<= 5.0)', pl.err), pl.err <= 5};
+                rows(end+1, :) = {'Sai so dat so voi tam o khay', sprintf('%.2f mm (<= 5.0)', pl.err), pl.err <= 5};
                 rows(end+1, :) = {'Do cao tha mau', sprintf('%.2f mm (<= 5.0)', pl.drop), pl.drop <= 5};
             end
             hasWait = any(contains(upper(lr.jobLines), 'WAIT IN#(1)'));
@@ -69,7 +70,7 @@ function rows = gradeExercise(app, id)
                     if p.ok, nOk = nOk + 1; end
                 end
             end
-            rows(end+1, :) = {'3 mau vao dung o khay (<= 5 mm)', sprintf('%d mau dat, xau nhat %.2f mm', nOk, worst), nOk >= 3};
+            rows(end+1, :) = {'>= 6 mau vao dung o khay (<= 5 mm)', sprintf('%d mau dat, xau nhat %.2f mm', nOk, worst), nOk >= 6};
             if isempty(lr.cycleTimes)
                 rows(end+1, :) = {'Thoi gian chu ky (mo phong)', 'khong co chu ky hoan chinh', 0};
             else
