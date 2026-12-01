@@ -28,8 +28,32 @@ function [op, st] = motionOpStep(app, op)
         Tst(1:3, 1:3) = op.R0 * axang2rotm_local(uu * op.wRot);
         Tst(1:3, 4) = p;
         [q, ok] = ikR(app, rIdx, Tst, op.qPrev);
-        if ~ok || max(abs(q - op.qPrev)) > 30
-            q = op.q0 + uu * (op.qGoal - op.q0);
+        if ~ok
+            [J, info] = jacobianR(app, rIdx, op.qPrev);
+            si = singularityInfo(J, info);
+            if si.level > 0
+                % IK khong hoi tu vi Jacobi suy bien (dang o / sat diem ky di)
+                raiseAlarm(app, 3003, sprintf('%s qua diem ky di %s: khong giai duoc IK tren duong thang (R%d)', ...
+                    op.linType, si.kind, rIdx));
+            else
+                raiseAlarm(app, 3001, sprintf('%s: duong di TCP ra ngoai tam voi cua R%d', op.linType, rIdx));
+            end
+            st = 'alarm';
+            return;
+        end
+        % Robot that: di thang qua gan diem ky di doi khop quay nhanh vo han -> alarm.
+        % Mo phong: alarm khi buoc noi suy doi toc do khop vuot toc do toi da.
+        [spdRatio, jMax] = max(abs(q - op.qPrev) / app.S.simDt ./ app.S.jointMaxSpd);
+        if spdRatio > app.S.linJointSpdLimit
+            [J, info] = jacobianR(app, rIdx, op.qPrev);
+            si = singularityInfo(J, info);
+            jNames = 'SLURBT';
+            where = 'gan diem ky di';
+            if ~isempty(si.kind), where = sprintf('gan diem ky di %s', si.kind); end
+            raiseAlarm(app, 3003, sprintf('%s qua %s: khop %c can %.0f%% toc do toi da (R%d)', ...
+                op.linType, where, jNames(jMax), 100 * spdRatio, rIdx));
+            st = 'alarm';
+            return;
         end
     end
     [okS, why] = checkSafety(app, rIdx, q);

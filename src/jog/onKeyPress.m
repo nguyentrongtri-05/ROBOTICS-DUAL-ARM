@@ -8,6 +8,10 @@ function onKeyPress(app, ~, evt)
         onTogglePendant(app, [], []);
         return;
     end
+    if strcmp(key, 'f3')
+        onToggleKinPanel(app, [], []);
+        return;
+    end
     if ~app.S.keyJog, return; end
     obj = app.fig.CurrentObject;
     if ~isempty(obj) && isprop(obj, 'Style') && strcmp(obj.Style, 'edit')

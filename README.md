@@ -24,16 +24,32 @@ Quy trình xử lý một mẫu xét nghiệm:
 
 1. **Băng tải 1** đưa phôi mẫu tới cảm biến IN#1.
 2. **R1** hút mẫu, đặt lên vòng mục tiêu trên **bàn xoay Trục A** (EXTA).
-3. Trục A quay 90° sang trạm của R2.
-4. **R2** hút mẫu, đặt lên **Băng tải 2**. Mẫu chạy qua **trạm quét mã vạch**: nhãn đọc được thì IN#9 = ON, nhãn lỗi thì IN#9 = OFF.
+3. Trục A quay 90°, đưa mẫu tới thẳng hàng đầu băng tải 2. **Xi lanh đẩy** (OT#8) đẩy mẫu sang **Băng tải 2**.
+4. Băng tải 2 chở mẫu qua **trạm quét mã vạch** tới cuối băng (IN#5), các mẫu tới sau xếp hàng chờ. IN#9 báo kết quả quét của mẫu đang ở cuối băng: nhãn đọc được thì ON, nhãn lỗi thì OFF.
 5. R2 gắp mẫu ở cuối băng tải 2:
    - mẫu tốt: xếp vào **khay 6 ô**;
    - mẫu lỗi nhãn: bỏ vào **thùng loại**.
 6. Khay đầy 6/6: R2 hút **tay cầm khay**, đặt khay lên **ngăn kéo máy phân tích**, kích máy (OT#6). Phân tích xong, máy trả khay rỗng ra (IN#8 = ON) và R2 đưa khay về trạm.
 
-Job mẫu [LAB_WORKCELL_AUTO.JBI](LAB_WORKCELL_AUTO.JBI) làm toàn bộ quy trình trên và chạy được ở chế độ AUTO liên tục. Bấm **MAU LAB** trong tab JOB INFORM để nạp job này. Hai robot chạy **song song**: job chính điều khiển R1 và Trục A, còn R2 chạy job [LAB_R2_SUB.JBI](LAB_R2_SUB.JBI) trên task con SUB1 (`PSTART JOB:LAB_R2_SUB SUB1`). Trong lúc R2 xử lý mẫu trước ở băng tải 2 / khay, R1 đã cấp và gắp mẫu tiếp theo. Hai task bắt tay qua biến `B001` để không robot nào vào vùng giao thoa Trục A khi robot kia đang ở đó.
+Job mẫu [LAB_WORKCELL_AUTO.JBI](LAB_WORKCELL_AUTO.JBI) làm toàn bộ quy trình trên và chạy được ở chế độ AUTO liên tục. Bấm **MAU LAB** trong tab JOB INFORM để nạp job này. Ba task chạy **song song** (v6): job chính chỉ điều khiển R1; R2 chạy job [LAB_R2_SUB.JBI](LAB_R2_SUB.JBI) trên task con SUB1; Trục A + xi lanh đẩy chạy job [LAB_TRUCA_SUB.JBI](LAB_TRUCA_SUB.JBI) trên task con SUB2. R1 đặt mẫu lên Trục A rồi báo `B010 = 1` và quay lại băng tải 1 ngay, không đứng chờ Trục A quay + đẩy; SUB2 quay 90°, đẩy mẫu sang BT2, quay về 0° rồi trả `B010 = 0` (R1 chờ `B010 = 0` trước khi đặt mẫu kế tiếp). Băng tải 2 là hàng đợi giữa R1 và R2 (R2 lấy ở cuối băng khi IN#5 = ON), nên R2 không cần bắt tay bằng biến B. R1 còn cấp sẵn phôi kế tiếp ngay sau khi gắp, và đợi sẵn phía trên băng tải 1 trong lúc phôi đầu tiên chạy tới.
 
-Bản tuần tự cũ (một job, `SETROBOT 1` / `SETROBOT 2` thay phiên) nằm ở [LAB_WORKCELL_SEQ.JBI](LAB_WORKCELL_SEQ.JBI) và là job xuất phát của Bài 3. Một chu kỳ 3 mẫu ở OVR 100%: bản tuần tự 38,1 s, bản song song khoảng 26–32 s (tùy có mẫu lỗi nhãn hay không).
+Bản tuần tự cũ (một job, `SETROBOT 1` / `SETROBOT 2` thay phiên, R2 lấy mẫu trực tiếp trên Trục A rồi đặt lên băng tải 2) nằm ở [LAB_WORKCELL_SEQ.JBI](LAB_WORKCELL_SEQ.JBI) và là job xuất phát của Bài 3.
+
+| Job (3 mẫu, OVR 100 %) | Chu kỳ | Nhịp ổn định |
+|---|---|---|
+| `LAB_WORKCELL_SEQ` (tuần tự) | 32,6 s | ~11 s/mẫu |
+| v5: `LAB_WORKCELL_AUTO` + `LAB_R2_SUB` (R1 tự quay Trục A) | 12,8 s (16,1 s nếu có 1 mẫu lỗi nhãn) | ~2,6 s/mẫu |
+| **v6**: + `LAB_TRUCA_SUB` (Trục A song song), BT1 ngắn | **8,1 s** (10,1 s nếu có 1 mẫu lỗi nhãn) | **~1,3 s/mẫu** (R2 là khâu chậm nhất) |
+
+Những thay đổi từ v5 sang v6 (năng suất tăng ~1,5 lần):
+
+- Tách Trục A + xi lanh sang task con SUB2: R1 bớt ~0,8 s đứng chờ mỗi mẫu.
+- Sửa lỗi đếm phôi: job chính đọc `I006` trước `I000` (R2 có thể chen `INC I000` / `DEC I006` vào giữa hai lệnh, làm R1 cấp dư một phôi).
+- Bỏ lệnh `MOVJ P008` thừa của R2 trước khi gắp; R1 đợi sẵn trên BT1 khi phôi đầu chạy tới.
+- Tốc độ tiếp cận / rút lên `V=400` (đoạn 61 mm chạm mức tối thiểu 0,15 s của mô phỏng), `VJ=100`; đặt vào ô khay `V=300`.
+- Bố trí: điểm cấp phôi BT1 dời từ y = −0,32 m về −0,20 m (`S.conv1FeedY`, băng tải 1 ngắn lại), phôi tới IN#1 nhanh hơn 0,4 s. Điểm gắp P000/P001 không đổi. Đã thử dời điểm dừng BT2 (x = 0,58…0,76 m): 0,58 ngoài tầm với R2, 0,76 va chạm máy phân tích, 0,70 không nhanh hơn — giữ x = 0,64 m.
+
+Hai băng tải chạy 0,30 m/s (`S.conv1Speed`, `S.conv2Speed` trong `createInitialState.m`).
 
 ### Tín hiệu I/O
 
@@ -46,8 +62,8 @@ Bản tuần tự cũ (một job, `SETROBOT 1` / `SETROBOT 2` thay phiên) nằm
 | OT#5 | Cấp phôi (xung) | IN#5 | Phôi tới cuối băng tải 2 |
 | OT#6 | Kích máy phân tích | IN#6 | Khay rỗng nằm tại trạm |
 | OT#7 | Đèn / còi báo | IN#7 | Cửa an toàn đóng |
-| OT#8 | Dự phòng | IN#8 | Máy phân tích sẵn sàng (ngăn kéo mở) |
-| | | IN#9 | Mã vạch OK |
+| OT#8 | Xi lanh đẩy mẫu (Trục A → băng tải 2) | IN#8 | Máy phân tích sẵn sàng (ngăn kéo mở) |
+| | | IN#9 | Mã vạch OK (mẫu ở cuối băng tải 2) |
 
 ## Tính năng chính
 
@@ -55,6 +71,7 @@ Bản tuần tự cũ (một job, `SETROBOT 1` / `SETROBOT 2` thay phiên) nằm
 - **Jog**: từng khớp S-L-U-R-B-T, jog Đề-các 6 trục, jog bằng bàn phím, bàn xoay EXTA.
 - **Soạn job INFORM III**: danh sách dòng có con trỏ; dạy điểm +MOVJ/+MOVL/+MOVC; MODIFY POS; chèn, sửa, xóa, UNDO; chế độ TEXT; CHECK cú pháp có gợi ý sửa lỗi; NEW/LOAD/SAVE `.JBI`; nút **?** tra cứu lệnh.
 - **Giao diện**: ẩn/hiện Teach Pendant (nút AN PENDANT hoặc phím F2) để khung 3D chiếm toàn cửa sổ.
+- **Bảng động học** (nút DONG HOC hoặc phím F3): bảng DH, FK (ma trận T), IK (nhập điểm đích, giải và đi tới nghiệm), ma trận Jacobi 6×6 (det, cond), chỉ số gần điểm kỳ dị cổ tay / khuỷu / vai. MOVL/MOVC đi qua gần điểm kỳ dị báo **AL3003** như robot thật.
 - **Chạy job**: FWD/BWD từng lệnh (TEACH); STEP, 1 CYCLE, AUTO (PLAY); đếm chu kỳ và thời gian chu kỳ; đường dạy điểm hiển thị trong không gian 3D.
 - **Tập lệnh**: `MOVJ`, `MOVL`, `MOVC`, `IMOV`, `SETROBOT`, `UF#`, `EXTA=`, `DOUT`, `PULSE`, `WAIT … T=`, `DIN`, `TIMER`, `SET/ADD/SUB/MUL/DIV/INC/DEC`, `JUMP … IF`, `CALL JOB:`, `RET`, `PAUSE`, `MSG`, `SFTON/SFTOFF`, `SETE/GETE`, `PSTART JOB: … SUBn` / `PWAIT SUBn` (2 robot chạy song song), nhãn `*LABEL`, ghi chú `'`.
 - **Vật lý đơn giản**: hút/đặt mẫu và khay theo dung sai vị trí (lệch XY, Z, độ nghiêng), mẫu rơi đổ khi thả cao, băng tải, bàn xoay, máy phân tích có ngăn kéo, trạm quét mã vạch, thùng loại.
@@ -95,15 +112,19 @@ END
 
 Đây là phần lệnh (`//INST`) của job. Các điểm P000, P001 được khai báo trong phần `//POS`, hoặc dạy bằng nút + MOVJ / + MOVL.
 
+Thư mục `JOB_MAU/` có sẵn các job chạy được ngay (mở bằng **LOAD .JBI**): di chuyển cơ bản, gắp – đặt có xử lý lỗi, vòng lặp, cung tròn MOVC, hệ USER#1, dịch quỹ đạo SFTON, gọi job con, 2 robot song song, và cặp job minh họa điểm kỳ dị (MOVL báo AL3003, MOVJ chạy được).
+
 ## Cấu trúc thư mục
 
 ```
 btl/
 ├── motomini_teach_pendant.m   # file khởi động
-├── LAB_WORKCELL_AUTO.JBI      # job mẫu của phòng thí nghiệm (job chính: R1 + Trục A)
+├── LAB_WORKCELL_AUTO.JBI      # job mẫu của phòng thí nghiệm (job chính: R1)
 ├── LAB_R2_SUB.JBI             # job của R2, chạy song song qua PSTART ... SUB1
+├── LAB_TRUCA_SUB.JBI          # job Trục A + xi lanh đẩy, chạy song song qua PSTART ... SUB2
 ├── LAB_WORKCELL_SEQ.JBI       # job mẫu bản tuần tự (xuất phát của Bài 3)
 ├── HUONG_DAN_SINH_VIEN.md     # hướng dẫn cho người mới (+ bản PDF HUONG_DAN_SINH_VIEN.pdf)
+├── JOB_MAU/                   # job mẫu cho các trường hợp phổ biến (VD01…VD09)
 ├── src/                       # mã nguồn, mỗi hàm một file, chia theo module
 ├── meshes/motomini/           # mesh STL của MotoMINI (visual, collision)
 ├── urdf/                      # mô tả robot và workcell (URDF / Xacro)

@@ -13,6 +13,9 @@ function updateAll(app)
 
     % 2. Ban xoay Truc A
     set(app.G.hRotary, 'Matrix', trvec2tform_local([0.22, 0.26, -0.025]) * rotz_tform(deg2rad(app.S.rotaryAngleDeg)));
+    if isfield(app.G, 'hPusherRod')
+        set(app.G.hPusherRod, 'Matrix', trvec2tform_local([app.S.pusher.ext * pusherGeom().stroke, 0, 0]));
+    end
 
     % 3. Phoi mau (dang hut: giu nguyen do lech luc hut; do: nam ngang)
     nS = numel(app.S.smp);
@@ -209,6 +212,9 @@ function updateAll(app)
     setIfChanged(app.UI.lblSimInfo, 'String', sprintf( ...
         'Dong ho mo phong t = %.2f s  |  Ban ghi: %d dong (%.1f s)  |  Chu ky gan nhat: %.2f s', ...
         app.S.simTime, app.S.rec.n, recSpan, app.S.lastCycleTime));
+
+    % 10. Bang DONG HOC (FK / IK / Jacobi) - chi khi dang hien
+    updateKinPanel(app);
 
     drawnow limitrate;
 end

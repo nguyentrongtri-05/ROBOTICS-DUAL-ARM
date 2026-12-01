@@ -5,7 +5,7 @@ function ok = spawnSample(app)
     ok = false;
     keep = ~ismember({app.S.smp.state}, {'none', 'fallen', 'free'});
     app.S.smp = app.S.smp(keep);
-    p0 = [0.22, -0.32, 0.021];
+    p0 = [0.22, app.S.conv1FeedY, 0.021];
     for k = 1:numel(app.S.smp)
         s = app.S.smp(k);
         if strcmp(s.state, 'conv1') && s.pos(2) < p0(2) + 0.045

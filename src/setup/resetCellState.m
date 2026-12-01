@@ -1,6 +1,7 @@
 function resetCellState(app)
     app.S.qDeg = app.S.homeDeg;
     app.S.rotaryAngleDeg = 0;
+    app.S.pusher = struct('ext', 0, 'stall', false);
     app.S.out(:) = false;
     app.S.inForce(:) = NaN;
     app.S.regI(:) = 0; app.S.regB(:) = 0; app.S.regR(:) = 0;

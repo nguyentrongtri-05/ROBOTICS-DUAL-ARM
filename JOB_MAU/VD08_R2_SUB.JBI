@@ -1,0 +1,22 @@
+/JOB
+//NAME VD08_R2_SUB
+///GROUP1 RB2
+//POS
+' Job con cua VD08, chay tren task con SUB1, dieu khien R2 (dong ///GROUP1 RB2).
+' Dung chung thanh ghi B voi job chinh de bat tay.
+C00000=0.00,15.00,25.00,0.00,-10.00,0.00
+C00001=35.00,30.00,20.00,0.00,-30.00,0.00
+C00002=35.00,10.00,40.00,0.00,-30.00,0.00
+//INST
+NOP
+MOVJ C00000 VJ=50.00
+' Vong 1 cua R2
+MOVJ C00001 VJ=40.00
+MOVJ C00002 VJ=40.00
+MOVJ C00000 VJ=40.00
+' Cho R1 bao xong vong 1
+WAIT B010=1
+' Vong 2 cua R2
+MOVJ C00001 VJ=40.00
+MOVJ C00000 VJ=40.00
+END

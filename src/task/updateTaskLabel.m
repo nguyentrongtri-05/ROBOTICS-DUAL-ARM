@@ -3,7 +3,7 @@ function updateTaskLabel(app)
     parts = {};
     for i = 1:numel(app.S.tasks)
         t = app.S.tasks{i};
-        parts{end+1} = sprintf('SUB%d R%d %s', t.slot, t.robot, t.line); %#ok<AGROW>
+        parts{end+1} = sprintf('SUB%d %s %s', t.slot, t.label, t.line); %#ok<AGROW>
     end
     s = strjoin(parts, '  ||  ');
     if strcmp(s, app.S.subLine), return; end

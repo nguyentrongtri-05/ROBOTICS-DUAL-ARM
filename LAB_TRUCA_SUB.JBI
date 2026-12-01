@@ -1,0 +1,32 @@
+/JOB
+//NAME LAB_TRUCA_SUB
+//POS
+//INST
+///DATE 2026/12/01 08:00
+///COMM Truc A + xi lanh day OT#8 - task con SUB2, khoi dong bang PSTART tu LAB_WORKCELL_AUTO (v6)
+NOP
+' Task nay KHONG dieu khien robot, chi Truc A (EXTA) va xi lanh OT#8 -> chay song song voi R1 va R2.
+' Bat tay voi R1 bang B010: 1 = R1 vua dat mau len Truc A va da rut len; 0 = Truc A xong, ve 0 deg; 2 = ket thuc.
+*CHO
+WAIT B010<>0
+JUMP *KT IF B010=2
+' Quay mau toi dau BT2, day sang BT2 (BT2 dang day thi xi lanh dung, mau van tren Truc A -> bao loi)
+EXTA=90.0 VJ=100.00
+PULSE OT#(8) T=0.30
+JUMP *LOIDAY IF IN#(4)=ON
+EXTA=0.0 VJ=100.00
+SET B010 0
+JUMP *CHO
+' --- Xu ly loi (PAUSE: sua xong nhan START de thu lai) ---
+*LOIDAY
+DOUT OT#(7) ON
+MSG "LOI: mau van nam tren Truc A - kiem tra xi lanh OT#8 / dau Bang tai 2"
+PAUSE
+DOUT OT#(7) OFF
+PULSE OT#(8) T=0.30
+JUMP *LOIDAY IF IN#(4)=ON
+EXTA=0.0 VJ=100.00
+SET B010 0
+JUMP *CHO
+*KT
+END

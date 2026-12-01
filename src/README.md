@@ -43,7 +43,7 @@ api = motomini_teach_pendant;   % mo giao dien + tra ve API dieu khien bang code
 | `jog/` | Jog khớp / Đề-các / bàn phím, bàn xoay EXTA |
 | `kinematics/` | Động học thuận / nghịch MotoMINI (`fkR`, `ikR` theo TOOL hiện tại) |
 | `io/` | Đầu ra OT#, đầu vào IN# (cảm biến mô phỏng + FORCE), cửa an toàn, máy phân tích |
-| `world/` | Băng tải, phôi mẫu, vật lý gắp - đặt mẫu, khay lab (hút tay cầm, đặt lên ngăn kéo), máy phân tích (`stepAnalyzer`), trạm quét mã vạch IN#9 (`scanSample`) và thùng loại |
+| `world/` | Băng tải, phôi mẫu, vật lý gắp - đặt mẫu, khay lab (hút tay cầm, đặt lên ngăn kéo), máy phân tích (`stepAnalyzer`), xi lanh đẩy mẫu OT#8 Trục A → BT2 (`stepPusher`, kích thước trong `pusherGeom`), trạm quét mã vạch IN#9 (`scanSample`) và thùng loại |
 | `setup/` | HOME, TOOL#0, USER#1 (nhập số / dạy 3 điểm), bật tắt an toàn, reset cell |
 | `job/` | Job Editor INFORM III (danh sách dòng + con trỏ, chèn/sửa/xóa, UNDO, TEXT, NEW/LOAD/SAVE), CHECK lỗi / cảnh báo (`collectJobIssues`), dạy điểm, đường dạy điểm 3D |
 | `vars/` | Tab BIẾN: biến vị trí C/P, thanh ghi I/B/R |
@@ -69,8 +69,8 @@ api = motomini_teach_pendant;   % mo giao dien + tra ve API dieu khien bang code
 - Mỗi task con (`S.tasks{i}`) có ngữ cảnh riêng: `ctx`, CALL `stack`, robot, `runFrame`, SFTON. `runSubTasks` nạp ngữ cảnh đó vào `app.S`, chạy, rồi trả lại cho job chính, nên `execInstr` / `execMotion` dùng chung cho cả hai.
 - Trong task con `S.noBlock = true`: lệnh cần thời gian (MOVx, `EXTA=`, WAIT, TIMER, PULSE) không lặp mà trả `'op'` kèm “lệnh chờ” `S.pendingOp`; `stepSubTask` tiến lệnh chờ mỗi nhịp một bước (`motionOpStep`, `rotaryOpStep`, `taskOpStep`). `moveRobot` / `animateRotary` của job chính dùng chung các hàm bước này.
 - Job chính dừng (HOLD, alarm, PAUSE, STEP): `suspendSubTasks` hủy lệnh chờ, task con chạy lại từ dòng đó khi START. Đặt lại con trỏ / nạp job / reset cell: `resetTasks`.
-- `S.axisOwner` (R1, R2, EXTA) ghi task đang điều khiển trục; hai task cùng di chuyển một trục → AL4004.
-- Phôi mẫu là mảng `S.smp` (tối đa `S.maxSamples`), nên hai robot xử lý được hai phôi cùng lúc; băng tải xếp hàng phôi cách nhau `S.convGap`.
+- `S.axisOwner` (R1, R2, EXTA) ghi task đang điều khiển trục; hai task cùng di chuyển một trục → AL4004. Task chỉ quay EXTA (vd `LAB_TRUCA_SUB` trên SUB2) được gắn nhãn `Truc A` (`t.label` trong `startSubTask`) thay cho `R<n>` ở log / dòng SUB.
+- Phôi mẫu là mảng `S.smp` (tối đa `S.maxSamples`), nên hai robot xử lý được hai phôi cùng lúc; băng tải xếp hàng phôi cách nhau `S.convGap` (mẫu robot vừa hút mà còn thấp trong làn băng tải cũng chặn hàng phía sau). Mỗi phôi lưu kết quả quét riêng (`scanned`, `good`), nên IN#9 báo đúng mẫu đang ở cuối BT2 dù phía sau còn mẫu xếp hàng.
 
 ## Thêm một chức năng mới (ví dụ: nút mới)
 

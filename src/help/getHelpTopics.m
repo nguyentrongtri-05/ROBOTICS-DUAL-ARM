@@ -8,7 +8,8 @@ function T = getHelpTopics()
     T = struct('title', {}, 'body', {}, 'example', {}, 'instr', {});
 
     T(end+1) = topic('BAT DAU NHANH (nguoi moi)', {
-        'Mo phong Teach Pendant YASKAWA YRC1000micro dieu khien 2 robot MotoMINI (R1 trai, R2 phai) trong phong thi nghiem nho: 2 bang tai, ban xoay Truc A, khay mau, may phan tich.'
+        'Mo phong Teach Pendant YASKAWA YRC1000micro dieu khien 2 robot MotoMINI (R1 trai, R2 phai) trong phong thi nghiem nho: 2 bang tai, ban xoay Truc A, xi lanh day mau, khay mau, may phan tich.'
+        'Day chuyen (job mau MAU LAB): BT1 -> R1 -> Truc A (quay 90 deg) -> xi lanh OT#8 day sang BT2 -> quet ma -> R2 -> khay / thung loai.'
         ''
         'CACH HOC DE NHAT: bam nut BAT DAU BAI 0 ben duoi (hoac tab THI NGHIEM > "BAI 0 - Lam quen" > BAT DAU BAI), lam theo 6 buoc trong mo ta roi bam CHAM DIEM.'
         ''
@@ -31,6 +32,7 @@ function T = getHelpTopics()
         'CAC TAB: JOB INFORM (soan va chay job), I/O (dau ra / dau vao, cua an toan), BIEN (bien vi tri C/P, thanh ghi), SETUP (TOOL, USER#1, HOME, an toan), DU LIEU (ghi du lieu, ve do thi, CSV), THI NGHIEM (bai tap cham diem), ALARM / LOG, HUONG DAN.'
         ''
         'KHONG GIAN 3D: keo chuot = xoay, lan chuot = zoom, double-click = goc ISO. Nut AN PENDANT / phim F2: an Teach Pendant de khung 3D to toan man hinh (bam lai de hien). Truc X do, Y xanh la, Z xanh duong. Tick "Duong day diem" de xem quy dao cua job.'
+        'Nut DONG HOC / phim F3: bat / tat bang DH - FK - IK - Jacobi - diem ky di (xem chu de DONG HOC).'
         }, '', 0);
 
     T(end+1) = topic('TEACH / PLAY & AN TOAN', {
@@ -46,9 +48,11 @@ function T = getHelpTopics()
         'Dat khay dung cho: lech <= 6 mm, xoay <= 5 deg, tha <= 8 mm. PULSE OT#(6) khi khay nam tren ngan keo -> ngan keo dong, may phan tich (IN#8 OFF), xong tra khay rong ra (IN#8 ON). Robot dua khay rong ve tram (IN#6 ON).'
         'Job LAB_R2_SUB (R2, chay song song cung job mau LAB_WORKCELL_AUTO) lam tu dong buoc nay (nhan *RACKFULL, diem P012..P015). Khay bi roi / nam lech: hut lai tay cam hoac bam XOA KHAY LAB (tab I/O).'
         ''
-        'TRAM QUET MA VACH (Bang tai 2): mau di qua cong quet -> den tren cong xanh = doc nhan OK (IN#9 ON), do = loi nhan (IN#9 OFF). Ket qua giu toi khi cap phoi moi.'
+        'XI LANH DAY MAU (OT#8): Truc A o 90 deg -> mau thang hang dau BT2. PULSE OT#(8) T=0.30 (can ON >= 0.25 s) day mau sang BT2, IN#4 ve OFF. Dau BT2 con mau -> xi lanh dung, mau o lai Truc A (IN#4 van ON).'
+        ''
+        'TRAM QUET MA VACH (Bang tai 2): mau di qua cong quet -> den tren cong xanh = doc nhan OK, do = loi nhan. IN#9 = ket qua cua mau dang o cuoi BT2 (IN#5 ON); cuoi BT2 trong -> ket qua lan quet gan nhat.'
         'Phoi thu 5, 10, 15... bi loi nhan (nhan mau toi tren than phoi). Nut MAU KE TIEP o tab I/O dat phoi cap tiep theo bi loi de tap.'
-        'Mau loi: R2 bo vao THUNG LOAI (hop do sau bang tai 2, diem P016) thay vi xep vao khay. Job mau: JUMP *LOAIMAU IF IN#(9)=OFF.'
+        'Mau loi: R2 bo vao THUNG LOAI (hop do sau bang tai 2, diem P016) thay vi xep vao khay. Job mau: DIN B002 IN#(9) khi mau toi cuoi BT2, gap len roi JUMP *LOAIMAU IF B002=0.'
         ''
         'THOI QUEN TOT: luon chay thu job bang FWD voi SPD thap truoc khi PLAY; lan PLAY dau tien dat OVR 10 - 25%.'
         }, '', 0);
@@ -60,8 +64,37 @@ function T = getHelpTopics()
         'USER#1: he toa do gan voi ban lam viec (cai dat o tab SETUP). Bai 1 dung he nay.'
         ''
         'SPD (toc do tay) moi lan bam: INCH 0.2 deg / 0.5 mm, LOW 1 deg / 2 mm, MED 3 deg / 6 mm, HIGH 6 deg / 12 mm. Dung INCH khi tinh chinh.'
-        'Jog phim (tick o khung JOG): 1..6 = truc +, Q W E R T Y = truc -, 7 / U = EXTA +/-, ESC = HOLD. F2 = an/hien Teach Pendant.'
+        'Jog phim (tick o khung JOG): 1..6 = truc +, Q W E R T Y = truc -, 7 / U = EXTA +/-, ESC = HOLD. F2 = an/hien Teach Pendant, F3 = bang DONG HOC.'
         'HOME POS: dua robot dang chon ve tu the Home.'
+        }, '', 0);
+
+    T(end+1) = topic('DONG HOC: DH / FK / IK / JACOBI', {
+        'Nut DONG HOC (goc tren phai khung 3D) hoac phim F3: bang dong hoc cua robot dang chon, cap nhat theo thoi gian thuc. He hien thi = USER#1 neu COORD = USER#1, con lai WORLD.'
+        ''
+        'DH: bang Denavit-Hartenberg chuan, A_i = Rz(theta).Tz(d).Tx(a).Rx(alpha), theta_i = +/- q_i + offset (goc 0 cua Yaskawa khac goc 0 DH). Chon A_i de xem tung ma tran. Dong kiem tra: FK theo DH trung FK mo phong.'
+        'FK (q -> T): goc khop, ma tran T_TCP 4x4, vi tri X Y Z (mm) va huong Rx Ry Rz (deg).'
+        'IK (T -> q): nhap X Y Z Rx Ry Rz (hoac LAY TCP HIEN TAI), bam GIAI IK. IK so (Gauss-Newton tat dan tren Jacobi), seed = tu the hien tai -> chon nghiem gan nhat. DI TOI (MOVJ) dua robot toi nghiem (TEACH).'
+        'JACOBI: J 6x6 tai TCP, [v; w] = J . dq/dt. Hang v (mm/rad), hang w (rad/rad). det(J), w = sqrt(det(J.J''T)), cond(J).'
+        'KY DI: det(J) = 0. CO TAY: truc R // truc T (B = 90 deg); KHUYU: tay tren // tay duoi (U = 90 deg); VAI: tam co tay tren truc S. Mau xanh / vang / do = xa / gan / tai ky di.'
+        ''
+        'Gan diem ky di, MOVL / MOVC doi 1 khop quay rat nhanh -> alarm AL3003. MOVJ khong bi vi noi suy goc khop (nhung duong TCP la duong cong).'
+        'Job minh hoa: JOB_MAU/VD09_KY_DI_MOVL.JBI (bao AL3003) va VD09_KY_DI_MOVJ.JBI (chay binh thuong).'
+        }, '', 0);
+
+    T(end+1) = topic('JOB MAU (thu muc JOB_MAU)', {
+        'Mo bang LOAD .JBI (tab JOB INFORM), chon file trong thu muc JOB_MAU. CHECK -> CON TRO -> 0000 -> FWD tung buoc, roi PLAY / 1 CYCLE / START.'
+        ''
+        'VD01_DI_CHUYEN        MOVJ / MOVL / IMOV co ban, khong I/O.'
+        'VD02_GAP_DAT          Gap mau BT1 dat len Truc A, WAIT co T=, xu ly loi cam bien / loi hut.'
+        'VD03_VONG_LAP         Vong lap co dem: SET / INC / JUMP ... IF.'
+        'VD04_MOVC_CUNG_TRON   Ve duong tron bang 2 cung MOVC.'
+        'VD05_USER_FRAME       Diem theo he USER#1 (UF#(1) / UF#(0)).'
+        'VD06_SFTON_DICH_QUY_DAO  Dich quy dao: SFTON / SETE / ADD thanh ghi R.'
+        'VD07_CALL_JOB_CON     CALL job con VD07_CHAM_DIEM + job co san LAB_HOME_ALL.'
+        'VD08_SONG_SONG        2 robot song song: PSTART job VD08_R2_SUB, bat tay bang B010, PWAIT.'
+        'VD09_KY_DI_MOVL / _MOVJ  MOVL qua diem ky di co tay (AL3003) so voi MOVJ.'
+        ''
+        'Thu nhanh xu ly loi o VD02: tab I/O -> FORCE IN#1 = OFF roi chay lai.'
         }, '', 0);
 
     T(end+1) = topic('CAU TRUC FILE JOB .JBI', {
@@ -114,11 +147,14 @@ function T = getHelpTopics()
         'Mot job chay tung dong -> SETROBOT 1 / SETROBOT 2 trong cung job lam 2 robot THAY PHIEN nhau.'
         'Muon 2 robot lam cung luc: viet job rieng cho R2, job chinh goi PSTART JOB:<TEN> SUB1 -> job do chay SONG SONG tren task con SUB1.'
         'Task con co con tro, CALL, SETROBOT, UF#, SFTON rieng. Robot ban dau: dong ///GROUP1 RB2 trong file job (mac dinh SUB1 -> R2).'
-        'Dong bo bang bien dung chung: R1 xong viec -> SET B001 1; R2: WAIT B001=1, lam xong -> SET B001 0.'
+        'Dong bo bang bien dung chung: R1 xong viec -> SET B001 1; R2: WAIT B001=1, lam xong -> SET B001 0 (vd VD08_SONG_SONG).'
+        'Hoac dong bo qua hang doi: job mau cho R1 day mau vao dau BT2, R2 WAIT IN#(5)=ON lay o cuoi BT2 -> khong can bien B.'
+        'Task con co the chi dieu khien Truc A: job mau LAB_TRUCA_SUB (SUB2) quay Truc A + day xi lanh, bat tay voi R1 qua B010 (1 = R1 vua dat mau, 0 = Truc A san sang, 2 = ket thuc) -> R1 khong phai dung cho Truc A.'
+        'Doc nhieu bien dung chung: task kia co the chen giua 2 lenh. Job mau doc I006 truoc I000 de tong chi co the lon hon (khong cap du phoi).'
         'PWAIT SUB1: job chinh cho SUB1 toi END. Job chinh toi END cung tu cho moi task con.'
         'Moi robot / Truc A chi do 1 task dieu khien (AL4004). Vung giao thoa Truc A van kiem tra (AL4002): chi bao robot kia SAU KHI da ra khoi vung.'
-        'Task con chi chay o PLAY (TEACH/FWD bo qua PSTART). Dong mau tim duoi tab JOB INFORM hien lenh dang chay cua SUB1.'
-        'Job mau: LAB_WORKCELL_AUTO (R1, job chinh) + LAB_R2_SUB (R2). Ban tuan tu: LAB_WORKCELL_SEQ.'
+        'Task con chi chay o PLAY (TEACH/FWD bo qua PSTART). Dong mau tim duoi tab JOB INFORM hien lenh dang chay cua SUB1 / SUB2.'
+        'Job mau (v6, ~1.3 s/mau): LAB_WORKCELL_AUTO (R1, job chinh) + LAB_R2_SUB (R2, SUB1) + LAB_TRUCA_SUB (Truc A + xi lanh, SUB2). Ban tuan tu: LAB_WORKCELL_SEQ.'
         }, 'PSTART JOB:LAB_R2_SUB SUB1', 0);
 
     T(end+1) = topic('MA ALARM THUONG GAP', {
@@ -130,6 +166,7 @@ function T = getHelpTopics()
         'AL2005  Chia cho 0.'
         'AL3001  Diem ngoai tam voi cua robot -> dua diem lai gan robot.'
         'AL3002  Diem vuot gioi han mem cua khop.'
+        'AL3003  MOVL / MOVC di qua (gan) diem ky di: 1 khop can vuot toc do toi da -> dung MOVJ, hoac doi tu the / quy dao (xem bang DONG HOC, F3).'
         'AL4001  Nguy co va cham R1 - R2.'
         'AL4002  Vung giao thoa Truc A dang bi robot kia chiem.'
         'AL4003  Va cham moi truong (ban, bang tai, khay, vach kinh...) -> nang diem tiep can / doi quy dao.'

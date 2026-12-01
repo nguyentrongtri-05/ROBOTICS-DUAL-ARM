@@ -1,0 +1,25 @@
+/JOB
+//NAME VD04_MOVC_CUNG_TRON
+//POS
+' VD04 - Ve duong tron (tam X=250 Y=0, ban kinh 40 mm, Z=120) bang 2 cung MOVC
+' Moi cung = 2 dong MOVC lien nhau: vi tri hien tai -> diem giua -> diem cuoi.
+' Tick "Duong day diem" o khung 3D de thay quy dao.
+C00000=0.00,15.00,25.00,0.00,-10.00,0.00
+P010=290.0,0.0,120.0,180.0,0.0,0.0
+P011=250.0,40.0,120.0,180.0,0.0,0.0
+P012=210.0,0.0,120.0,180.0,0.0,0.0
+P013=250.0,-40.0,120.0,180.0,0.0,0.0
+//INST
+NOP
+SETROBOT 1
+MOVJ C00000 VJ=50.00
+' Toi diem bat dau cua duong tron
+MOVL P010 V=150.0
+' Cung 1: P010 -> qua P011 -> P012
+MOVC P011 V=100.0
+MOVC P012 V=100.0
+' Cung 2: P012 -> qua P013 -> P010
+MOVC P013 V=100.0
+MOVC P010 V=100.0
+MOVJ C00000 VJ=50.00
+END

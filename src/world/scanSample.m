@@ -1,7 +1,8 @@
 function scanSample(app, k)
-    % Tram quet ma vach tren Bang tai 2: doc nhan khi mau k di qua, chot ket qua vao IN#9
-    % (giu nguyen toi khi mau tiep theo di qua cong quet).
+    % Tram quet ma vach tren Bang tai 2: doc nhan khi mau k di qua. Ket qua luu theo tung mau
+    % (IN#9 bao ket qua cua mau dang nam o cuoi BT2) va chot vao S.scan (IN#9 khi cuoi BT2 trong).
     s = app.S.smp(k);
+    app.S.smp(k).scanned = true;
     app.S.scan.done = true;
     app.S.scan.ok = s.good;
     if s.good

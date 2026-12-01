@@ -1,0 +1,29 @@
+/JOB
+//NAME VD08_SONG_SONG
+//POS
+' VD08 - Hai robot chay song song: PSTART / PWAIT + bat tay bang bien B
+' Job chinh (R1) khoi dong job VD08_R2_SUB (R2) tren task con SUB1, ca hai cung chuyen dong.
+' Bat tay: R1 xong vong 1 -> SET B010 1; R2 cho WAIT B010=1 roi moi lam vong 2.
+' Chi chay o PLAY (TEACH: FWD bo qua PSTART / PWAIT). Dong tim duoi tab JOB INFORM = lenh cua SUB1.
+C00000=0.00,15.00,25.00,0.00,-10.00,0.00
+C00001=-35.00,30.00,20.00,0.00,-30.00,0.00
+C00002=-35.00,10.00,40.00,0.00,-30.00,0.00
+//INST
+NOP
+SET B010 0
+SETROBOT 1
+MOVJ C00000 VJ=50.00
+PSTART JOB:VD08_R2_SUB SUB1
+' Vong 1 cua R1 (R2 dang chay cung luc)
+MOVJ C00001 VJ=40.00
+MOVJ C00002 VJ=40.00
+MOVJ C00000 VJ=40.00
+' Bao cho R2 duoc lam vong 2
+SET B010 1
+' Vong 2 cua R1
+MOVJ C00002 VJ=40.00
+MOVJ C00000 VJ=40.00
+' Cho R2 chay toi END
+PWAIT SUB1
+MSG "VD08: ca 2 robot da xong"
+END

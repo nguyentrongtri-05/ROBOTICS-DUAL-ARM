@@ -19,8 +19,9 @@ function G = build3DLabScene(ax, meshDir, S)
     drawCylinder(ax, 0.085, 0.06, [0.58, 0.14, -0.03], [0.28 0.30 0.33], 1.0);
 
     % 2. Hai bang tai chu L + chan chan phoi (stopper) tai vi tri cam bien
-    drawBox(ax, [0.14, 0.56, 0.06], [0.22, -0.14, -0.03], 0, [0.56 0.63 0.58], 1.0);
-    G.hBelt1 = drawBox(ax, [0.11, 0.54, 0.004], [0.22, -0.14, 0.001], 0, [0.20 0.22 0.24], 1.0);
+    % BT1 (v6) rut ngan: dau cap phoi S.conv1FeedY = -0.20 gan chan phoi -> phoi toi IN#1 nhanh hon
+    drawBox(ax, [0.14, 0.44, 0.06], [0.22, -0.08, -0.03], 0, [0.56 0.63 0.58], 1.0);
+    G.hBelt1 = drawBox(ax, [0.11, 0.42, 0.004], [0.22, -0.08, 0.001], 0, [0.20 0.22 0.24], 1.0);
     drawBox(ax, [0.14, 0.60, 0.06], [0.64, 0.26, -0.03], -pi/2, [0.55 0.61 0.67], 1.0);
     G.hBelt2 = drawBox(ax, [0.11, 0.58, 0.004], [0.64, 0.26, 0.001], -pi/2, [0.20 0.22 0.24], 1.0);
     drawBox(ax, [0.13, 0.008, 0.03], [0.22, S.conv1StopY + 0.023, 0.016], 0, [0.85 0.68 0.12], 1.0);
@@ -60,6 +61,16 @@ function G = build3DLabScene(ax, meshDir, S)
     thR = linspace(0, 2*pi, 40);
     line('Parent', G.hRotary, 'XData', 0.020 * cos(thR), 'YData', -0.070 + 0.020 * sin(thR), ...
         'ZData', 0.0285 * ones(size(thR)), 'Color', [1.0 0.85 0.10], 'LineWidth', 2.0);
+
+    % 3b. Xi lanh day mau OT#8 (Truc A 90 deg -> dau Bang tai 2) + tam chuyen tiep
+    pg = pusherGeom();
+    drawBox(ax, [0.046, 0.050, 0.004], [(0.306 + pg.xBelt + 0.002) / 2, pg.y, 0.001], 0, [0.70 0.72 0.74], 1.0);
+    drawBox(ax, [0.020, 0.024, 0.090], [pg.bodyX(1), pg.y, -0.012], 0, [0.45 0.47 0.50], 1.0);   % cot do
+    drawBox(ax, [diff(pg.bodyX), 0.022, 0.022], [mean(pg.bodyX), pg.y, pg.z], 0, [0.30 0.50 0.75], 1.0);
+    G.hPusherRod = hgtransform('Parent', ax);
+    drawBox(G.hPusherRod, [0.100, 0.008, 0.008], [pg.tip0 - 0.050, pg.y, pg.z], 0, [0.82 0.84 0.86], 1.0);
+    drawBox(G.hPusherRod, [0.006, 0.030, 0.026], [pg.tip0 - 0.003, pg.y, pg.z], 0, [0.85 0.68 0.12], 1.0);
+    text(ax, mean(pg.bodyX), pg.y + 0.035, 0.05, 'OT#8', 'Color', [0.15 0.30 0.60], 'FontSize', 7, 'HorizontalAlignment', 'center');
 
     % 4a. Khay mau 6 vi tri (di chuyen duoc: robot hut tay cam cam khay) - ve trong he khay
     rg = rackGeom();

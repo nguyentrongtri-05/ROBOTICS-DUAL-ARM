@@ -66,6 +66,7 @@ function buildUI(app)
         'HorizontalAlignment', 'left', 'Units', 'normalized', 'Position', [0.008 0.062 0.984 0.030], ...
         'Visible', 'off');
     app.UI.p3D = p3D;
+    buildKinPanel(app, p3D);
 
     % ---------------- PANEL PHAI: TEACH PENDANT ----------------
     pTP = uipanel('Parent', app.fig, ...

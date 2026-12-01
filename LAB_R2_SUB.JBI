@@ -3,12 +3,8 @@
 ///GROUP1 RB2
 //POS
 ' --- Bien khop C (S,L,U,R,B,T deg) & bien De-cac P (X,Y,Z mm, Rx,Ry,Rz deg) ---
-' Z diem gap/dat = cao do dinh nap mau: 49 mm tren bang tai / Truc A, 30 mm tai o khay
+' Z diem gap/dat = cao do dinh nap mau: 49 mm tren bang tai, 30 mm tai o khay
 C00000=0.00,15.00,25.00,0.00,-10.00,0.00
-P004=290.0,260.0,110.0,180.0,0.0,0.0
-P005=290.0,260.0,49.0,180.0,0.0,0.0
-P006=420.0,260.0,110.0,180.0,0.0,0.0
-P007=420.0,260.0,49.0,180.0,0.0,0.0
 P008=640.0,260.0,110.0,180.0,0.0,0.0
 P009=640.0,260.0,49.0,180.0,0.0,0.0
 P010=735.0,-45.0,95.0,180.0,0.0,0.0
@@ -22,43 +18,30 @@ P015=793.0,167.5,63.0,180.0,0.0,0.0
 P016=560.0,420.0,100.0,180.0,0.0,0.0
 P020=0.0,0.0,0.0,0.0,0.0,0.0
 //INST
-///DATE 2026/11/30 08:00
-///COMM R2 - task con SUB1, khoi dong bang PSTART tu LAB_WORKCELL_AUTO (v4)
+///DATE 2026/12/01 08:00
+///COMM R2 - task con SUB1, khoi dong bang PSTART tu LAB_WORKCELL_AUTO (v6)
 NOP
-' R2: lay mau tren Truc A -> Bang tai 2 -> quet ma -> xep vao khay (hoac bo thung loai).
-' Dong bo voi job chinh (R1): cho B001 = 1 moi vao Truc A; ra khoi vung giao thoa thi tra B001 = 0.
+' R2: lay mau o cuoi Bang tai 2 (da qua tram quet ma) -> xep vao khay, mau loi nhan -> thung loai.
+' BT2 chay lien tuc va xep hang mau do xi lanh OT#8 day sang -> R2 chi can cho IN#5, khong bat tay voi R1.
 SETROBOT 2
+DOUT OT#(4) ON
+MOVJ P008 VJ=80.00
 *CYCLE
 JUMP *RACKFULL IF I002>=6
-' 1. Cho R1 dat mau len Truc A
-WAIT B001=1
-*LAYMAU
-MOVJ P004 VJ=60.00
-MOVL P005 V=150.0
-DOUT OT#(2) ON
-WAIT IN#(3)=ON T=1.00
-JUMP *LOIHUT IF IN#(3)=OFF
-MOVL P004 V=250.0
-MOVJ P006 VJ=60.00
-' Da ra khoi vung giao thoa -> tra Truc A cho R1
-SET B001 0
-' 2. Dat len Bang tai 2, chay qua tram quet ma vach (IN#9) toi cam bien IN#5
-MOVL P007 V=150.0
-DOUT OT#(2) OFF
-MOVL P006 V=250.0
-DOUT OT#(4) ON
-WAIT IN#(5)=ON T=5.00
-DOUT OT#(4) OFF
-' 3. Gap mau cuoi Bang tai 2
+' 1. Cho mau toi cuoi BT2 (BT2 dang trong thi cho tiep); doc ket qua quet ma cua chinh mau do (IN#9) vao B002 truoc khi gap
+*CHOMAU
+WAIT IN#(5)=ON T=2.00
+JUMP *CHOMAU IF IN#(5)=OFF
+DIN B002 IN#(9)
+' R2 da doi san o P008 (tren cuoi BT2) -> ha thang xuong
 *GAPBT2
-MOVJ P008 VJ=60.00
-MOVL P009 V=150.0
+MOVL P009 V=400.0
 DOUT OT#(2) ON
 WAIT IN#(3)=ON T=1.00
 JUMP *LOIHUT2 IF IN#(3)=OFF
-MOVL P008 V=250.0
-JUMP *LOAIMAU IF IN#(9)=OFF
-' 4. Xep vao o khay I002: cot = I002 mod 3 (X +45 mm), hang = I002 / 3 (Y +50 mm)
+MOVL P008 V=400.0
+JUMP *LOAIMAU IF B002=0
+' 2. Xep vao o khay I002: cot = I002 mod 3 (X +45 mm), hang = I002 / 3 (Y +50 mm)
 SET I003 I002
 DIV I003 3
 SET I005 I003
@@ -72,35 +55,29 @@ MUL R002 50.0
 SETE P020 (1) R001
 SETE P020 (2) R002
 SFTON P020
-MOVJ P010 VJ=60.00
-MOVL P011 V=100.0
+MOVJ P010 VJ=100.00
+MOVL P011 V=300.0
 DOUT OT#(2) OFF
-MOVL P010 V=250.0
+MOVL P010 V=400.0
 SFTOFF
-' Lui ve tren BT2: tranh quet canh tay qua May phan tich
-MOVJ P008 VJ=60.00
+' Lui ve tren BT2: tranh quet canh tay qua May phan tich (ve thang Home tu khay se cham May PT)
+MOVJ P008 VJ=100.00
 INC I002
 INC I000
 DEC I006
 JUMP *CYCLE IF I000<3
-MOVJ C00000 VJ=50.00
+DOUT OT#(4) OFF
+MOVJ C00000 VJ=100.00
 END
-' --- Mau loi nhan ma vach (IN#9 OFF): bo vao thung loai, job chinh se cap phoi bu ---
+' --- Mau loi nhan ma vach (B002 = 0): bo vao thung loai, job chinh se cap phoi bu ---
 *LOAIMAU
-MOVJ P016 VJ=60.00
+MOVJ P016 VJ=100.00
 DOUT OT#(2) OFF
 INC I001
 DEC I006
-MOVJ P008 VJ=60.00
+MOVJ P008 VJ=100.00
 JUMP *CYCLE
 ' --- Xu ly loi (PAUSE: sua xong nhan START de thu lai) ---
-*LOIHUT
-DOUT OT#(2) OFF
-DOUT OT#(7) ON
-MSG "LOI: R2 hut mau tren Truc A khong thanh cong - kiem tra P005"
-PAUSE
-DOUT OT#(7) OFF
-JUMP *LAYMAU
 *LOIHUT2
 DOUT OT#(2) OFF
 DOUT OT#(7) ON
@@ -108,13 +85,28 @@ MSG "LOI: R2 hut mau cuoi Bang tai 2 khong thanh cong - kiem tra P009"
 PAUSE
 DOUT OT#(7) OFF
 JUMP *GAPBT2
+*LOIKHAY
+DOUT OT#(2) OFF
+DOUT OT#(7) ON
+MSG "LOI: R2 hut tay cam khay tai tram khong thanh cong - kiem tra P013"
+PAUSE
+DOUT OT#(7) OFF
+JUMP *RACKFULL
+*LOIKHAY2
+DOUT OT#(2) OFF
+DOUT OT#(7) ON
+MSG "LOI: R2 hut tay cam khay tren ngan keo khong thanh cong - kiem tra P015"
+PAUSE
+DOUT OT#(7) OFF
+JUMP *LAYKHAY
 *LOIPT
 DOUT OT#(7) ON
 MSG "LOI: May phan tich khong san sang / khong tra khay - kiem tra IN#8"
 PAUSE
 DOUT OT#(7) OFF
 JUMP *RACKFULL
-' --- 5. Khay day 6/6: R2 dua khay vao May phan tich, cho phan tich xong, dua khay rong ve tram ---
+' --- 3. Khay day 6/6: R2 dua khay vao May phan tich, cho phan tich xong, dua khay rong ve tram ---
+' (mau moi van xep hang tren BT2 trong luc nay)
 *RACKFULL
 MSG "Khay Lab day 6/6 - R2 dua khay vao May phan tich"
 WAIT IN#(8)=ON T=10.00
@@ -123,7 +115,7 @@ MOVJ P012 VJ=50.00
 MOVL P013 V=100.0
 DOUT OT#(2) ON
 WAIT IN#(3)=ON T=1.00
-JUMP *LOIHUT IF IN#(3)=OFF
+JUMP *LOIKHAY IF IN#(3)=OFF
 MOVL P012 V=150.0
 MOVL P014 V=150.0
 MOVL P015 V=80.0
@@ -134,11 +126,12 @@ MOVJ C00000 VJ=50.00
 PULSE OT#(6) T=0.50
 WAIT IN#(8)=ON T=15.00
 JUMP *LOIPT IF IN#(8)=OFF
+*LAYKHAY
 MOVJ P014 VJ=50.00
 MOVL P015 V=80.0
 DOUT OT#(2) ON
 WAIT IN#(3)=ON T=1.00
-JUMP *LOIHUT IF IN#(3)=OFF
+JUMP *LOIKHAY2 IF IN#(3)=OFF
 MOVL P014 V=150.0
 MOVL P012 V=150.0
 MOVL P013 V=80.0
@@ -147,3 +140,4 @@ MOVL P012 V=250.0
 MOVJ C00000 VJ=50.00
 SET I002 0
 JUMP *CYCLE
+END

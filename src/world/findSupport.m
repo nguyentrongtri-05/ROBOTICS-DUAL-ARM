@@ -35,7 +35,7 @@ function [surf, kind, tgt, slot] = findSupport(app, xy)
         surf = 0.003; kind = 'conv2'; tgt = [xy(1), 0.26];
         return;
     end
-    if abs(xy(1) - 0.22) <= 0.055 && xy(2) >= -0.42 && xy(2) <= 0.14
+    if abs(xy(1) - 0.22) <= 0.055 && xy(2) >= -0.30 && xy(2) <= 0.14
         surf = 0.003; kind = 'conv1'; tgt = [0.22, xy(2)];
         return;
     end

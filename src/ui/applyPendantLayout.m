@@ -15,4 +15,7 @@ function applyPendantLayout(app)
         app.UI.lblStatus3D.Visible = 'on';
         app.UI.btnPendant.String = '<< HIEN PENDANT';
     end
+    % Bang DONG HOC dat theo pixel sau khi khung 3D doi kich thuoc xong
+    drawnow;
+    kinPlace(app);
 end

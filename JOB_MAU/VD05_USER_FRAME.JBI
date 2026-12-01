@@ -1,0 +1,25 @@
+/JOB
+//NAME VD05_USER_FRAME
+//POS
+' VD05 - He toa do nguoi dung USER#1 (gan voi ban, cai o tab SETUP)
+' Sau UF#(1), diem P hieu theo USER#1; UF#(0) quay lai WORLD.
+' Hinh chu nhat 80 x 80 mm, cao 90 mm tren ban, canh song song truc USER#1 (lech 30 deg so voi WORLD).
+' Doi USER#1 o tab SETUP roi chay lai: hinh chu nhat di theo ban, khong can day lai diem.
+C00000=0.00,15.00,25.00,0.00,-10.00,0.00
+P020=0.0,-40.0,90.0,180.0,0.0,0.0
+P021=80.0,-40.0,90.0,180.0,0.0,0.0
+P022=80.0,40.0,90.0,180.0,0.0,0.0
+P023=0.0,40.0,90.0,180.0,0.0,0.0
+//INST
+NOP
+SETROBOT 1
+MOVJ C00000 VJ=50.00
+UF#(1)
+MOVJ P020 VJ=50.00
+MOVL P021 V=150.0
+MOVL P022 V=150.0
+MOVL P023 V=150.0
+MOVL P020 V=150.0
+UF#(0)
+MOVJ C00000 VJ=50.00
+END

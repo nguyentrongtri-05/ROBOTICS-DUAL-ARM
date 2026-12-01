@@ -20,9 +20,21 @@ function v = getInputRaw(app, n)
         case 6, v = strcmp(app.S.rack.state, 'station') && ~any(app.S.rackSlots);   % khay rong nam tai tram
         case 7, v = app.S.doorClosed;
         case 8, v = app.S.analyzerReady && strcmp(app.S.an.state, 'open');   % san sang & ngan keo dang mo
-        case 9, v = app.S.scan.done && app.S.scan.ok;   % tram quet: nhan ma vach doc OK (chot toi khi cap phoi moi)
+        case 9, v = scanAtStop(app);   % tram quet: nhan ma vach doc OK
         otherwise, v = false;
     end
+end
+
+function v = scanAtStop(app)
+    % Co mau o chan cuoi BT2 (IN#5): ket qua quet cua chinh mau do (BT2 co the xep hang nhieu mau).
+    % Cuoi BT2 trong: ket qua lan quet gan nhat (vd mau R2 vua gap len).
+    for k = find(strcmp({app.S.smp.state}, 'conv2'))
+        if abs(app.S.smp(k).pos(1) - app.S.conv2StopX) < 0.0005
+            v = app.S.smp(k).scanned && app.S.smp(k).good;
+            return;
+        end
+    end
+    v = app.S.scan.done && app.S.scan.ok;
 end
 
 function v = anyAt(app, state, axisIdx, stopVal)

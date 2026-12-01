@@ -10,6 +10,7 @@ function S = createInitialState(baseDir, jbiFile)
     ];
     S.jointNames = {'S (J1)', 'L (J2)', 'U (J3)', 'R (J4)', 'B (J5)', 'T (J6)'};
     S.jointMaxSpd = [315 315 420 600 600 600];   % deg/s - MotoMINI
+    S.linJointSpdLimit = 1.0;   % MOVL/MOVC: alarm AL3003 khi 1 khop can > (he so x toc do toi da) - di qua diem ky di
 
     % Vi tri robot & he toa do theo motomini_workcell.xacro
     S.T_world_r1 = eye(4);
@@ -57,6 +58,8 @@ function S = createInitialState(baseDir, jbiFile)
     S.showPath = true;
     S.showZone = true;
     S.pendantVisible = true;   % false = an Teach Pendant, khung 3D chiem toan man hinh
+    S.kinPanelVisible = false; % bang DONG HOC (FK / IK / Jacobi / diem ky di) tren khung 3D (nut DONG HOC, phim F3)
+    S.kinIK = struct('ok', [], 'q', [], 'T', [], 'rIdx', 0);   % ket qua GIAI IK gan nhat trong bang DONG HOC
     S.pendantHiddenZoom = 1.15; % he so phong to them khi an Pendant (ngoai phan tu dong do khung rong hon)
     S.trail = {zeros(0, 3), zeros(0, 3)};
     S.pathPts = zeros(0, 3);
@@ -68,9 +71,11 @@ function S = createInitialState(baseDir, jbiFile)
 
     % Phoi mau, bang tai, khay
     % Cac phoi mau dang co tren day chuyen (toi da S.maxSamples), moi phan tu:
-    %   pos [x y z] (m), state conv1 | r1_grip | rotary | r2_grip | conv2 | free | fallen,
-    %   good (nhan ma vach doc duoc), no (so thu tu), grip (tam mau trong he TCP khi dang hut)
-    S.smp = newSample([0.22, -0.32, 0.021], 1, true);
+    %   pos [x y z] (m), state conv1 | r1_grip | rotary | push | r2_grip | conv2 | free | fallen,
+    %   good (nhan ma vach doc duoc), scanned (da qua tram quet ma), no (so thu tu),
+    %   grip (tam mau trong he TCP khi dang hut)
+    S.conv1FeedY = -0.20;        % vi tri cap phoi (OT#5) tren Bang tai 1 (m) - v6: doi gan chan phoi (truoc -0.32)
+    S.smp = newSample([0.22, S.conv1FeedY, 0.021], 1, true);
     S.maxSamples = 4;
     S.rackSlots = false(1, 6);   % 6 o khay mau
     S.rack = struct('state', 'station', 'T', rackPoseAt('station', 0), 'gripT', eye(4));
@@ -83,11 +88,13 @@ function S = createInitialState(baseDir, jbiFile)
     S.sampleNo = 1;              % so thu tu phoi mau da cap
     S.ngEvery = 5;               % quy luat: phoi thu 5, 10, 15... bi loi nhan
     S.nextNG = false;            % nut "MAU KE TIEP: LOI NHAN" (tab I/O)
-    S.scan = struct('done', false, 'ok', false);   % ket qua tram quet ma (chot vao IN#9 toi lan quet sau)
+    S.scan = struct('done', false, 'ok', false);   % ket qua quet gan nhat (IN#9 khi khong co mau o cuoi BT2)
     S.scanX = 0.50;              % vi tri cong quet ma tren Bang tai 2 (m)
     S.binCount = 0;              % so mau trong thung loai
-    S.convSpeed = 0.15;          % m/s
+    S.conv1Speed = 0.30;         % toc do Bang tai 1 - cap phoi dau vao (m/s)
+    S.conv2Speed = 0.30;         % toc do Bang tai 2 - qua tram quet ma, hang doi giua 2 robot (m/s)
     S.convGap = 0.040;           % khoang cach toi thieu giua 2 phoi tren bang tai (m)
+    S.pusher = struct('ext', 0, 'stall', false);   % xi lanh day mau OT#8: ext 0 = thu ve, 1 = day het (pusherGeom)
     S.lastWorldTic = tic;
 
     % An toan
@@ -117,8 +124,8 @@ function S = createInitialState(baseDir, jbiFile)
     % Phong thi nghiem: bai tap, cham diem, loi gia lap
     S.lab = struct('id', 0, 'startSim', 0, 'startTime', datetime('now'), 'alarms', 0, ...
         'blocked', 0, 'targetT', eye(4), 'result', {{}}, 'fwdSteps', 0);
-    S.lab3Baseline = 38.1;       % thoi gian chu ky job mau (OVR 100%, dong ho mo phong)
-    S.lab3Target = 32.0;         % muc tieu bai 3 (~84% job mau)
+    S.lab3Baseline = 32.6;       % thoi gian chu ky job mau LAB_WORKCELL_SEQ (OVR 100%, dong ho mo phong; v6 BT1 ngan hon, truoc 33.8)
+    S.lab3Target = 27.4;         % muc tieu bai 3 (~84% job mau)
     S.fault.in1Stuck = false;
 
     % Job
