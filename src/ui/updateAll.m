@@ -134,28 +134,38 @@ function updateAll(app)
     end
 
     % 7. Den I/O
-    nIn = numel(app.S.inForce);
-    inVals = false(1, nIn);
-    for n = 1:nIn
-        inVals(n) = getInput(app, n);
-    end
-    ioSnap = [app.S.out, inVals, ~isnan(app.S.inForce), app.S.fault.in1Stuck];
+    % (nhin tu tu dang hien; I/O noi vao tu kia ve mo, ghi [TU k])
+    [outVals, inVals, inForced] = ioViewVals(app);
+    vc = app.S.viewCab;
+    ioSnap = [outVals, inVals, inForced, app.S.fault.in1Stuck, vc];
     if ~isfield(app.S, 'ioCache') || ~isequal(ioSnap, app.S.ioCache)
         app.S.ioCache = ioSnap;
         outNames = getOutputNames();
         inNames = getInputNames();
-        for n = 1:nIn
-            if n <= 8
-                set(app.UI.btnOut(n), 'String', sprintf('OT#(%d) %-18s %s', n, outNames{n}, onOff(app.S.out(n))), ...
-                    'BackgroundColor', onOff(app.S.out(n), [0.15 0.65 0.30], [0.30 0.30 0.34]));
+        cOff = [0.30 0.30 0.34];
+        cFgn = [0.17 0.17 0.19];   % nen I/O cua tu kia
+        for n = 1:numel(outNames)
+            if ioWired('OT', n, vc)
+                set(app.UI.btnOut(n), 'String', sprintf('OT#(%d) %-19s %s', n, outNames{n}, onOff(outVals(n))), ...
+                    'BackgroundColor', onOff(outVals(n), [0.15 0.65 0.30], cOff), 'ForegroundColor', 'w');
+            else
+                set(app.UI.btnOut(n), 'String', sprintf('OT#(%d) %-19s [TU %d] %s', n, outNames{n}, 3 - vc, onOff(outVals(n))), ...
+                    'BackgroundColor', cFgn, 'ForegroundColor', onOff(outVals(n), [0.45 0.80 0.50], [0.55 0.55 0.58]));
             end
+        end
+        for n = 1:numel(inNames)
             fTag = '';
-            if ~isnan(app.S.inForce(n)), fTag = ' (F)'; end
+            if inForced(n), fTag = ' (F)'; end
             if n == 1 && app.S.fault.in1Stuck, fTag = ' (LOI)'; end
-            inBg = onOff(inVals(n), [0.15 0.55 0.75], [0.30 0.30 0.34]);
-            if ~isnan(app.S.inForce(n)), inBg = onOff(inVals(n), [0.70 0.45 0.10], [0.45 0.30 0.20]); end
-            set(app.UI.btnIn(n), 'String', sprintf('IN#(%d) %-18s %s%s', n, inNames{n}, onOff(inVals(n)), fTag), ...
-                'BackgroundColor', inBg);
+            if ioWired('IN', n, vc)
+                inBg = onOff(inVals(n), [0.15 0.55 0.75], cOff);
+                if inForced(n), inBg = onOff(inVals(n), [0.70 0.45 0.10], [0.45 0.30 0.20]); end
+                set(app.UI.btnIn(n), 'String', sprintf('IN#(%d) %-19s %s%s', n, inNames{n}, onOff(inVals(n)), fTag), ...
+                    'BackgroundColor', inBg, 'ForegroundColor', 'w');
+            else
+                set(app.UI.btnIn(n), 'String', sprintf('IN#(%d) %-19s [TU %d] %s%s', n, inNames{n}, 3 - vc, onOff(inVals(n)), fTag), ...
+                    'BackgroundColor', cFgn, 'ForegroundColor', onOff(inVals(n), [0.45 0.75 0.95], [0.55 0.55 0.58]));
+            end
         end
     end
     refreshRegList(app, false);
@@ -176,8 +186,8 @@ function updateAll(app)
     setIfChanged(app.UI.lblCartDRO, 'String', sprintf( ...
         '%s: X:%6.1f Y:%6.1f Z:%6.1f mm | Rx:%6.1f° Ry:%6.1f° Rz:%6.1f°', frameTag, posMM, rpyDeg));
     setIfChanged(app.UI.lblIODRO, 'String', sprintf( ...
-        'EXTA:%6.1f° | OT1-8:%s | IN1-9:%s | I000:%3d | KHAY:%d/6%s | SFT:%s', ...
-        app.S.rotaryAngleDeg, sprintf('%d', app.S.out), sprintf('%d', inVals), app.S.regI(1), sum(app.S.rackSlots), ...
+        'TU %d | EXTA:%6.1f° | OT1-10:%s | IN1-11:%s | I000:%3d | KHAY:%d/6%s | SFT:%s', ...
+        vc, app.S.rotaryAngleDeg, sprintf('%d', outVals), sprintf('%d', inVals), app.S.regI(1), sum(app.S.rackSlots), ...
         rackWhere(app), onOff(app.S.shiftOn)));
     if app.S.running
         runState = 'RUNNING';

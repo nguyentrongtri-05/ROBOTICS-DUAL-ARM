@@ -19,6 +19,9 @@ function api = buildTestApi(app)
     api.jogCart    = @(axisIdx, dirSign) onCartesianJog(app, axisIdx, dirSign);
     api.selectCoord = @(modeStr) onSelectCoord(app, modeStr);
     api.selectRobot = @(r) onChangeRobotIdx(app, r);
+    api.selectTP   = @(cab) switchPendant(app, cab);       % cam pendant TU 1 / TU 2
+    api.runCell    = @(tMax) runCellFor(app, tMax);         % chay nen cac tu dang START toi khi xong / het tMax (s mo phong)
+    api.loadSample = @() onLoadDefaultInform(app, [], []);  % nap job mau cho ca 2 tu
     api.teach      = @(type) onTeachMove(app, type);
     api.modifyPos  = @() onModifyPos(app, [], []);
     api.setCursor  = @(i) setCursor(app, i);
@@ -50,4 +53,14 @@ function labStartApi(app, k)
     app.UI.popLab.Value = k;
     onLabSelect(app, app.UI.popLab, []);
     onLabStart(app, [], []);
+end
+
+function runCellFor(app, tMax)
+    % Buoc mo phong (khong theo thoi gian thuc) khi chi con job cua tu khac chay nen
+    if nargin < 2 || isempty(tMax), tMax = 120; end
+    t0 = app.S.simTime;
+    while cabRunning(app, 0) && app.S.simTime - t0 < tMax
+        cellStep(app);
+    end
+    updateAll(app);
 end

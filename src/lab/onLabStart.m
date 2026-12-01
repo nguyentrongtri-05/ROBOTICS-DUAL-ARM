@@ -27,9 +27,15 @@ function onLabStart(app, ~, ~)
             setJobLines(app, ex(k).starter, false);
         case 'cycle'
             % Bai 3 xuat phat tu ban TUAN TU; sinh vien co the dung PSTART de chay song song
+            % Moi tu 1 job: TU 1 LAB_WORKCELL_SEQ (R1 + Truc A), TU 2 LAB_SEQ_R2 (R2)
             app.S.jobFile = fullfile(app.baseDir, 'LAB_WORKCELL_SEQ.JBI');
+            app.S.jobName = 'LAB_WORKCELL_SEQ';
             setJobLines(app, getSequentialInformProgram(), false);
             setOverride(app, 100);
+            cabLoadJob(app, 2, getBuiltinJob('LAB_SEQ_R2'), 'LAB_SEQ_R2', fullfile(app.baseDir, 'LAB_SEQ_R2.JBI'));
+            app.S.cabStore{2}.ovrPct = 100;
+            app.S.cabStore{2}.mode = 'TEACH';
+            app.S.cabStore{2}.cycleMode = '1CYCLE';
         case 'fault'
             setJobLines(app, ex(k).starter, false);
             app.S.fault.in1Stuck = true;

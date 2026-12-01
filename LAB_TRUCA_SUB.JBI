@@ -3,9 +3,9 @@
 //POS
 //INST
 ///DATE 2026/12/01 08:00
-///COMM Truc A + xi lanh day OT#8 - task con SUB2, khoi dong bang PSTART tu LAB_WORKCELL_AUTO (v6)
+///COMM Truc A + xi lanh day OT#8 - task con SUB1 cua TU 1, khoi dong bang PSTART tu LAB_WORKCELL_AUTO (v7)
 NOP
-' Task nay KHONG dieu khien robot, chi Truc A (EXTA) va xi lanh OT#8 -> chay song song voi R1 va R2.
+' Task nay KHONG dieu khien robot, chi Truc A (truc ngoai cua TU 1) va xi lanh OT#8 -> chay song song voi R1.
 ' Bat tay voi R1 bang B010: 1 = R1 vua dat mau len Truc A va da rut len; 0 = Truc A xong, ve 0 deg; 2 = ket thuc.
 *CHO
 WAIT B010<>0

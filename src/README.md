@@ -37,7 +37,7 @@ api = motomini_teach_pendant;   % mo giao dien + tra ve API dieu khien bang code
 | `app/` | `PendantApp` (trạng thái dùng chung), `createInitialState` (trạng thái ban đầu), `buildTestApi` (API kiểm thử), `onCloseFigure` |
 | `ui/` | `buildUI` và các tab (`buildJogPanel`, `buildJobTab`, `buildIOTab`, `buildVarTab`, `buildSetupTab`, `buildDataTab`, `buildLabTab`, `buildLogTab`, `buildHelpTab`), `updateAll` (vẽ lại toàn bộ cảnh 3D và giao diện), widget `mkBtn/mkTxt/mkEdit/mkChk` |
 | `status/` | Thanh trạng thái (`showStatus`), ALARM, LOG, kiểm tra điều kiện (`checkReady`, `isBusy`, `canJog`, `canEdit`) |
-| `controls/` | E-STOP, SERVO, TEACH/PLAY, chọn robot, hệ tọa độ, tốc độ tay, override, chế độ chu kỳ |
+| `controls/` | E-STOP, SERVO, TEACH/PLAY, chọn pendant TỦ 1 / TỦ 2 (`onChangeRobot` → `cab/switchPendant`), hệ tọa độ, tốc độ tay, override, chế độ chu kỳ |
 | `view3d/` | Xoay/zoom camera bằng chuột, tùy chọn hiển thị, xóa vết TCP |
 
 | `jog/` | Jog khớp / Đề-các / bàn phím, bàn xoay EXTA |
@@ -48,6 +48,7 @@ api = motomini_teach_pendant;   % mo giao dien + tra ve API dieu khien bang code
 | `job/` | Job Editor INFORM III (danh sách dòng + con trỏ, chèn/sửa/xóa, UNDO, TEXT, NEW/LOAD/SAVE), CHECK lỗi / cảnh báo (`collectJobIssues`), dạy điểm, đường dạy điểm 3D |
 | `vars/` | Tab BIẾN: biến vị trí C/P, thanh ghi I/B/R |
 | `program/` | START / HOLD / FWD / BWD, vòng lặp chạy chương trình (`runProgram`, `execStep`) |
+| `cab/` | Hai tủ điều khiển (TỦ 1: R1 + Trục A, TỦ 2: R2): đổi pendant (`switchPendant`, `refreshPendantView`), trạng thái riêng mỗi tủ (`cabFields`, `S.cabStore`), job tủ kia chạy nền (`startCabTask`, `holdCabTask`, `cellStep`, `cellTick`), I/O nối vào tủ nào (`ioWired`) |
 | `task/` | Đa nhiệm `PSTART` / `PWAIT`: task con chạy song song với job chính (`startSubTask`, `runSubTasks`, `stepSubTask`), giữ quyền điều khiển trục (`claimAxis`, AL4004) |
 | `interpreter/` | Bộ thông dịch một dòng lệnh INFORM III (`execInstr`, kể cả `PSTART` / `PWAIT`), WAIT/TIMER, điều kiện, biến |
 | `inform/` | Biên dịch & kiểm tra cú pháp job, job mẫu, thư viện job con, mẫu lệnh, bảng tra cứu lệnh (`getInstructionHelp`) và gợi ý sửa lỗi (`syntaxHint`) |
@@ -69,8 +70,16 @@ api = motomini_teach_pendant;   % mo giao dien + tra ve API dieu khien bang code
 - Mỗi task con (`S.tasks{i}`) có ngữ cảnh riêng: `ctx`, CALL `stack`, robot, `runFrame`, SFTON. `runSubTasks` nạp ngữ cảnh đó vào `app.S`, chạy, rồi trả lại cho job chính, nên `execInstr` / `execMotion` dùng chung cho cả hai.
 - Trong task con `S.noBlock = true`: lệnh cần thời gian (MOVx, `EXTA=`, WAIT, TIMER, PULSE) không lặp mà trả `'op'` kèm “lệnh chờ” `S.pendingOp`; `stepSubTask` tiến lệnh chờ mỗi nhịp một bước (`motionOpStep`, `rotaryOpStep`, `taskOpStep`). `moveRobot` / `animateRotary` của job chính dùng chung các hàm bước này.
 - Job chính dừng (HOLD, alarm, PAUSE, STEP): `suspendSubTasks` hủy lệnh chờ, task con chạy lại từ dòng đó khi START. Đặt lại con trỏ / nạp job / reset cell: `resetTasks`.
-- `S.axisOwner` (R1, R2, EXTA) ghi task đang điều khiển trục; hai task cùng di chuyển một trục → AL4004. Task chỉ quay EXTA (vd `LAB_TRUCA_SUB` trên SUB2) được gắn nhãn `Truc A` (`t.label` trong `startSubTask`) thay cho `R<n>` ở log / dòng SUB.
+- `S.axisOwner` (R1, R2, EXTA) ghi task đang điều khiển trục; hai task cùng di chuyển một trục → AL4004. Task chỉ quay EXTA (vd `LAB_TRUCA_SUB` trên SUB1 của TỦ 1) được gắn nhãn `Truc A` (`t.label` trong `startSubTask`) thay cho `R<n>` ở log / dòng SUB.
 - Phôi mẫu là mảng `S.smp` (tối đa `S.maxSamples`), nên hai robot xử lý được hai phôi cùng lúc; băng tải xếp hàng phôi cách nhau `S.convGap` (mẫu robot vừa hút mà còn thấp trong làn băng tải cũng chặn hàng phía sau). Mỗi phôi lưu kết quả quét riêng (`scanned`, `good`), nên IN#9 báo đúng mẫu đang ở cuối BT2 dù phía sau còn mẫu xếp hàng.
+
+## Hai tủ điều khiển (`src/cab/`)
+
+- `app.S` luôn chứa trạng thái của tủ **đang hiện trên pendant** (`S.viewCab`). Các trường riêng của mỗi tủ liệt kê trong `cabFields` (job, con trỏ, chế độ, OVR, chu kỳ, thanh ghi I/B/R, biến P, `lastRun`…); tủ kia nằm trong `S.cabStore{k}`. `switchPendant` hoán đổi hai bộ trường (chỉ khi tủ đang hiện không chạy kiểu chặn). Đọc / ghi trường của một tủ bất kỳ: `cabGetField` / `cabSetField`.
+- TỦ 1 chạy job kiểu chặn như cũ (`runProgram`). START trên pendant TỦ 2 tạo task kiểu `'cab'` (`startCabTask`, `slot = 10 + tủ`) chạy nền: trong vòng lặp của TỦ 1 (`simTick` → `runSubTasks`) hoặc bằng bộ định thời (`onWorldTick` → `cellTick` → `cellStep`) khi TỦ 1 đứng yên. Task `'sub'` (PSTART) chỉ chạy khi job chính của tủ đang PLAY; task `'cab'` chạy độc lập.
+- `runSubTasks` đặt `S.curCab` = tủ của task và nạp biến / OVR của tủ đó (`cabEnterVars` / `cabLeaveVars`) trong lúc task chạy. `execInstr`, `evalCond`, `getInput`, `setOutput` dùng `S.curCab` để chặn robot / trục / I/O của tủ kia (AL2007 / AL2008) và để đọc / ghi dây liên động: `S.xout(tủ, 1:2)` = OT#9/10 của mỗi tủ, đọc bên kia thành IN#10/11 (`S.inForceX` để FORCE); OT#7 mỗi tủ một đèn (`S.lamp`).
+- Alarm, E-STOP, servo, cửa an toàn vẫn chung cho cả phòng: dừng cả hai tủ (`suspendSubTasks` → `holdCabTask`). HOLD chỉ dừng tủ đang hiện.
+- CHECK (`collectJobIssues/cabIssue`) báo lỗi trước khi chạy nếu job dùng robot / trục / I/O của tủ kia.
 
 ## Thêm một chức năng mới (ví dụ: nút mới)
 

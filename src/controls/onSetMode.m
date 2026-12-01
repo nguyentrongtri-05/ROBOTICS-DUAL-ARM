@@ -4,6 +4,19 @@ function onSetMode(app, m)
         return;
     end
     if strcmp(app.S.mode, m), return; end
+    % Job tu 2 dang HOLD (task nen): ve TEACH -> bo task, con tro dung tai dong dang dung
+    idx = cabTaskIdx(app, app.S.viewCab);
+    if idx > 0 && strcmp(m, 'TEACH')
+        t = app.S.tasks{idx};
+        if t.ctx.isMain
+            app.S.cursor = max(1, min(t.ctx.pc, numel(app.S.prog.lines)));
+        end
+        app.S.tasks(idx) = [];
+        app.S.axisOwner(app.S.axisOwner == t.slot) = -1;
+        app.S.ctx = [];
+        app.S.stack = {};
+        updateTaskLabel(app);
+    end
     app.S.mode = m;
     app.S.holdReq = false;
     updateModeButtons(app);

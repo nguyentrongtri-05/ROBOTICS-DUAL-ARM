@@ -4,7 +4,6 @@ function ensureContext(app)
     app.S.stack = {};
     [rob, frame, shiftOn, shiftVec] = runContextBefore(app, app.S.cursor);
     app.S.activeRobot = rob;
-    app.UI.popRobot.Value = rob;
     app.S.runFrame = frame;
     app.S.shiftOn = shiftOn;
     app.S.shiftVec = shiftVec;

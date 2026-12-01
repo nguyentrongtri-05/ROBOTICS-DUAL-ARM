@@ -14,5 +14,14 @@ function onStart(app, ~, ~)
         showStatus(app, '[START] Job trong!', 'warn', false);
         return;
     end
+    if app.S.viewCab ~= 1
+        % Tu 2: job chay nen, doc lap voi tu 1 (START tu 1 tren pendant TU 1)
+        if strcmp(app.S.cycleMode, 'STEP')
+            showStatus(app, '[TU 2] Chu ky STEP chua ho tro cho tu 2 trong mo phong - dung 1CYCLE / AUTO hoac FWD (TEACH).', 'warn', false);
+            return;
+        end
+        startCabTask(app);
+        return;
+    end
     runProgram(app, strcmp(app.S.cycleMode, 'STEP'));
 end

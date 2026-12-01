@@ -1,0 +1,24 @@
+/JOB
+//NAME VD10_PSTART_TRUCA
+//POS
+' VD10 - Da nhiem trong MOT tu: PSTART / PWAIT (TU 1 = R1 + Truc A la truc ngoai)
+' Job chinh di chuyen R1, task con SUB1 (JOB:VD10_TRUCA_SUB) quay Truc A cung luc.
+' Cung 1 tu nen dung chung bien B de dong bo. Chi chay o PLAY (TEACH: FWD bo qua PSTART / PWAIT).
+C00000=0.00,15.00,25.00,0.00,-10.00,0.00
+C00001=-35.00,30.00,20.00,0.00,-30.00,0.00
+C00002=-35.00,10.00,40.00,0.00,-30.00,0.00
+//INST
+NOP
+SET B010 0
+MOVJ C00000 VJ=50.00
+PSTART JOB:VD10_TRUCA_SUB SUB1
+' R1 chay trong luc Truc A quay sang 90 deg
+MOVJ C00001 VJ=40.00
+MOVJ C00002 VJ=40.00
+' Bao SUB1 quay Truc A ve 0 deg
+SET B010 1
+MOVJ C00000 VJ=40.00
+' Cho SUB1 chay toi END
+PWAIT SUB1
+MSG "VD10: R1 va Truc A da xong"
+END

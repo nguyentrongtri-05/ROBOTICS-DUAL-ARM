@@ -31,7 +31,7 @@ function tf = anyAlive(app, slot)
     tf = false;
     for i = 1:numel(app.S.tasks)
         t = app.S.tasks{i};
-        if (slot == 0 || t.slot == slot) && strcmp(t.state, 'run')
+        if strcmp(t.kind, 'sub') && (slot == 0 || t.slot == slot) && strcmp(t.state, 'run')
             tf = true;
             return;
         end

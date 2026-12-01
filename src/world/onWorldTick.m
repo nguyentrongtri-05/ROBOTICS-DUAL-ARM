@@ -6,6 +6,16 @@ function onWorldTick(app, ~, ~)
             app.S.lastWorldTic = tic;
             return;
         end
+        if cabRunning(app, 0)
+            % Tu dang hien dung, tu khac dang chay nen: buoc mo phong theo dong ho
+            try
+                cellTick(app);
+            catch ME
+                for cab = 1:2, holdCabTask(app, cab, ''); end
+                showStatus(app, ['[LOI MO PHONG] ', ME.message], 'err');
+            end
+            return;
+        end
         dt = min(toc(app.S.lastWorldTic), 0.5);
         app.S.lastWorldTic = tic;
         if stepWorld(app, dt)

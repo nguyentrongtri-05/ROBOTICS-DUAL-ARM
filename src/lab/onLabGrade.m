@@ -8,6 +8,10 @@ function rows = onLabGrade(app, ~, ~)
         showStatus(app, '[LAB] Chon bai va nhan BAT DAU BAI truoc.', 'warn', false);
         return;
     end
+    % Cham theo job cua TU 1 (ban ghi lastRun cua TU 1 gom ca mau R2 xep vao khay)
+    if app.S.viewCab ~= 1 && ~switchPendant(app, 1)
+        return;
+    end
     rows = gradeExercise(app, app.S.lab.id);
     ex = getLabExercises(app.S.lab3Target, app.S.lab3Baseline);
     num = ex(app.S.lab.id).num;

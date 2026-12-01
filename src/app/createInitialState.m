@@ -39,6 +39,9 @@ function S = createInitialState(baseDir, jbiFile)
     % I/O & thanh ghi
     S.out = false(1, 8);
     S.inForce = nan(1, 9);       % IN#1..IN#9 (NaN = tu dong theo cam bien)
+    S.xout = false(2, 2);        % OT#9/10 cua TU 1 (hang 1) / TU 2 (hang 2) -> IN#10/11 cua tu kia
+    S.lamp = false(1, 2);        % OT#7 den/coi cua tung tu (S.out(7) = OR)
+    S.inForceX = nan(2, 2);      % FORCE IN#10/11 cua tung tu
     S.doorClosed = true;
     S.analyzerReady = true;
     S.regI = zeros(1, 100);
@@ -124,8 +127,8 @@ function S = createInitialState(baseDir, jbiFile)
     % Phong thi nghiem: bai tap, cham diem, loi gia lap
     S.lab = struct('id', 0, 'startSim', 0, 'startTime', datetime('now'), 'alarms', 0, ...
         'blocked', 0, 'targetT', eye(4), 'result', {{}}, 'fwdSteps', 0);
-    S.lab3Baseline = 32.6;       % thoi gian chu ky job mau LAB_WORKCELL_SEQ (OVR 100%, dong ho mo phong; v6 BT1 ngan hon, truoc 33.8)
-    S.lab3Target = 27.4;         % muc tieu bai 3 (~84% job mau)
+    S.lab3Baseline = 32.4;       % thoi gian chu ky job mau LAB_WORKCELL_SEQ (OVR 100%, dong ho mo phong; v6 BT1 ngan hon, truoc 33.8)
+    S.lab3Target = 27.2;         % muc tieu bai 3 (~84% job mau)
     S.fault.in1Stuck = false;
 
     % Job
@@ -157,4 +160,12 @@ function S = createInitialState(baseDir, jbiFile)
     S.log = {};
     S.vjTeach = 50;
     S.vTeach = 150;
+    % Hai tu dieu khien (moi robot 1 YRC1000micro + Teach Pendant rieng, xem src/cab):
+    %   app.S chua trang thai cua tu DANG HIEN tren pendant (viewCab); tu kia nam trong
+    %   cabStore{k} (cac truong cabFields: job, che do, OVR, bien I/B/R/P...).
+    S.viewCab = 1;              % pendant dang cam: 1 = TU 1 (R1 + Truc A), 2 = TU 2 (R2)
+    S.curCab = 1;               % tu dang thuc thi lenh (I/O, bien, robot duoc phep)
+    S.cellAccum = 0;            % thoi gian mo phong con no khi chi tu kia chay nen (cellTick)
+    S.cabStore = {[], initCabStore(S, getBuiltinJob('LAB_R2_AUTO'), 'LAB_R2_AUTO', ...
+        fullfile(baseDir, 'LAB_R2_AUTO.JBI'), 2)};
 end

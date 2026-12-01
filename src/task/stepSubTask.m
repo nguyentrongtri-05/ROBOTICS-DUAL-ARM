@@ -36,18 +36,52 @@ function t = stepSubTask(app, t)
                 t.op = op;
                 t.opNextPc = app.S.opNextPc;
             case 'end'
+                if strcmp(t.kind, 'cab')
+                    [t, again] = endCabCycle(app, t);
+                    if again, continue; end
+                    break;
+                end
                 t.state = 'done';
                 t.line = 'END';
                 showStatus(app, sprintf('[SUB%d] JOB:%s ket thuc.', t.slot, t.job), 'ok');
                 logEvent(app, sprintf('SUB%d (JOB:%s) ket thuc', t.slot, t.job));
                 break;
             case 'pause'
+                if strcmp(t.kind, 'cab')
+                    % PAUSE trong job cua tu khac: chi tu do dung, START tren pendant cua tu do de chay tiep
+                    t.state = 'hold';
+                    showStatus(app, sprintf('[TU %d PAUSE] JOB %s dung - nhan START tren pendant TU %d.', ...
+                        t.cab, t.job, t.cab), 'warn');
+                    logEvent(app, sprintf('TU %d: PAUSE trong job %s', t.cab, t.job));
+                    break;
+                end
                 app.S.holdReq = true;
                 break;
             otherwise   % alarm / hold
                 break;
         end
     end
+end
+
+function [t, again] = endCabCycle(app, t)
+    % Job cua tu dieu khien khac toi END: dem chu ky, AUTO thi chay lai tu dong 0000
+    cab = t.cab;
+    ct = app.S.simTime - t.cycleStart;
+    n = cabGetField(app, cab, 'cycleCount') + 1;
+    cabSetField(app, cab, 'cycleCount', n);
+    cabSetField(app, cab, 'lastCycleTime', ct);
+    logEvent(app, sprintf('TU %d: ket thuc chu ky #%d cua %s - %.2f s (mo phong)', cab, n, t.job, ct));
+    again = strcmp(t.cycleMode, 'AUTO');
+    if again
+        t.ctx = struct('prog', t.ctx.prog, 'pc', 1, 'isMain', true);
+        t.stack = {};
+        t.cycleStart = app.S.simTime;
+        return;
+    end
+    t.state = 'done';
+    t.line = 'END';
+    t.ctx.pc = 1;
+    showStatus(app, sprintf('[TU %d END] Hoan thanh JOB %s - chu ky #%d: %.2f s (mo phong).', cab, t.job, n, ct), 'ok');
 end
 
 function t = finishOp(app, t)

@@ -1,5 +1,5 @@
 function [rob, frame] = contextAt(app, idx)
-    rob = 1;
+    rob = app.S.viewCab;   % moi tu chi co 1 robot (R1 o TU 1, R2 o TU 2)
     frame = 'WORLD';
     for k = 1:min(idx, numel(app.S.prog.lines))
         u = upper(app.S.prog.lines{k});

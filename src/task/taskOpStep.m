@@ -16,8 +16,8 @@ function [op, st] = taskOpStep(app, op)
             if evalCond(app, op.cond)
                 st = 'done';
             elseif app.S.simTime - op.t0 >= op.tmo - 1e-9
-                showStatus(app, sprintf('[SUB%d WAIT TIMEOUT] %s sau %.1f s - tiep tuc.', ...
-                    app.S.curTask, op.cond, op.tmo), 'warn');
+                showStatus(app, sprintf('[%s WAIT TIMEOUT] %s sau %.1f s - tiep tuc.', ...
+                    taskName(app.S.curTask), op.cond, op.tmo), 'warn');
                 st = 'done';
             else
                 st = 'run';

@@ -1,6 +1,7 @@
 function res = startSubTask(app, jobName, slot, pc)
 % STARTSUBTASK  Lenh PSTART JOB:<ten> SUB<n>: chay job <ten> song song tren task con SUBn.
-%   Robot ban dau cua task: ///GROUP1 RB1|RB2 trong file job, mac dinh SUB1 -> R2.
+%   Task con thuoc cung tu dieu khien voi job goi (S.curCab) nen chi dieu khien duoc robot /
+%   truc ngoai cua tu do: ///GROUP1 RBn khac robot cua tu -> AL2008.
     res = 'next';
     for i = 1:numel(app.S.tasks)
         if app.S.tasks{i}.slot == slot
@@ -22,13 +23,18 @@ function res = startSubTask(app, jobName, slot, pc)
     for k = 1:numel(kP)
         app.S.posVarsP(kP{k}) = prog.posP(kP{k});
     end
-    rob = min(slot + 1, 2);
+    rob = app.S.curCab;
     tokG = regexp(strjoin(cellstr(lines), newline), '///GROUP1\s+RB([12])', 'tokens', 'once', 'ignorecase');
-    if ~isempty(tokG)
-        rob = str2double(tokG{1});
+    if ~isempty(tokG) && str2double(tokG{1}) ~= rob
+        raiseAlarm(app, 2008, sprintf('PSTART JOB:%s: job khai bao ///GROUP1 RB%s nhung TU %d chi dieu khien %s (dong %04d)', ...
+            jobName, tokG{1}, app.S.curCab, cabRobotText(app.S.curCab), pc - 1));
+        res = 'alarm';
+        return;
     end
     t = struct();
     t.slot = slot;
+    t.kind = 'sub';
+    t.cab = app.S.curCab;
     t.job = prog.name;
     t.ctx = struct('prog', prog, 'pc', 1, 'isMain', false);
     t.stack = {};

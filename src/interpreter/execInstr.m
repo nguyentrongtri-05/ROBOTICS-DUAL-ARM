@@ -83,8 +83,11 @@ function [res, nextPc, didWork] = execInstr(app, lin, pc, prog)
     % --- Da nhiem: PSTART / PWAIT ---
     tok = regexp(u, '^PSTART\s+JOB:(\w+)\s+SUB([12])$', 'tokens', 'once');
     if ~isempty(tok)
-        if app.S.curTask > 0
-            raiseAlarm(app, 2006, sprintf('PSTART chi dung trong job chinh (dong %04d cua SUB%d)', pc - 1, app.S.curTask));
+        if app.S.curTask > 10
+            raiseAlarm(app, 2006, sprintf('PSTART: mo phong chi ho tro da nhiem o TU 1 (dong %04d, %s)', pc - 1, taskName(app.S.curTask)));
+            res = 'alarm';
+        elseif app.S.curTask > 0
+            raiseAlarm(app, 2006, sprintf('PSTART chi dung trong job chinh (dong %04d cua %s)', pc - 1, taskName(app.S.curTask)));
             res = 'alarm';
         elseif ~strcmp(app.S.mode, 'PLAY')
             showStatus(app, sprintf('[PSTART] TEACH/FWD khong chay task con - bo qua JOB:%s (chay o PLAY).', tok{1}), 'warn');
@@ -96,7 +99,7 @@ function [res, nextPc, didWork] = execInstr(app, lin, pc, prog)
     tok = regexp(u, '^PWAIT\s+SUB([12])$', 'tokens', 'once');
     if ~isempty(tok)
         if app.S.curTask > 0
-            raiseAlarm(app, 2006, sprintf('PWAIT chi dung trong job chinh (dong %04d cua SUB%d)', pc - 1, app.S.curTask));
+            raiseAlarm(app, 2006, sprintf('PWAIT chi dung trong job chinh (dong %04d cua %s)', pc - 1, taskName(app.S.curTask)));
             res = 'alarm';
         else
             res = waitSubTasks(app, str2double(tok{1}));
@@ -108,10 +111,14 @@ function [res, nextPc, didWork] = execInstr(app, lin, pc, prog)
     tok = regexp(u, '^(?:SETROBOT|ROBOT)\s+(\d+)$', 'tokens', 'once');
     if ~isempty(tok)
         r = str2double(tok{1});
-        if r == 1 || r == 2
+        if r == app.S.curCab
             app.S.activeRobot = r;
-            app.UI.popRobot.Value = r;
             updateAll(app);
+        elseif r == 1 || r == 2
+            % Moi robot co tu dieu khien (YRC1000micro) rieng: job tren tu nay khong dieu khien duoc robot kia
+            raiseAlarm(app, 2008, sprintf('SETROBOT %d: TU %d chi dieu khien %s - R%d thuoc TU %d, viet job rieng cho tu do (dong %04d)', ...
+                r, app.S.curCab, cabRobotText(app.S.curCab), r, r, pc - 1));
+            res = 'alarm';
         else
             raiseAlarm(app, 2001, sprintf('Robot R%d khong ton tai (dong %04d)', r, pc - 1));
             res = 'alarm';
@@ -147,11 +154,12 @@ function [res, nextPc, didWork] = execInstr(app, lin, pc, prog)
     tok = regexp(u, '^DOUT\s+OT#\((\d+)\)\s+(ON|OFF)$', 'tokens', 'once');
     if ~isempty(tok)
         n = str2double(tok{1});
-        if n < 1 || n > 8
-            raiseAlarm(app, 2001, sprintf('OT#(%d) ngoai pham vi 1..8', n));
+        if n < 1 || n > 10
+            raiseAlarm(app, 2001, sprintf('OT#(%d) ngoai pham vi 1..10', n));
             res = 'alarm';
             return;
         end
+        if ~ioWiredOrAlarm(app, 'OT', n, pc), res = 'alarm'; return; end
         setOutput(app, n, strcmp(tok{2}, 'ON'));
         return;
     end
@@ -159,6 +167,7 @@ function [res, nextPc, didWork] = execInstr(app, lin, pc, prog)
     if ~isempty(tok)
         n = str2double(tok{1});
         tP = parseNumParam(u, 'T', 0.3);
+        if ~ioWiredOrAlarm(app, 'OT', n, pc), res = 'alarm'; return; end
         setOutput(app, n, true);
         if app.S.noBlock
             app.S.pendingOp = struct('type', 'timer', 't0', app.S.simTime, 'T', tP, 'offOut', n);
@@ -184,6 +193,7 @@ function [res, nextPc, didWork] = execInstr(app, lin, pc, prog)
     end
     tok = regexp(u, '^DIN\s+(B\d+)\s+IN#\((\d+)\)$', 'tokens', 'once');
     if ~isempty(tok)
+        if ~ioWiredOrAlarm(app, 'IN', str2double(tok{2}), pc), res = 'alarm'; return; end
         setVar(app, tok{1}, double(getInput(app, str2double(tok{2}))));
         refreshRegList(app, false);
         return;
@@ -295,6 +305,11 @@ function [res, nextPc, didWork] = execInstr(app, lin, pc, prog)
     % --- Truc ngoai EXTA ---
     tok = regexp(u, '^(?:MOVJ\s+EXTA\s*=|EXTA\s*=|ROTATE_A\s*)\s*([-\d\.]+)', 'tokens', 'once');
     if ~isempty(tok)
+        if app.S.curCab ~= 1
+            raiseAlarm(app, 2008, sprintf('EXTA: Truc A la truc ngoai cua TU 1 - TU %d khong dieu khien duoc (dong %04d)', app.S.curCab, pc - 1));
+            res = 'alarm';
+            return;
+        end
         res = animateRotary(app, str2double(tok{1}), parseNumParam(u, 'VJ', 50));
         return;
     end
@@ -307,4 +322,13 @@ function [res, nextPc, didWork] = execInstr(app, lin, pc, prog)
 
     raiseAlarm(app, 2001, sprintf('Lenh khong hop le (dong %04d): %s - %s', pc - 1, lin, syntaxHint(u)));
     res = 'alarm';
+end
+
+function ok = ioWiredOrAlarm(app, kind, n, pc)
+    % Moi tu chi dung duoc I/O noi vao tu do (ioWired) - dung I/O cua tu kia -> AL2007
+    ok = ioWired(kind, n, app.S.curCab);
+    if ~ok
+        raiseAlarm(app, 2007, sprintf('%s#(%d) khong noi voi TU %d (thuoc TU %d) - dung tin hieu lien dong OT#9/10 -> IN#10/11 (dong %04d)', ...
+            kind, n, app.S.curCab, 3 - app.S.curCab, pc - 1));
+    end
 end

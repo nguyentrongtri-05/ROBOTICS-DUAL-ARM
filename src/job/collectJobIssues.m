@@ -20,6 +20,9 @@ function [errs, warns] = collectJobIssues(app)
         if isempty(e)
             e = checkReferences(app, u);
         end
+        if isempty(e)
+            e = cabIssue(u, app.S.viewCab);
+        end
         if ~isempty(e)
             errs{end+1} = sprintf('Dong %04d: %s  ->  %s', k - 1, L{k}, e); %#ok<AGROW>
             continue;
@@ -27,6 +30,33 @@ function [errs, warns] = collectJobIssues(app)
         w = lineWarning(u, paired(k));
         if ~isempty(w)
             warns{end+1} = sprintf('Dong %04d: %s  ->  %s', k - 1, L{k}, w); %#ok<AGROW>
+        end
+    end
+end
+
+function e = cabIssue(u, cab)
+% Lenh dung robot / truc / I/O khong thuoc tu dieu khien dang soan job (xem ioWired)
+    e = '';
+    t = regexp(u, '^(?:SETROBOT|ROBOT)\s+(\d+)$', 'tokens', 'once');
+    if ~isempty(t) && str2double(t{1}) ~= cab
+        e = sprintf('TU %d chi dieu khien %s - R%s co tu rieng, viet job cho tu do', cab, cabRobotText(cab), t{1});
+        return;
+    end
+    if cab ~= 1 && ~isempty(regexp(u, '^(MOVJ\s+EXTA\s*=|EXTA\s*=|ROTATE_A)', 'once'))
+        e = 'Truc A la truc ngoai cua TU 1 - TU 2 khong dieu khien duoc';
+        return;
+    end
+    if cab ~= 1 && ~isempty(regexp(u, '^(PSTART|PWAIT)\>', 'once'))
+        e = 'Mo phong chi ho tro PSTART / PWAIT o TU 1 (R1 + Truc A)';
+        return;
+    end
+    io = regexp(u, '(OT|IN)#\((\d+)\)', 'tokens');
+    for k = 1:numel(io)
+        n = str2double(io{k}{2});
+        if ~ioWired(io{k}{1}, n, cab)
+            e = sprintf('%s#(%d) khong noi voi TU %d (thuoc TU %d) - trao doi voi tu kia qua OT#9/10 -> IN#10/11', ...
+                io{k}{1}, n, cab, 3 - cab);
+            return;
         end
     end
 end

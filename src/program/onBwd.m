@@ -20,7 +20,6 @@ function onBwd(app, ~, ~)
     end
     [rob, frame] = contextAt(app, kPrev);
     app.S.activeRobot = rob;
-    app.UI.popRobot.Value = rob;
     app.S.runFrame = frame;
     app.S.shiftOn = false;
     app.S.busy = true;

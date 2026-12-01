@@ -1,4 +1,4 @@
 function onChangeRobotIdx(app, r)
-    app.UI.popRobot.Value = r;
-    onChangeRobot(app, app.UI.popRobot, []);
+% ONCHANGEROBOTIDX  Chuyen sang pendant cua tu dieu khien robot r (dung trong API / bai thi nghiem).
+    switchPendant(app, r);
 end

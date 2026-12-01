@@ -2,7 +2,7 @@ function computePathPreview(app)
     n = numel(app.S.prog.lines);
     app.S.pathPts = nan(n, 3);
     app.S.pathRob = zeros(n, 1);
-    rob = 1;
+    rob = app.S.viewCab;
     frame = 'WORLD';
     shiftOn = false;
     shiftVec = [0; 0; 0];

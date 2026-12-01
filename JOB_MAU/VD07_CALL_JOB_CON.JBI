@@ -3,7 +3,7 @@
 //POS
 ' VD07 - Goi job con: CALL JOB:... / RET
 ' Job con VD07_CHAM_DIEM (cung thu muc) cham xuong 30 mm roi nang len, dung lai o nhieu diem.
-' CALL JOB:LAB_HOME_ALL la job co san: dua ca 2 robot ve HOME.
+' CALL JOB:LAB_HOME la job co san: dua robot cua tu dang chay ve HOME.
 P050=220.0,-60.0,120.0,180.0,0.0,0.0
 P051=260.0,0.0,120.0,180.0,0.0,0.0
 P052=220.0,60.0,120.0,180.0,0.0,0.0
@@ -16,5 +16,5 @@ MOVJ P051 VJ=50.00
 CALL JOB:VD07_CHAM_DIEM
 MOVJ P052 VJ=50.00
 CALL JOB:VD07_CHAM_DIEM
-CALL JOB:LAB_HOME_ALL
+CALL JOB:LAB_HOME
 END

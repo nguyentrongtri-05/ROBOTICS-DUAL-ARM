@@ -11,7 +11,7 @@ function H = getInstructionHelp()
 
     outN = getOutputNames();
     inN = getInputNames();
-    outList = strjoin(arrayfun(@(n) sprintf('OT#%d %s', n, outN{n}), 1:8, 'UniformOutput', false), ', ');
+    outList = strjoin(arrayfun(@(n) sprintf('OT#%d %s', n, outN{n}), 1:numel(outN), 'UniformOutput', false), ', ');
     inList = strjoin(arrayfun(@(n) sprintf('IN#%d %s', n, inN{n}), 1:numel(inN), 'UniformOutput', false), ', ');
     condTxt = 'Dieu kien: IN#(n)=ON|OFF, OT#(n)=ON|OFF hoac so sanh thanh ghi (I001>=5, R002<1.5, B000=1; toan tu = == <> != < > <= >=).';
 
@@ -54,11 +54,12 @@ function H = getInstructionHelp()
         'Dang IMOV P000: dung X Y Z cua bien P lam vector dich.'
         }, 'IMOV Z=50.0 V=100.0');
 
-    H(end+1) = mk('SETROBOT (chon robot)', '^(SETROBOT|ROBOT)\>', ...
+    H(end+1) = mk('SETROBOT (robot cua tu)', '^(SETROBOT|ROBOT)\>', ...
         'SETROBOT <1|2>', {
-        'Chon robot thuc hien cac lenh di chuyen phia sau: 1 = R1 (ben trai), 2 = R2 (ben phai).'
-        'Job khong co SETROBOT thi dung R1. Khi day diem cho robot khac, pendant tu chen SETROBOT.'
-        }, 'SETROBOT 2');
+        'Moi robot co tu dieu khien + Teach Pendant rieng: TU 1 = R1 (+ Truc A), TU 2 = R2. Job chi dieu khien robot cua tu dang chay.'
+        'SETROBOT 1 trong job TU 1 (hoac SETROBOT 2 trong job TU 2) chi ghi ro robot; chon robot cua tu kia -> AL2008. Job khong co SETROBOT dung robot cua tu.'
+        'Muon R1 va R2 phoi hop: viet 2 job (moi tu 1 job), bat tay qua day I/O OT#9/10 -> IN#10/11 (vd JOB_MAU/VD08_TU1_LIEN_DONG + VD08_TU2_LIEN_DONG).'
+        }, 'SETROBOT 1');
 
     H(end+1) = mk('UF#(0) / UF#(1) (he toa do)', '^(UF#|FRAME\>)', ...
         'UF#(1)   |   UF#(0)        (tuong duong: FRAME USER | FRAME WORLD)', {
@@ -68,13 +69,15 @@ function H = getInstructionHelp()
         }, 'UF#(1)');
 
     H(end+1) = mk('DOUT (dau ra so)', '^DOUT\>', ...
-        'DOUT OT#(<1..8>) <ON|OFF>', {
+        'DOUT OT#(<1..10>) <ON|OFF>', {
         'Bat / tat dau ra so.'
         [outList, '.']
+        'Moi tu chi dung duoc dau ra noi vao tu do (OT#1,3,5,8: TU 1; OT#2,4,6: TU 2; OT#7, 9, 10: moi tu co rieng). Dau ra cua tu kia -> AL2007.'
+        'OT#9 / OT#10 la day lien dong: noi vao IN#10 / IN#11 cua tu kia.'
         }, 'DOUT OT#(1) ON');
 
     H(end+1) = mk('PULSE (xung dau ra)', '^PULSE\>', ...
-        'PULSE OT#(<1..8>) [T=<giay>]', {
+        'PULSE OT#(<1..10>) [T=<giay>]', {
         'Bat dau ra trong T giay roi tu tat. Bo trong T -> 0.30 s.'
         'Vi du cap 1 phoi moi len bang tai 1: PULSE OT#(5).'
         }, 'PULSE OT#(5) T=0.30');
@@ -85,10 +88,11 @@ function H = getInstructionHelp()
         condTxt
         'NEN LUON CO T= (thoi gian cho toi da): het T ma chua co tin hieu thi job chay tiep - ket hop JUMP ... IF de xu ly loi. Khong co T= ma tin hieu khong den -> job cho mai.'
         [inList, '.']
+        'Dau vao noi vao tu: IN#1,2,4: TU 1; IN#3,5,6,8,9: TU 2; IN#7 (cua an toan), IN#10/11 (= OT#9/10 cua tu kia): ca 2 tu.'
         }, 'WAIT IN#(1)=ON T=5.00');
 
     H(end+1) = mk('DIN (doc dau vao)', '^DIN\>', ...
-        'DIN B<nnn> IN#(<1..9>)', {
+        'DIN B<nnn> IN#(<1..11>)', {
         'Doc trang thai dau vao IN#(n) vao bien byte B (1 = ON, 0 = OFF).'
         }, 'DIN B001 IN#(4)');
 
@@ -126,19 +130,19 @@ function H = getInstructionHelp()
 
     H(end+1) = mk('CALL / RET (job con)', '^(CALL|RET)\>', ...
         'CALL JOB:<TEN> [IF <dieu kien>]   |   RET [IF <dieu kien>]', {
-        'Goi job con: file <TEN>.JBI cung thu muc job (hoac job co san LAB_HOME_ALL - dua 2 robot ve Home).'
-        'Job con chay toi RET / END thi quay lai dong ngay sau CALL. Long nhau toi da 8 cap.'
-        }, 'CALL JOB:LAB_HOME_ALL');
+        'Goi job con: file <TEN>.JBI cung thu muc job (hoac job co san LAB_HOME - dua robot cua tu ve Home).'
+        'Job con chay tren cung tu, cung robot voi job goi. Chay toi RET / END thi quay lai dong ngay sau CALL. Long nhau toi da 8 cap.'
+        }, 'CALL JOB:LAB_HOME');
 
-    H(end+1) = mk('PSTART / PWAIT (2 robot song song)', '^(PSTART|PWAIT)\>', ...
+    H(end+1) = mk('PSTART / PWAIT (da nhiem trong 1 tu)', '^(PSTART|PWAIT)\>', ...
         'PSTART JOB:<TEN> SUB1|SUB2   |   PWAIT SUB1|SUB2', {
-        'PSTART: chay job <TEN> tren task con SUBn, SONG SONG voi job chinh (job chinh chay tiep ngay dong sau).'
-        'Task con co con tro, CALL, SETROBOT, UF#, SFTON rieng. Robot ban dau: dong ///GROUP1 RB1|RB2 trong file job, mac dinh SUB1 -> R2.'
-        'PWAIT SUBn: job chinh cho task con chay toi END. Job chinh toi END cung tu cho moi task con xong.'
-        'Dong bo giua 2 task bang bien B / I (chung cho ca 2 task): task nay SET B001 1, task kia WAIT B001=1 roi SET B001 0.'
-        'Moi robot / Truc A chi do 1 task dieu khien tai 1 thoi diem (AL4004). Chi chay o PLAY; TEACH/FWD bo qua PSTART.'
-        'PSTART / PWAIT chi dung trong job chinh. Vi du job mau: LAB_WORKCELL_AUTO (R1) + LAB_R2_SUB (R2).'
-        }, 'PSTART JOB:LAB_R2_SUB SUB1');
+        'PSTART: chay job <TEN> tren task con SUBn cua CUNG TU, SONG SONG voi job chinh (job chinh chay tiep ngay dong sau).'
+        'Trong mo phong dung o TU 1: job chinh di chuyen R1, task con quay Truc A (truc ngoai) cung luc. Task con khong dieu khien duoc R2 (R2 thuoc TU 2).'
+        'Task con co con tro, CALL, UF#, SFTON rieng. PWAIT SUBn: job chinh cho task con chay toi END. Job chinh toi END cung tu cho moi task con xong.'
+        'Dong bo giua cac task CUNG TU bang bien B / I (dung chung trong tu): task nay SET B001 1, task kia WAIT B001=1 roi SET B001 0.'
+        'Moi truc chi do 1 task dieu khien tai 1 thoi diem (AL4004). Chi chay o PLAY; TEACH/FWD bo qua PSTART.'
+        'Vi du: job mau LAB_WORKCELL_AUTO (R1) + LAB_TRUCA_SUB (Truc A, SUB1); JOB_MAU/VD10_PSTART_TRUCA.'
+        }, 'PSTART JOB:LAB_TRUCA_SUB SUB1');
 
     H(end+1) = mk('PAUSE (tam dung)', '^PAUSE\>', ...
         'PAUSE [IF <dieu kien>]', {

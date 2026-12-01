@@ -8,7 +8,8 @@ function T = getHelpTopics()
     T = struct('title', {}, 'body', {}, 'example', {}, 'instr', {});
 
     T(end+1) = topic('BAT DAU NHANH (nguoi moi)', {
-        'Mo phong Teach Pendant YASKAWA YRC1000micro dieu khien 2 robot MotoMINI (R1 trai, R2 phai) trong phong thi nghiem nho: 2 bang tai, ban xoay Truc A, xi lanh day mau, khay mau, may phan tich.'
+        'Mo phong phong thi nghiem nho voi 2 robot MotoMINI, MOI ROBOT 1 tu dieu khien YRC1000micro + Teach Pendant rieng: TU 1 = R1 (trai) + Truc A (ban xoay, truc ngoai), TU 2 = R2 (phai). Them 2 bang tai, xi lanh day mau, khay mau, may phan tich.'
+        'Chon pendant dang cam o o "TP TU 1 / TP TU 2" tren thanh he thong. Moi tu co job, che do TEACH/PLAY, OVR, bien rieng; 2 tu chi noi voi nhau bang day I/O (OT#9/10 -> IN#10/11 cua tu kia).'
         'Day chuyen (job mau MAU LAB): BT1 -> R1 -> Truc A (quay 90 deg) -> xi lanh OT#8 day sang BT2 -> quet ma -> R2 -> khay / thung loai.'
         ''
         'CACH HOC DE NHAT: bam nut BAT DAU BAI 0 ben duoi (hoac tab THI NGHIEM > "BAI 0 - Lam quen" > BAT DAU BAI), lam theo 6 buoc trong mo ta roi bam CHAM DIEM.'
@@ -25,7 +26,7 @@ function T = getHelpTopics()
         }, '', 0);
 
     T(end+1) = topic('GIAO DIEN TEACH PENDANT', {
-        '1. HE THONG: E-STOP, SERVO, khoa TEACH / PLAY, START / HOLD, chon robot R1 / R2, he toa do (COORD), toc do tay (SPD), override (OVR).'
+        '1. HE THONG: E-STOP, SERVO, khoa TEACH / PLAY, START / HOLD, chon pendant TU 1 (R1 + Truc A) / TU 2 (R2), he toa do (COORD), toc do tay (SPD), override (OVR).'
         '2. LCD: thong bao trang thai, 6 goc khop, toa do TCP, I/O, thong tin chay job. Nut RESET xoa alarm.'
         '3. JOG: nut - / + tung khop S L U R B T (hoac keo thanh truot / go goc), ban xoay EXTA, nut X- .. Rz+ (jog De-cac), hut OT#1, HOME, bang tai, cap phoi.'
         ''
@@ -46,7 +47,7 @@ function T = getHelpTopics()
         ''
         'KHAY & MAY PHAN TICH: khay day 6/6 thi robot hut TAY CAM CAM (thanh mau cam tren khay) de dua khay len NGAN KEO May PT. Hut duoc khi dau hut cham mat tren tay cam (lech ngang <= 5 mm, doc tay cam <= 40 mm, Z -4..+5 mm).'
         'Dat khay dung cho: lech <= 6 mm, xoay <= 5 deg, tha <= 8 mm. PULSE OT#(6) khi khay nam tren ngan keo -> ngan keo dong, may phan tich (IN#8 OFF), xong tra khay rong ra (IN#8 ON). Robot dua khay rong ve tram (IN#6 ON).'
-        'Job LAB_R2_SUB (R2, chay song song cung job mau LAB_WORKCELL_AUTO) lam tu dong buoc nay (nhan *RACKFULL, diem P012..P015). Khay bi roi / nam lech: hut lai tay cam hoac bam XOA KHAY LAB (tab I/O).'
+        'Job LAB_R2_AUTO (TU 2, chay cung job mau LAB_WORKCELL_AUTO cua TU 1) lam tu dong buoc nay (nhan *RACKFULL, diem P012..P015). Khay bi roi / nam lech: hut lai tay cam hoac bam XOA KHAY LAB (tab I/O).'
         ''
         'XI LANH DAY MAU (OT#8): Truc A o 90 deg -> mau thang hang dau BT2. PULSE OT#(8) T=0.30 (can ON >= 0.25 s) day mau sang BT2, IN#4 ve OFF. Dau BT2 con mau -> xi lanh dung, mau o lai Truc A (IN#4 van ON).'
         ''
@@ -90,9 +91,10 @@ function T = getHelpTopics()
         'VD04_MOVC_CUNG_TRON   Ve duong tron bang 2 cung MOVC.'
         'VD05_USER_FRAME       Diem theo he USER#1 (UF#(1) / UF#(0)).'
         'VD06_SFTON_DICH_QUY_DAO  Dich quy dao: SFTON / SETE / ADD thanh ghi R.'
-        'VD07_CALL_JOB_CON     CALL job con VD07_CHAM_DIEM + job co san LAB_HOME_ALL.'
-        'VD08_SONG_SONG        2 robot song song: PSTART job VD08_R2_SUB, bat tay bang B010, PWAIT.'
+        'VD07_CALL_JOB_CON     CALL job con VD07_CHAM_DIEM + job co san LAB_HOME.'
+        'VD08_TU1_LIEN_DONG + VD08_TU2_LIEN_DONG  2 tu dieu khien bat tay bang day I/O OT#9 -> IN#10 (nap TU2 tren pendant TU 2, START TU 2 truoc).'
         'VD09_KY_DI_MOVL / _MOVJ  MOVL qua diem ky di co tay (AL3003) so voi MOVJ.'
+        'VD10_PSTART_TRUCA     Da nhiem trong TU 1: R1 di chuyen trong luc task con VD10_TRUCA_SUB quay Truc A.'
         ''
         'Thu nhanh xu ly loi o VD02: tab I/O -> FORCE IN#1 = OFF roi chay lai.'
         }, '', 0);
@@ -143,19 +145,25 @@ function T = getHelpTopics()
         'Dong ho mo phong buoc 20 ms: thoi gian chu ky khong phu thuoc may tinh nhanh hay cham. Tab DU LIEU de chay nhanh 2x / 5x / toi da va ve do thi.'
         }, '', 0);
 
-    T(end+1) = topic('2 ROBOT SONG SONG: PSTART / PWAIT', {
-        'Mot job chay tung dong -> SETROBOT 1 / SETROBOT 2 trong cung job lam 2 robot THAY PHIEN nhau.'
-        'Muon 2 robot lam cung luc: viet job rieng cho R2, job chinh goi PSTART JOB:<TEN> SUB1 -> job do chay SONG SONG tren task con SUB1.'
-        'Task con co con tro, CALL, SETROBOT, UF#, SFTON rieng. Robot ban dau: dong ///GROUP1 RB2 trong file job (mac dinh SUB1 -> R2).'
-        'Dong bo bang bien dung chung: R1 xong viec -> SET B001 1; R2: WAIT B001=1, lam xong -> SET B001 0 (vd VD08_SONG_SONG).'
-        'Hoac dong bo qua hang doi: job mau cho R1 day mau vao dau BT2, R2 WAIT IN#(5)=ON lay o cuoi BT2 -> khong can bien B.'
-        'Task con co the chi dieu khien Truc A: job mau LAB_TRUCA_SUB (SUB2) quay Truc A + day xi lanh, bat tay voi R1 qua B010 (1 = R1 vua dat mau, 0 = Truc A san sang, 2 = ket thuc) -> R1 khong phai dung cho Truc A.'
-        'Doc nhieu bien dung chung: task kia co the chen giua 2 lenh. Job mau doc I006 truoc I000 de tong chi co the lon hon (khong cap du phoi).'
-        'PWAIT SUB1: job chinh cho SUB1 toi END. Job chinh toi END cung tu cho moi task con.'
-        'Moi robot / Truc A chi do 1 task dieu khien (AL4004). Vung giao thoa Truc A van kiem tra (AL4002): chi bao robot kia SAU KHI da ra khoi vung.'
-        'Task con chi chay o PLAY (TEACH/FWD bo qua PSTART). Dong mau tim duoi tab JOB INFORM hien lenh dang chay cua SUB1 / SUB2.'
-        'Job mau (v6, ~1.3 s/mau): LAB_WORKCELL_AUTO (R1, job chinh) + LAB_R2_SUB (R2, SUB1) + LAB_TRUCA_SUB (Truc A + xi lanh, SUB2). Ban tuan tu: LAB_WORKCELL_SEQ.'
-        }, 'PSTART JOB:LAB_R2_SUB SUB1', 0);
+    T(end+1) = topic('2 TU DIEU KHIEN & PSTART / PWAIT', {
+        'Moi robot co tu dieu khien YRC1000micro + Teach Pendant rieng (giong phong thi nghiem that): TU 1 = R1 + Truc A (truc ngoai), TU 2 = R2.'
+        'Chon pendant: o "TP TU 1 / TP TU 2" tren thanh he thong (khong doi duoc khi TU 1 dang chay - HOLD truoc). Moi tu co job, che do, OVR, chu ky, bien I/B/R/P rieng.'
+        'Job TU 1 chi dieu khien R1 va Truc A; job TU 2 chi dieu khien R2. SETROBOT / EXTA / I/O cua tu kia -> AL2007 / AL2008 (CHECK bao truoc).'
+        ''
+        'HAI TU BAT TAY BANG DAY I/O: OT#9 / OT#10 cua tu nay noi vao IN#10 / IN#11 cua tu kia. Khong co bien dung chung giua 2 tu.'
+        'Bat tay 4 buoc: tu A bat OT#9 (yeu cau) -> tu B thay IN#10 ON, lam viec, bat OT#9 (xong) -> tu A ha OT#9 -> tu B thay IN#10 OFF, ha OT#9. Vi du: JOB_MAU/VD08_TU1_LIEN_DONG + VD08_TU2_LIEN_DONG.'
+        'Chay 2 tu: pendant TU 2 -> PLAY -> START (TU 2 chay nen), roi pendant TU 1 -> PLAY -> START. Tab I/O hien I/O nhin tu tu dang cam; I/O cua tu kia ghi [TU k], ve mo.'
+        ''
+        'DA NHIEM TRONG 1 TU: PSTART JOB:<TEN> SUB1 chay job <TEN> SONG SONG tren task con cua CUNG TU (o day: TU 1, task con quay Truc A trong luc R1 di chuyen).'
+        'Task con co con tro, CALL, UF#, SFTON rieng; dung chung bien I/B/R voi job chinh cua tu. Dong bo bang bien: task nay SET B010 1, task kia WAIT B010=1 roi SET B010 0.'
+        'Doc nhieu bien dung chung: task kia co the chen giua 2 lenh -> doc theo thu tu an toan hoac dung 1 bien.'
+        'PWAIT SUB1: job chinh cho SUB1 toi END. Job chinh toi END cung tu cho moi task con. Moi truc chi do 1 task dieu khien (AL4004).'
+        'Task con chi chay o PLAY (TEACH/FWD bo qua PSTART). Dong mau tim duoi tab JOB INFORM hien lenh dang chay cua task con / tu kia.'
+        ''
+        'Job mau (v7, ~1.3 s/mau): TU 1 LAB_WORKCELL_AUTO (R1) + SUB1 LAB_TRUCA_SUB (Truc A + xi lanh, bat tay voi R1 qua B010); TU 2 LAB_R2_AUTO (R2).'
+        'BT2 la hang doi giua 2 tu: R2 WAIT IN#(5)=ON lay mau o cuoi BT2. Mau loi -> TU 2 bat OT#9 xin TU 1 cap them 1 phoi; TU 2 du 3 mau tot -> ha OT#10, TU 1 ket thuc.'
+        'Ban tuan tu (Bai 3): TU 1 LAB_WORKCELL_SEQ + TU 2 LAB_SEQ_R2, moi mau 1 lan bat tay.'
+        }, 'DOUT OT#(9) ON', 0);
 
     T(end+1) = topic('MA ALARM THUONG GAP', {
         'AL1001  Cua an toan mo (IN#7 = OFF) khi PLAY -> dong cua o tab I/O.'
@@ -170,7 +178,9 @@ function T = getHelpTopics()
         'AL4001  Nguy co va cham R1 - R2.'
         'AL4002  Vung giao thoa Truc A dang bi robot kia chiem.'
         'AL4003  Va cham moi truong (ban, bang tai, khay, vach kinh...) -> nang diem tiep can / doi quy dao.'
-        'AL2006  PSTART khi SUBn dang chay (them PWAIT SUBn truoc), hoac PSTART / PWAIT nam trong job con.'
+        'AL2006  PSTART khi SUBn dang chay (them PWAIT SUBn truoc), hoac PSTART / PWAIT nam trong job con / job TU 2.'
+        'AL2007  Job dung I/O khong noi vao tu cua no (vd TU 1 bat OT#(2) van hut R2) -> trao doi voi tu kia qua OT#9/10 -> IN#10/11.'
+        'AL2008  Job dieu khien robot / truc cua tu kia (SETROBOT 2 trong job TU 1, EXTA trong job TU 2) -> viet job rieng cho tu do.'
         'AL4004  Hai task (job chinh / SUBn) cung dieu khien 1 robot hoac Truc A.'
         'AL5001  CALL JOB long nhau qua 8 cap.'
         ''
@@ -184,6 +194,8 @@ function T = getHelpTopics()
         '- Tren may that, day diem gom: chon lenh (MOVJ...) > chinh toc do > INSERT > ENTER. O day gop thanh nut + MOVJ / + MOVL.'
         '- MOVC that dung 3 diem MOVC lien tiep; o day diem dau cua cung la vi tri hien tai.'
         '- PL (do muot) duoc chap nhan nhung chua mo phong: robot luon dung dung tai diem.'
+        '- Moi tu that co pendant rieng (o day dung chung 1 khung pendant, doi bang o TP TU 1 / TU 2). Day I/O lien dong OT#9/10 -> IN#10/11 la gia dinh cua bai lab.'
+        '- Lenh SETROBOT, EXTA=, MOVJ X=.. la lenh rieng cua mo phong (may that chon nhom truc bang ///GROUP / lenh +MOVJ EX1).'
         '- Robot that co quan tinh va sai so: luon chay thu cham (FWD, OVR thap) truoc khi chay toc do cao.'
         }, '', 0);
 

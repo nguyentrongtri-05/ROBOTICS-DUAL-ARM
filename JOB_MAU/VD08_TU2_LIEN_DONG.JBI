@@ -1,0 +1,26 @@
+/JOB
+//NAME VD08_TU2_LIEN_DONG
+//POS
+' VD08 - job cua TU 2 (R2), chay cung VD08_TU1_LIEN_DONG tren TU 1. START tu nay truoc.
+' IN#10 = OT#9 cua TU 1, OT#9 cua tu nay -> IN#10 cua TU 1.
+C00000=0.00,15.00,25.00,0.00,-10.00,0.00
+C00001=35.00,30.00,20.00,0.00,-30.00,0.00
+C00002=35.00,10.00,40.00,0.00,-30.00,0.00
+//INST
+NOP
+DOUT OT#(9) OFF
+MOVJ C00000 VJ=50.00
+' Vong 1 cua R2
+MOVJ C00001 VJ=40.00
+MOVJ C00002 VJ=40.00
+MOVJ C00000 VJ=40.00
+' Cho TU 1 bao R1 xong vong 1
+WAIT IN#(10)=ON T=30.00
+' Vong 2 cua R2
+MOVJ C00001 VJ=40.00
+MOVJ C00000 VJ=40.00
+' Bao TU 1 xong, cho TU 1 ha tin hieu roi ha tin hieu cua minh
+DOUT OT#(9) ON
+WAIT IN#(10)=OFF T=30.00
+DOUT OT#(9) OFF
+END

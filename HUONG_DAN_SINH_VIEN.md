@@ -5,7 +5,7 @@ Tài liệu dành cho người **chưa từng dùng robot Yaskawa**.
 **Cách đọc tài liệu này**
 
 - **Phần A – Bắt đầu** (mục 1 → 5): đọc lần lượt, khoảng 30 phút. Cuối phần A bạn sẽ tự dạy và chạy được một job.
-- **Phần B – Lập trình** (mục 6 → 11): cách soạn job INFORM, bảng lệnh, 2 robot chạy song song, bảng động học (DH, FK, IK, Jacobi, điểm kỳ dị), job mẫu.
+- **Phần B – Lập trình** (mục 6 → 11): cách soạn job INFORM, bảng lệnh, 2 tủ điều khiển phối hợp qua I/O, bảng động học (DH, FK, IK, Jacobi, điểm kỳ dị), job mẫu.
 - **Phần C – Phòng thí nghiệm** (mục 12 → 14): dây chuyền và tín hiệu I/O, xi lanh đẩy mẫu, trạm quét mã vạch, khay mẫu, các bài thí nghiệm.
 - **Phần D – Tra cứu** (mục 15 → 18): mã alarm, lỗi hay gặp, khác biệt với robot thật, thuật ngữ.
 
@@ -50,7 +50,7 @@ Trục tọa độ trong cảnh: **X đỏ, Y xanh lá, Z xanh dương**.
 
 | Khu vực | Dùng để |
 |---|---|
-| **1. HỆ THỐNG** | E-STOP, SERVO ON/OFF, khóa **TEACH / PLAY**, START / HOLD, chọn robot R1 / R2, hệ tọa độ (**COORD**), tốc độ tay (**SPD**), override (**OVR**) |
+| **1. HỆ THỐNG** | E-STOP, SERVO ON/OFF, khóa **TEACH / PLAY**, START / HOLD, chọn pendant **TP TU 1** (R1 + Trục A) / **TP TU 2** (R2), hệ tọa độ (**COORD**), tốc độ tay (**SPD**), override (**OVR**) |
 | **2. LCD** | Thông báo trạng thái và alarm, 6 góc khớp, tọa độ TCP, I/O, thông tin chạy job. Nút **RESET** xóa alarm |
 | **3. JOG** | Nút − / + cho từng khớp S L U R B T, nút X− … Rz+ (jog Đề-các), bàn xoay EXTA, bật hút OT#1, HOME, băng tải, cấp phôi |
 
@@ -68,6 +68,8 @@ Phía dưới là các **tab**:
 | **HƯỚNG DẪN** | Tra cứu nhanh, tra cứu từng lệnh INFORM |
 
 > **TCP** (Tool Center Point) là điểm làm việc ở đầu hút của robot. "Đưa robot tới điểm X" nghĩa là đưa TCP tới đó.
+
+> **Hai tủ điều khiển.** Giống phòng thí nghiệm thật, **mỗi robot có một tủ điều khiển YRC1000micro và một Teach Pendant riêng**: **TỦ 1** điều khiển R1 và Trục A (trục ngoài), **TỦ 2** điều khiển R2. Ô **TP TU 1 / TP TU 2** chọn pendant bạn đang cầm. Mỗi tủ có job, chế độ TEACH / PLAY, OVR, chu kỳ và biến I / B / R / P riêng. Hai tủ chỉ nói chuyện với nhau qua dây I/O liên động (mục 9).
 
 ## 3. Hai chế độ và quy tắc an toàn
 
@@ -192,7 +194,7 @@ END                                          <- dong cuoi, luon la END
 | **NEW** | Tạo job mới (trống) |
 | **LOAD .JBI** | Mở file job từ đĩa |
 | **SAVE .JBI** | Lưu job ra file `.JBI` (mặc định ở thư mục `btl/`) |
-| **MAU LAB** | Nạp job mẫu `LAB_WORKCELL_AUTO` (toàn bộ quy trình, 2 robot song song) |
+| **MAU LAB** | Nạp job mẫu cho cả 2 tủ: TỦ 1 `LAB_WORKCELL_AUTO`, TỦ 2 `LAB_R2_AUTO` (toàn bộ quy trình, 2 robot song song) |
 | **CHECK** | Kiểm tra cú pháp và các lỗi thường gặp (mục 16) |
 
 > Nhớ **SAVE .JBI** trước khi tắt chương trình, nếu không job sẽ mất.
@@ -233,20 +235,22 @@ Khi đang chạy, dòng dưới danh sách lệnh hiện lệnh đang thực hi�
 | MOVL | `MOVL P001 V=150.0` | TCP đi theo đường thẳng. V = mm/s (mặc định 100; trong TEACH tối đa 250) |
 | MOVC | `MOVC C00002 V=100.0` rồi ngay sau là `MOVC C00003 V=100.0` | Cung tròn: vị trí hiện tại → điểm giữa → điểm cuối |
 | IMOV | `IMOV Z=50.0 V=100.0` | Đi tương đối từ vị trí hiện tại (thêm `TF` để đi theo hệ TOOL) |
-| SETROBOT | `SETROBOT 2` | Chọn robot cho các lệnh di chuyển phía sau (mặc định R1) |
+| SETROBOT | `SETROBOT 1` | Ghi rõ robot của tủ (TỦ 1: R1, TỦ 2: R2). Chọn robot của tủ kia → **AL2008** |
 | UF#(1) / UF#(0) | `UF#(1)` | Điểm P / `X=…` phía sau tính theo USER#1 / WORLD |
-| EXTA= | `EXTA=90.0 VJ=50.00` | Xoay bàn xoay Trục A tới góc tuyệt đối |
+| EXTA= | `EXTA=90.0 VJ=50.00` | Xoay bàn xoay Trục A tới góc tuyệt đối (chỉ job TỦ 1) |
 | SFTON / SFTOFF | `SFTON P010` … `SFTOFF` | Dịch song song quỹ đạo theo vector X Y Z của biến P |
 
 ### Vào / ra và chờ
 
 | Lệnh | Ví dụ | Ý nghĩa |
 |---|---|---|
-| DOUT | `DOUT OT#(1) ON` | Bật / tắt đầu ra số |
+| DOUT | `DOUT OT#(1) ON` | Bật / tắt đầu ra số (chỉ đầu ra nối vào tủ của job, bảng mục 12) |
 | PULSE | `PULSE OT#(5) T=0.30` | Bật đầu ra T giây rồi tự tắt |
 | WAIT | `WAIT IN#(1)=ON T=5.00` | Chờ tín hiệu, **tối đa T giây** |
 | TIMER | `TIMER T=0.50` | Chờ T giây |
 | DIN | `DIN B001 IN#(4)` | Đọc đầu vào vào biến B |
+
+Mỗi tủ chỉ dùng được I/O nối vào tủ đó (bảng ở mục 12). Dùng I/O của tủ kia → **AL2007**; CHECK báo trước.
 
 ### Biến, rẽ nhánh, job con
 
@@ -256,8 +260,8 @@ Khi đang chạy, dòng dưới danh sách lệnh hiện lệnh đang thực hi�
 | INC / DEC | `INC I000` | Tăng / giảm 1 |
 | SETE / GETE | `SETE P010(1) 40` | Ghi / đọc 1 thành phần của biến P |
 | *NHAN, JUMP | `*VONG` … `JUMP *VONG IF I001<3` | Nhãn và lệnh nhảy (có điều kiện): vòng lặp, rẽ nhánh |
-| CALL / RET | `CALL JOB:LAB_HOME_ALL` | Gọi job con / quay về |
-| PSTART / PWAIT | `PSTART JOB:LAB_R2_SUB SUB1` … `PWAIT SUB1` | Chạy job khác **song song** / chờ nó xong (mục 9) |
+| CALL / RET | `CALL JOB:LAB_HOME` | Gọi job con / quay về (`LAB_HOME` có sẵn: đưa robot của tủ về Home) |
+| PSTART / PWAIT | `PSTART JOB:LAB_TRUCA_SUB SUB1` … `PWAIT SUB1` | Chạy job khác **song song trong cùng tủ** / chờ nó xong (mục 9.3) |
 | PAUSE | `PAUSE IF IN#(8)=OFF` | Tạm dừng |
 | MSG | `MSG "Loi cam bien"` | Hiện thông báo trên LCD |
 | `'` | `' Gap mau tu BT1` | Ghi chú |
@@ -265,6 +269,8 @@ Khi đang chạy, dòng dưới danh sách lệnh hiện lệnh đang thực hi�
 **Điều kiện** dùng trong WAIT / JUMP IF / PAUSE IF: `IN#(n)=ON|OFF`, `OT#(n)=ON|OFF`, hoặc so sánh thanh ghi như `I001>=5`, `R002<1.5`, `B001=1`.
 
 > Lệnh `SETROBOT`, `EXTA=` và tọa độ trực tiếp `MOVJ X=…` là lệnh riêng của mô phỏng, không có trên robot thật.
+
+Điều kiện `IN#(10)`, `IN#(11)` đọc dây liên động từ tủ kia; `DOUT OT#(9)`, `OT#(10)` bật dây liên động sang tủ kia (mục 9).
 
 ## 8. Ví dụ: gắp mẫu từ băng tải 1
 
@@ -302,16 +308,72 @@ Ba ý quan trọng:
 2. **WAIT luôn có `T=`**: nếu không, job sẽ đứng mãi khi tín hiệu không đến.
 3. **Sau WAIT có T= nên kiểm tra lại tín hiệu** bằng `JUMP … IF` để biết là chờ thành công hay hết giờ.
 
-## 9. Cho 2 robot chạy song song: PSTART / PWAIT
+## 9. Hai tủ điều khiển phối hợp: dây I/O liên động, PSTART / PWAIT
 
-Một job chỉ chạy từng dòng một, nên `SETROBOT 1` / `SETROBOT 2` trong cùng job làm hai robot **thay phiên** nhau. Muốn hai robot làm việc cùng lúc, tách công việc của R2 sang một job riêng và khởi động nó bằng `PSTART`.
+### 9.1 Mỗi robot một tủ, một pendant
 
-**Job chính (R1):**
+| | TỦ 1 | TỦ 2 |
+|---|---|---|
+| Điều khiển | R1 + Trục A (trục ngoài) | R2 |
+| Job mẫu | `LAB_WORKCELL_AUTO` (+ task con `LAB_TRUCA_SUB`) | `LAB_R2_AUTO` |
+| Đầu ra riêng | OT#1, 3, 5, 8 | OT#2, 4, 6 |
+| Đầu vào riêng | IN#1, 2, 4 | IN#3, 5, 6, 8, 9 |
+| Mỗi tủ đều có | OT#7 (đèn / còi), OT#9 / OT#10 (liên động), IN#7 (cửa an toàn), IN#10 / IN#11 (liên động) | |
+
+Mỗi tủ có job, chế độ, OVR, chu kỳ và **biến riêng**: `I000` của TỦ 1 khác `I000` của TỦ 2. Job của một tủ không điều khiển được robot, Trục A hay I/O của tủ kia (`SETROBOT 2` trong job TỦ 1 → **AL2008**, `DOUT OT#(2)` trong job TỦ 1 → **AL2007**).
+
+**Chạy 2 tủ:**
+
+1. Chọn **TP TU 2** → nạp job của R2 → **PLAY**, **1 CYCLE**, **START**. TỦ 2 chạy nền, giao diện vẫn dùng được.
+2. Chọn **TP TU 1** → nạp job của R1 → **PLAY**, **START**.
+3. **HOLD** chỉ dừng tủ đang cầm pendant. Không đổi pendant được khi TỦ 1 đang chạy (bấm HOLD trước). Alarm, E-STOP, cửa an toàn dừng cả hai tủ.
+
+Nút **MAU LAB** nạp job mẫu cho **cả hai tủ**.
+
+### 9.2 Bắt tay qua dây I/O
+
+Hai tủ nối bằng 2 cặp dây: **OT#9 / OT#10 của tủ này nối vào IN#10 / IN#11 của tủ kia**. Ý nghĩa do job tự đặt. Cách an toàn là **bắt tay 4 bước**:
+
+| Bước | Tủ A | Tủ B |
+|---|---|---|
+| 1 | `DOUT OT#(9) ON` (yêu cầu) | |
+| 2 | | thấy `IN#(10)=ON`, làm việc, `DOUT OT#(9) ON` (đã nhận / xong) |
+| 3 | thấy `IN#(10)=ON`, `DOUT OT#(9) OFF` | |
+| 4 | | thấy `IN#(10)=OFF`, `DOUT OT#(9) OFF` → sẵn sàng lần sau |
+
+Ví dụ ngắn: `JOB_MAU/VD08_TU1_LIEN_DONG` + `VD08_TU2_LIEN_DONG`.
+
+Trong job mẫu:
+
+- **TỦ 2** bật `OT#(10)` khi bắt đầu, tắt khi đủ 3 mẫu tốt. **TỦ 1** chờ `WAIT IN#(11)=ON T=5.00` lúc đầu (TỦ 2 chưa chạy thì báo lỗi, PAUSE), kết thúc khi `IN#(11)` OFF.
+- Mẫu lỗi nhãn: **TỦ 2** bỏ vào thùng loại rồi bật `OT#(9)` xin cấp thêm 1 phôi. **TỦ 1** thấy `IN#(10)` ON → `INC I000` (số phôi cần cấp) → bật `OT#(9)` báo đã nhận.
+- **Băng tải 2 là hàng đợi** giữa hai tủ: R1 đẩy mẫu vào đầu băng, R2 lấy ở cuối băng khi `IN#(5)` ON. Không cần bắt tay cho từng mẫu.
 
 ```
-PSTART JOB:LAB_R2_SUB SUB1       <- khoi dong job cua R2
-PSTART JOB:LAB_TRUCA_SUB SUB2    <- khoi dong job cua Truc A + xi lanh
-SETROBOT 1
+' TU 1 (LAB_WORKCELL_AUTO)                ' TU 2 (LAB_R2_AUTO)
+WAIT IN#(11)=ON T=5.00   <- TU 2 chay?    DOUT OT#(10) ON          <- bao TU 1: dang chay
+PSTART JOB:LAB_TRUCA_SUB SUB1             *CYCLE
+*CYCLE                                    WAIT IN#(5)=ON T=2.00    <- mau o cuoi BT2
+JUMP *KOYC IF IN#(10)=OFF                 ...                      <- gap, xep khay
+JUMP *XETCAP IF OT#(9)=ON                 JUMP *CYCLE IF I000<3
+INC I000                 <- them 1 phoi   DOUT OT#(10) OFF         <- du 3 mau tot
+DOUT OT#(9) ON           <- da nhan       END
+...                                       *LOAIMAU
+JUMP *CAPPHOI IF I006<I000                ...                      <- bo vao thung loai
+JUMP *FIN IF IN#(11)=OFF                  WAIT IN#(10)=OFF
+                                          DOUT OT#(9) ON           <- xin them phoi
+```
+
+Không có biến dùng chung giữa hai tủ, nên không cần lo "task kia chen giữa hai lệnh đọc biến". Nhưng tín hiệu I/O cũng chỉ là **mức** ON / OFF: muốn đếm sự kiện (nhiều mẫu loại) phải bắt tay đủ 4 bước, nếu không tủ kia có thể bỏ sót một lần bật.
+
+### 9.3 Đa nhiệm trong một tủ: PSTART / PWAIT
+
+Trong **cùng một tủ**, `PSTART` chạy một job khác **song song** trên task con. TỦ 1 dùng cách này để Trục A quay và đẩy mẫu trong lúc R1 quay lại băng tải 1:
+
+**Job `LAB_WORKCELL_AUTO` (R1, job chính của TỦ 1):**
+
+```
+PSTART JOB:LAB_TRUCA_SUB SUB1    <- khoi dong job cua Truc A + xi lanh
 *CYCLE
 ...                              <- gap mau BT1
 MOVJ P002 VJ=100.00              <- tren Truc A
@@ -319,15 +381,15 @@ WAIT B010=0                      <- Truc A da ve 0 deg va trong
 MOVL P003 V=400.0
 DOUT OT#(1) OFF                  <- tha mau len Truc A
 MOVL P002 V=400.0                <- rut len, ra khoi Truc A
-SET B010 1                       <- bao SUB2: quay + day mau
-JUMP *CYCLE IF I000<3
-SET B010 2                       <- bao SUB2 ket thuc
-PWAIT SUB2
-PWAIT SUB1                       <- cho R2 lam xong
+SET B010 1                       <- bao SUB1: quay + day mau
+JUMP *CYCLE
+*FIN
+SET B010 2                       <- bao SUB1 ket thuc
+PWAIT SUB1
 END
 ```
 
-**Job `LAB_TRUCA_SUB` (Trục A, chạy trên task con SUB2):**
+**Job `LAB_TRUCA_SUB` (Trục A, task con SUB1 của TỦ 1):**
 
 ```
 *CHO
@@ -342,34 +404,17 @@ JUMP *CHO
 END
 ```
 
-**Job `LAB_R2_SUB` (R2, chạy trên task con SUB1):**
-
-```
-///GROUP1 RB2                    <- header: robot ban dau la R2
-DOUT OT#(4) ON                   <- BT2 chay lien tuc, mau xep hang
-*CYCLE
-WAIT IN#(5)=ON                   <- co mau o cuoi BT2
-...                              <- gap mau, xep vao khay
-INC I000                         <- dem mau tot (bien dung chung)
-JUMP *CYCLE IF I000<3
-END
-```
-
-Ở job mẫu, R1 và Trục A bắt tay bằng biến `B010` (như trên), nhờ đó R1 quay lại băng tải 1 ngay sau khi đặt mẫu thay vì đứng chờ Trục A quay + đẩy. Còn R2 không cần bắt tay bằng biến: **băng tải 2 là hàng đợi** giữa R1 và R2. R1 cứ đẩy mẫu vào đầu băng, R2 lấy ở cuối băng khi có tín hiệu IN#5. Khi hai robot dùng chung một chỗ (ví dụ R2 lấy mẫu trực tiếp trên Trục A như job tuần tự `LAB_WORKCELL_SEQ`), phải bắt tay bằng biến như quy tắc bên dưới.
-
 **Quy tắc**
 
-- `PSTART JOB:<TEN> SUB1` chạy job `<TEN>.JBI` trên **task con SUB1**; job chính chạy tiếp ngay dòng sau. Có thể dùng SUB1 và SUB2.
-- Task con có con trỏ, CALL, `SETROBOT`, `UF#`, `SFTON` riêng. Robot ban đầu lấy từ dòng `///GROUP1 RB1|RB2` trong file job; không có thì SUB1 điều khiển R2.
-- Hai task dùng **chung** thanh ghi I / B / R và biến P, nên bắt tay bằng biến: một bên `SET B001 1`, bên kia `WAIT B001=1` rồi `SET B001 0` (xem job mẫu `VD08_SONG_SONG`). CHECK không cảnh báo WAIT theo biến thiếu `T=`, vì chờ bắt tay là bình thường.
+- `PSTART JOB:<TEN> SUB1` chạy job `<TEN>.JBI` trên **task con SUB1** của cùng tủ; job chính chạy tiếp ngay dòng sau. Có thể dùng SUB1 và SUB2. Mô phỏng chỉ hỗ trợ PSTART ở TỦ 1 (job TỦ 2 dùng PSTART → **AL2006**).
+- Task con chỉ điều khiển được robot / trục của **tủ mình** (TỦ 1: R1, Trục A). Không thể PSTART một job để điều khiển R2: R2 thuộc TỦ 2.
+- Task con có con trỏ, CALL, `UF#`, `SFTON` riêng, nhưng dùng **chung** thanh ghi I / B / R và biến P với job chính của tủ, nên bắt tay bằng biến: một bên `SET B001 1`, bên kia `WAIT B001=1` rồi `SET B001 0`. CHECK không cảnh báo WAIT theo biến thiếu `T=`, vì chờ bắt tay là bình thường.
+- Task kia có thể chen vào giữa hai lệnh đọc biến dùng chung. Sắp thứ tự đọc sao cho nếu bị chen thì kết quả chỉ lệch về phía an toàn.
 - `PWAIT SUB1`: job chính chờ SUB1 chạy tới END. Job chính tới END cũng tự chờ mọi task con xong rồi mới kết thúc chu kỳ.
-- Mỗi robot và Trục A chỉ do **một** task điều khiển tại một thời điểm. Hai task cùng di chuyển một robot sẽ báo **AL4004**. Một task có thể chỉ điều khiển Trục A (như `LAB_TRUCA_SUB`).
-- Task kia có thể chen vào giữa hai lệnh đọc biến dùng chung (vd `I000` và `I006`). Sắp thứ tự đọc sao cho nếu bị chen thì kết quả chỉ lệch về phía an toàn: job mẫu đọc `I006` trước `I000`, nên tổng chỉ có thể lớn hơn và R1 không cấp dư phôi.
-- Vùng giao thoa Trục A vẫn được kiểm tra: robot vào vùng khi robot kia đang ở trong sẽ báo **AL4002**. Vì vậy chỉ báo cho robot kia (`SET B001 …`) **sau khi** robot của mình đã ra khỏi vùng.
-- Task con chỉ chạy ở **PLAY**. Trong TEACH, FWD bỏ qua `PSTART` / `PWAIT`. Muốn chạy thử job của R2 từng bước, mở riêng job đó (LOAD .JBI) và FWD như job thường.
-- HOLD dừng cả hai task; START chạy tiếp cả hai.
+- Mỗi trục chỉ do **một** task điều khiển tại một thời điểm. Hai task cùng di chuyển R1 (hoặc Trục A) sẽ báo **AL4004**.
+- Task con chỉ chạy ở **PLAY**. Trong TEACH, FWD bỏ qua `PSTART` / `PWAIT`. Ví dụ ngắn: `JOB_MAU/VD10_PSTART_TRUCA`.
 
-Job mẫu `LAB_WORKCELL_AUTO` (nút MAU LAB), `LAB_R2_SUB` và `LAB_TRUCA_SUB` làm đúng như trên (đầy đủ cấp phôi, xử lý lỗi, mẫu loại, đưa khay vào máy phân tích). Bản tuần tự cũ là `LAB_WORKCELL_SEQ`.
+Vùng giao thoa Trục A vẫn được kiểm tra giữa hai robot: robot vào vùng khi robot kia đang ở trong sẽ báo **AL4002**. Vì vậy chỉ báo cho tủ kia (`DOUT OT#(9) ON`) **sau khi** robot của mình đã ra khỏi vùng.
 
 ## 10. Bảng động học: DH, FK, IK, Jacobi và điểm kỳ dị
 
@@ -428,12 +473,13 @@ Thư mục `JOB_MAU/` có sẵn các job chạy được ngay cho những trư�
 | `VD04_MOVC_CUNG_TRON` | Vẽ đường tròn bằng 2 cung | MOVC (2 dòng liền nhau) |
 | `VD05_USER_FRAME` | Hình chữ nhật theo hệ USER#1 trên bàn | UF#(1), UF#(0) |
 | `VD06_SFTON_DICH_QUY_DAO` | Vẽ 1 hình vuông 3 lần, mỗi lần lệch 50 mm | SFTON, SFTOFF, SETE, ADD R |
-| `VD07_CALL_JOB_CON` | Gọi job con `VD07_CHAM_DIEM` ở 3 điểm, rồi về HOME cả 2 robot | CALL, RET |
-| `VD08_SONG_SONG` | R1 và R2 chạy cùng lúc, bắt tay bằng biến B010 | PSTART, PWAIT, WAIT B |
+| `VD07_CALL_JOB_CON` | Gọi job con `VD07_CHAM_DIEM` ở 3 điểm, rồi về HOME (job có sẵn `LAB_HOME`) | CALL, RET |
+| `VD08_TU1_LIEN_DONG` + `VD08_TU2_LIEN_DONG` | R1 (TỦ 1) và R2 (TỦ 2) chạy cùng lúc, bắt tay 4 bước qua dây I/O. Nạp `TU2` trên pendant TỦ 2, START TỦ 2 trước | DOUT OT#(9), WAIT IN#(10) |
 | `VD09_KY_DI_MOVL` | MOVL qua gần điểm kỳ dị cổ tay → **AL3003** (cố ý) | MOVL |
 | `VD09_KY_DI_MOVJ` | Cùng 2 điểm nhưng dùng MOVJ → chạy bình thường | MOVJ |
+| `VD10_PSTART_TRUCA` | Đa nhiệm trong TỦ 1: R1 di chuyển trong lúc task con `VD10_TRUCA_SUB` quay Trục A | PSTART, PWAIT, WAIT B |
 
-- Job con (`VD07_CHAM_DIEM`, `VD08_R2_SUB`) nằm cùng thư mục; chương trình tìm job con trong thư mục của job vừa mở.
+- Job con (`VD07_CHAM_DIEM`, `VD10_TRUCA_SUB`) nằm cùng thư mục; chương trình tìm job con trong thư mục của job vừa mở.
 - Thử nhánh xử lý lỗi của `VD02`: tab I/O → FORCE IN#1 = OFF, rồi chạy lại.
 - Các job này phục vụ tham khảo. `VD02` gần giống lời giải Bài 2 và Bài 4: khi làm bài, hãy tự viết job của mình.
 
@@ -443,7 +489,7 @@ Thư mục `JOB_MAU/` có sẵn các job chạy được ngay cho những trư�
 
 ## 12. Dây chuyền và tín hiệu I/O
 
-Đường đi của một mẫu trong job mẫu `LAB_WORKCELL_AUTO`:
+Đường đi của một mẫu trong job mẫu (TỦ 1 `LAB_WORKCELL_AUTO` + TỦ 2 `LAB_R2_AUTO`):
 
 1. **Băng tải 1** đưa phôi tới cảm biến IN#1.
 2. **R1** gắp phôi, đặt lên vòng mục tiêu của **Trục A** (góc 0°).
@@ -451,22 +497,24 @@ Thư mục `JOB_MAU/` có sẵn các job chạy được ngay cho những trư�
 4. Băng tải 2 chở mẫu qua **trạm quét mã vạch** (IN#9) tới cuối băng (IN#5). Các mẫu tới sau xếp hàng chờ.
 5. **R2** gắp mẫu ở cuối băng tải 2: mẫu tốt xếp vào **khay 6 ô**, mẫu lỗi nhãn bỏ vào **thùng loại**. Khay đầy thì R2 đưa khay vào **máy phân tích**.
 
-Mỗi robot chỉ gắp / đặt **một lần** cho mỗi mẫu. R1, R2 và Trục A (kèm xi lanh) chạy **song song** trên ba task. Ở OVR 100 %, khoảng 1,3 s ra một mẫu; chu kỳ 3 mẫu khoảng 8,1 s (10,1 s nếu có một mẫu lỗi nhãn).
+Mỗi robot chỉ gắp / đặt **một lần** cho mỗi mẫu. R1, Trục A (kèm xi lanh, task con của TỦ 1) và R2 (TỦ 2) chạy **song song**. Ở OVR 100 %, khoảng 1,3 s ra một mẫu; chu kỳ 3 mẫu khoảng 8,2 s (9,9 s nếu có một mẫu lỗi nhãn).
 
-| Đầu ra | Thiết bị | Đầu vào | Cảm biến |
-|---|---|---|---|
-| OT#1 | Van hút R1 | IN#1 | Phôi tới cuối băng tải 1 |
-| OT#2 | Van hút R2 | IN#2 | Hút OK R1 |
-| OT#3 | Băng tải 1 | IN#3 | Hút OK R2 |
-| OT#4 | Băng tải 2 | IN#4 | Mẫu nằm trên Trục A |
-| OT#5 | Cấp phôi (xung) | IN#5 | Phôi tới cuối băng tải 2 |
-| OT#6 | Kích máy phân tích | IN#6 | Khay lab trống |
-| OT#7 | Đèn / còi báo | IN#7 | Cửa an toàn đóng |
-| OT#8 | Xi lanh đẩy mẫu (Trục A → băng tải 2) | IN#8 | Máy phân tích sẵn sàng |
-| | | IN#9 | Mã vạch OK của mẫu ở cuối băng tải 2 |
+| Đầu ra | Thiết bị | Tủ | Đầu vào | Cảm biến | Tủ |
+|---|---|---|---|---|---|
+| OT#1 | Van hút R1 | 1 | IN#1 | Phôi tới cuối băng tải 1 | 1 |
+| OT#2 | Van hút R2 | 2 | IN#2 | Hút OK R1 | 1 |
+| OT#3 | Băng tải 1 | 1 | IN#3 | Hút OK R2 | 2 |
+| OT#4 | Băng tải 2 | 2 | IN#4 | Mẫu nằm trên Trục A | 1 |
+| OT#5 | Cấp phôi (xung) | 1 | IN#5 | Phôi tới cuối băng tải 2 | 2 |
+| OT#6 | Kích máy phân tích | 2 | IN#6 | Khay lab trống | 2 |
+| OT#7 | Đèn / còi báo | mỗi tủ 1 cái | IN#7 | Cửa an toàn đóng | cả 2 |
+| OT#8 | Xi lanh đẩy mẫu (Trục A → băng tải 2) | 1 | IN#8 | Máy phân tích sẵn sàng | 2 |
+| OT#9 | Liên động A → IN#10 tủ kia | mỗi tủ | IN#9 | Mã vạch OK của mẫu ở cuối băng tải 2 | 2 |
+| OT#10 | Liên động B → IN#11 tủ kia | mỗi tủ | IN#10 / IN#11 | = OT#9 / OT#10 của tủ kia | mỗi tủ |
 
 Ở tab I/O:
 
+- Tab I/O hiện I/O nhìn từ **tủ đang cầm pendant**. I/O nối vào tủ kia vẽ mờ, ghi `[TU k]`, không bấm được.
 - Bấm vào một **đầu ra** để bật / tắt nó (chỉ trong TEACH).
 - Bấm vào một **đầu vào** để **FORCE** (giả lập) tín hiệu, dùng khi muốn thử nhánh xử lý lỗi.
 - Các nút **CUA AN TOAN**, **MAY PT**, **MAU KE TIEP**, **XOA KHAY LAB** điều khiển thiết bị trong phòng.
@@ -513,7 +561,7 @@ Khay chứa 6 mẫu. Khay có một **tay cầm màu cam**; robot hút vào mặ
 | 4. Chờ xong | `WAIT IN#(8)=ON T=15.00` | Máy trả khay rỗng ra ngăn kéo |
 | 5. Đưa khay rỗng về trạm | Hút lại ở P015, đặt ở P013 | IN#6 (khay trống) = ON |
 
-Job `LAB_R2_SUB` làm sẵn các bước này ở nhãn `*RACKFULL` (điểm P012 … P015), nên chế độ **AUTO** chạy liên tục được. Nếu khay bị đặt lệch hoặc rơi: hút lại tay cầm để chỉnh, hoặc bấm **XOA KHAY LAB** ở tab I/O để đặt khay mới tại trạm.
+Job `LAB_R2_AUTO` (TỦ 2) làm sẵn các bước này ở nhãn `*RACKFULL` (điểm P012 … P015), nên chế độ **AUTO** chạy liên tục được. Nếu khay bị đặt lệch hoặc rơi: hút lại tay cầm để chỉnh, hoặc bấm **XOA KHAY LAB** ở tab I/O để đặt khay mới tại trạm.
 
 ## 14. Các bài thí nghiệm
 
@@ -547,10 +595,11 @@ Xem mục 5.
 
 ### Bài 3 – Tối ưu thời gian chu kỳ
 
-- **Mục tiêu**: rút ngắn chu kỳ của job tuần tự `LAB_WORKCELL_SEQ` (3 mẫu: BT1 → Trục A → BT2 → khay) mà vẫn đạt chất lượng.
+- **Mục tiêu**: rút ngắn chu kỳ của cặp job tuần tự (3 mẫu: BT1 → Trục A → BT2 → khay) mà vẫn đạt chất lượng. **BAT DAU BAI** nạp `LAB_WORKCELL_SEQ` cho TỦ 1 và `LAB_SEQ_R2` cho TỦ 2: mỗi lần chỉ một mẫu trên dây chuyền, TỦ 1 đặt mẫu lên Trục A rồi bắt tay I/O và chờ TỦ 2 làm xong mẫu đó.
+- **Chạy**: pendant TỦ 2 → PLAY → START, rồi pendant TỦ 1 → PLAY → START. Thời gian chu kỳ tính theo job TỦ 1.
 - **Điều kiện**: PLAY, 1 CYCLE, OVR = 100 %. Thời gian tính theo **đồng hồ mô phỏng** (bước 20 ms), không phụ thuộc tốc độ máy tính.
-- **Gợi ý**: tăng VJ / V hợp lý, hạ thấp điểm tiếp cận, bỏ lệnh chờ thừa, xem đồ thị ở tab DỮ LIỆU để tìm đoạn tốn thời gian. Trong job tuần tự R1 đứng yên khi R2 làm việc: tách phần của R2 sang job riêng và chạy song song bằng PSTART / PWAIT (mục 9).
-- **Tiêu chí**: tới END không alarm / va chạm; 3 mẫu vào đúng 3 ô khay (sai số ≤ 5 mm, thả ≤ 5 mm); chu kỳ **≤ 27.4 s** (job mẫu: 32.6 s).
+- **Gợi ý**: tăng VJ / V hợp lý, hạ thấp điểm tiếp cận, bỏ lệnh chờ thừa, xem đồ thị ở tab DỮ LIỆU để tìm đoạn tốn thời gian. Trong cặp job tuần tự R1 đứng yên khi R2 làm việc: cho TỦ 1 cấp mẫu kế tiếp ngay, dùng băng tải 2 làm hàng đợi, đổi cách bắt tay I/O (mục 9.2), cho Trục A chạy trên task con (mục 9.3).
+- **Tiêu chí**: tới END không alarm / va chạm; 3 mẫu vào đúng 3 ô khay (sai số ≤ 5 mm, thả ≤ 5 mm); chu kỳ **≤ 27.2 s** (job mẫu: 32.4 s).
 
 ### Bài 4 – Xử lý sự cố cảm biến
 
@@ -572,14 +621,16 @@ Xem mục 5.
 | **AL2003** | Biến vị trí chưa khai báo | Dạy điểm bằng + MOVJ / + MOVL, hoặc khai báo trong `//POS` |
 | **AL2004** | Không tìm thấy job con của CALL / PSTART | Kiểm tra tên và file `.JBI` |
 | **AL2005** | Chia cho 0 | Kiểm tra thanh ghi |
-| **AL2006** | PSTART khi task con đó đang chạy, hoặc PSTART / PWAIT nằm trong job con | Thêm `PWAIT SUBn` trước khi PSTART lại; chỉ dùng PSTART / PWAIT trong job chính |
+| **AL2006** | PSTART khi task con đó đang chạy, hoặc PSTART / PWAIT nằm trong job con / job TỦ 2 | Thêm `PWAIT SUBn` trước khi PSTART lại; chỉ dùng PSTART / PWAIT trong job chính của TỦ 1 |
+| **AL2007** | Job dùng I/O không nối vào tủ của nó (vd job TỦ 1 bật `OT#(2)` van hút R2) | Trao đổi với tủ kia qua `OT#9/10` → `IN#10/11` (mục 9.2) |
+| **AL2008** | Job điều khiển robot / trục của tủ kia (`SETROBOT 2` trong job TỦ 1, `EXTA=` trong job TỦ 2) | Viết job riêng cho tủ đó |
 | **AL3001** | Điểm ngoài tầm với của robot | Đưa điểm lại gần robot |
 | **AL3002** | Điểm vượt giới hạn mềm của khớp | Dạy lại điểm |
 | **AL3003** | MOVL / MOVC đi qua gần điểm kỳ dị: một khớp phải quay vượt tốc độ tối đa | Dùng MOVJ cho đoạn đó, hoặc đổi tư thế / quỹ đạo (xem bảng động học, mục 10) |
 | **AL4001** | Va chạm R1 – R2 | Đổi quỹ đạo, cho một robot chờ |
 | **AL4002** | Vào vùng giao thoa Trục A khi robot kia đang ở trong | Đợi robot kia rời Trục A (bắt tay bằng biến) |
 | **AL4003** | Va chạm môi trường (bàn, băng tải, khay…) | Nâng điểm tiếp cận, đổi quỹ đạo |
-| **AL4004** | Hai task cùng điều khiển một robot / Trục A | Mỗi robot chỉ do một job di chuyển; kiểm tra `SETROBOT` trong hai job |
+| **AL4004** | Hai task của TỦ 1 cùng điều khiển R1 / Trục A | Mỗi trục chỉ do một task di chuyển |
 | **AL5001** | CALL lồng nhau quá 8 cấp | Kiểm tra CALL đệ quy |
 
 Giới hạn khớp của MotoMINI (độ): S ±170, L −85 … 90, U −50 … 90, R ±140, B −30 … 210, T ±360.
@@ -616,6 +667,7 @@ Mô phỏng đã lược bớt một số chi tiết để dễ học. Khi chuy�
 - MOVC trên máy thật dùng 3 điểm MOVC liên tiếp. Ở đây, điểm đầu của cung là vị trí hiện tại.
 - `PL` (độ mượt khi đi qua điểm) được chấp nhận nhưng chưa mô phỏng: robot luôn dừng đúng tại điểm.
 - `SETROBOT`, `EXTA=` và `MOVJ X=…` chỉ có trong mô phỏng.
+- Mỗi tủ thật có pendant riêng. Ở đây hai pendant dùng chung một khung màn hình, đổi bằng ô **TP TU 1 / TP TU 2**. Dây liên động OT#9/10 → IN#10/11 là giả định của bài lab (phòng thật có thể nối khác).
 - Robot thật có quán tính và sai số. Luôn chạy chậm (FWD, OVR thấp) trước khi tăng tốc.
 
 ## 18. Thuật ngữ
@@ -637,7 +689,9 @@ Mô phỏng đã lược bớt một số chi tiết để dễ học. Khi chuy�
 | **Trục A** (EXTA) | Bàn xoay, trục ngoài của robot |
 | **Xi lanh đẩy** | Cơ cấu khí nén (OT#8) đẩy mẫu từ Trục A sang băng tải 2 |
 | **Hàng đợi** (buffer) | Chỗ chứa tạm giữa hai trạm; ở đây băng tải 2 giữ các mẫu chờ R2, nhờ vậy R1 và R2 ít phải chờ nhau |
-| **Task con** (SUB1, SUB2) | Job chạy song song với job chính, khởi động bằng PSTART |
+| **Task con** (SUB1, SUB2) | Job chạy song song với job chính **trong cùng tủ**, khởi động bằng PSTART |
+| **Tủ điều khiển** (YRC1000micro) | Bộ điều khiển của một robot, kèm Teach Pendant riêng. TỦ 1: R1 + Trục A, TỦ 2: R2 |
+| **Liên động I/O** (interlock) | Dây nối đầu ra của tủ này vào đầu vào của tủ kia (OT#9/10 → IN#10/11) để hai tủ phối hợp |
 | **Alarm** | Lỗi làm robot dừng, cần RESET sau khi sửa |
 | **FK / IK** | Động học thuận (góc khớp → vị trí TCP) / động học nghịch (vị trí TCP → góc khớp) |
 | **Bảng DH** | Bảng tham số Denavit–Hartenberg (θ, d, a, α) mô tả hình học các khâu |

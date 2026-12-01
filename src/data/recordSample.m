@@ -1,5 +1,5 @@
 function recordSample(app)
-    if ~app.S.recOn || ~(app.S.running || app.S.busy), return; end
+    if ~app.S.recOn || ~(app.S.running || app.S.busy || cabRunning(app, 0)), return; end
     if app.S.rec.n >= size(app.S.rec.data, 1)
         if app.S.rec.n >= 300000, return; end
         app.S.rec.data = [app.S.rec.data; nan(10000, app.S.rec.nCols)];

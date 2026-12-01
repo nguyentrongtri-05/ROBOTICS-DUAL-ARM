@@ -1,5 +1,14 @@
 function v = getInput(app, n)
-    if n < 1 || n > numel(app.S.inForce)
+% GETINPUT  Trang thai IN#n nhin tu tu dang chay (S.curCab).
+%   IN#10/11 = OT#9/10 cua tu kia (day lien dong), co the FORCE rieng (S.inForceX).
+    if n == 10 || n == 11
+        f = app.S.inForceX(app.S.curCab, n - 9);
+        if ~isnan(f)
+            v = f > 0;
+        else
+            v = app.S.xout(3 - app.S.curCab, n - 9);
+        end
+    elseif n < 1 || n > numel(app.S.inForce)
         v = false;
     elseif n == 1 && app.S.fault.in1Stuck
         v = false;      % Loi gia lap (bai thi nghiem 4): cam bien IN#1 hong, luon OFF

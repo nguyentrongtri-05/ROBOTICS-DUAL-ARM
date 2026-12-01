@@ -1,6 +1,5 @@
 /JOB
-//NAME LAB_R2_SUB
-///GROUP1 RB2
+//NAME LAB_R2_AUTO
 //POS
 ' --- Bien khop C (S,L,U,R,B,T deg) & bien De-cac P (X,Y,Z mm, Rx,Ry,Rz deg) ---
 ' Z diem gap/dat = cao do dinh nap mau: 49 mm tren bang tai, 30 mm tai o khay
@@ -18,20 +17,35 @@ P015=793.0,167.5,63.0,180.0,0.0,0.0
 P016=560.0,420.0,100.0,180.0,0.0,0.0
 P020=0.0,0.0,0.0,0.0,0.0,0.0
 //INST
-///DATE 2026/12/01 08:00
-///COMM R2 - task con SUB1, khoi dong bang PSTART tu LAB_WORKCELL_AUTO (v6)
+///DATE 2026/12/02 08:00
+///COMM MotoMINI Lab - TU 2 (R2), chay cung LAB_WORKCELL_AUTO tren TU 1 (v7)
 NOP
 ' R2: lay mau o cuoi Bang tai 2 (da qua tram quet ma) -> xep vao khay, mau loi nhan -> thung loai.
-' BT2 chay lien tuc va xep hang mau do xi lanh OT#8 day sang -> R2 chi can cho IN#5, khong bat tay voi R1.
-SETROBOT 2
+' TU 2 co bien rieng (I000 mau tot, I001 mau loai, I002 o khay tiep theo) va chi noi voi TU 1 bang day I/O:
+'   OT#(10) -> IN#11 cua TU 1: TU 2 dang chay (OFF = du 3 mau tot, TU 1 ket thuc)
+'   OT#(9)  -> IN#10 cua TU 1: xin TU 1 cap them 1 phoi (vua loai 1 mau)
+'   IN#(10) = OT#9 cua TU 1: TU 1 da nhan yeu cau (bat tay 4 buoc)
+' START TU 2 truoc, roi START TU 1 (TU 1 cho IN#11 ON).
+SET I000 0
+SET I001 0
+JUMP *KHAYCU IF IN#(6)=OFF
+SET I002 0
+*KHAYCU
+DOUT OT#(9) OFF
+DOUT OT#(10) ON
 DOUT OT#(4) ON
-MOVJ P008 VJ=80.00
+MOVJ C00000 VJ=100.00
+MOVJ P008 VJ=100.00
 *CYCLE
+' TU 1 da nhan yeu cau them phoi (IN#10 ON) -> ha OT#9 (buoc 3 cua bat tay)
+JUMP *KTYC IF OT#(9)=OFF
+JUMP *KTYC IF IN#(10)=OFF
+DOUT OT#(9) OFF
+*KTYC
 JUMP *RACKFULL IF I002>=6
 ' 1. Cho mau toi cuoi BT2 (BT2 dang trong thi cho tiep); doc ket qua quet ma cua chinh mau do (IN#9) vao B002 truoc khi gap
-*CHOMAU
 WAIT IN#(5)=ON T=2.00
-JUMP *CHOMAU IF IN#(5)=OFF
+JUMP *CYCLE IF IN#(5)=OFF
 DIN B002 IN#(9)
 ' R2 da doi san o P008 (tren cuoi BT2) -> ha thang xuong
 *GAPBT2
@@ -64,17 +78,29 @@ SFTOFF
 MOVJ P008 VJ=100.00
 INC I002
 INC I000
-DEC I006
 JUMP *CYCLE IF I000<3
+' 3. Du 3 mau tot: xong bat tay dang do, tat BT2, ve Home, bao TU 1 ket thuc (OT#10 OFF)
+JUMP *KETTHUC IF OT#(9)=OFF
+WAIT IN#(10)=ON T=5.00
+DOUT OT#(9) OFF
+*KETTHUC
 DOUT OT#(4) OFF
 MOVJ C00000 VJ=100.00
+DOUT OT#(10) OFF
+MSG "TU 2: du 3 mau tot"
 END
-' --- Mau loi nhan ma vach (B002 = 0): bo vao thung loai, job chinh se cap phoi bu ---
+' --- Mau loi nhan ma vach (B002 = 0): bo vao thung loai, xin TU 1 cap phoi bu ---
 *LOAIMAU
 MOVJ P016 VJ=100.00
 DOUT OT#(2) OFF
 INC I001
-DEC I006
+' Bat tay 4 buoc: yeu cau truoc chua xong (OT#9 van ON) -> cho TU 1 nhan roi ha; cho TU 1 ha OT#9; bat yeu cau moi
+JUMP *YCMOI IF OT#(9)=OFF
+WAIT IN#(10)=ON
+DOUT OT#(9) OFF
+*YCMOI
+WAIT IN#(10)=OFF
+DOUT OT#(9) ON
 MOVJ P008 VJ=100.00
 JUMP *CYCLE
 ' --- Xu ly loi (PAUSE: sua xong nhan START de thu lai) ---
