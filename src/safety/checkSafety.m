@@ -39,7 +39,7 @@ function [ok, why] = checkSafety(app, rIdx, qDeg)
         [~, To] = fkR(app, other, app.S.qDeg(other, :));
         if inZone(app, Tn(1:3, 4)) && ~inZone(app, Tc(1:3, 4)) && inZone(app, To(1:3, 4))
             ok = false;
-            why = sprintf('VUNG GIAO THOA tram nap khay A dang bi R%d chiem', other);
+            why = sprintf('VUNG GIAO THOA giua 2 tram gap dang bi R%d chiem', other);
             noteBlocked(app, []);
             return;
         end

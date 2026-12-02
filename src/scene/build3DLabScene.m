@@ -8,48 +8,41 @@ function G = build3DLabScene(ax, meshDir, S)
     % 0. Moi truong nha xuong: san be tong, tuong, hang rao an toan, den, phu kien
     G = buildIndustrialEnv(G, ax);
 
-    % 1. Ban thi nghiem
-    drawBox(ax, [1.40, 1.10, 0.04], [0.42, -0.02, -0.08], 0, [0.62 0.64 0.66], 1.0);
-    drawBox(ax, [1.34, 1.04, 0.004], [0.42, -0.02, -0.059], 0, [0.38 0.46 0.43], 1.0);
-    legCoords = [-0.22, -0.50; 1.06, -0.50; -0.22, 0.46; 1.06, 0.46];
+    % 1. Ban thi nghiem (v9: noi rong sang -X de R1 quay lung ve phia do)
+    drawBox(ax, [1.46, 1.10, 0.04], [0.39, -0.02, -0.08], 0, [0.62 0.64 0.66], 1.0);
+    drawBox(ax, [1.40, 1.04, 0.004], [0.39, -0.02, -0.059], 0, [0.38 0.46 0.43], 1.0);
+    legCoords = [-0.28, -0.50; 1.06, -0.50; -0.28, 0.46; 1.06, 0.46];
     for k = 1:4
         drawBox(ax, [0.06, 0.06, 0.42], [legCoords(k,1), legCoords(k,2), -0.31], 0, [0.34 0.36 0.39], 1.0);
     end
+    pR2 = S.T_world_r2(1:3, 4)';
     drawCylinder(ax, 0.085, 0.06, [0.0, 0.0, -0.03], [0.28 0.30 0.33], 1.0);
-    drawCylinder(ax, 0.085, 0.06, [0.58, 0.14, -0.03], [0.28 0.30 0.33], 1.0);
+    drawCylinder(ax, 0.085, 0.06, [pR2(1:2), -0.03], [0.28 0.30 0.33], 1.0);
 
-    % 2. Hai lan song song (v8): BT1 doc +Y toi R1, BT2 doc +X toi R2; chan phoi (stopper) + cam bien o chan cuoi
-    % BT1 rut ngan (y -0.29 .. -0.065) de chua cho khay A tai tram nap giua 2 robot
-    drawBox(ax, [0.14, 0.23, 0.06], [0.22, -0.1775, -0.03], 0, [0.56 0.63 0.58], 1.0);
-    G.hBelt1 = drawBox(ax, [0.11, 0.21, 0.004], [0.22, -0.1775, 0.001], 0, [0.20 0.22 0.24], 1.0);
-    drawBox(ax, [0.14, 0.60, 0.06], [0.64, 0.26, -0.03], -pi/2, [0.55 0.61 0.67], 1.0);
-    G.hBelt2 = drawBox(ax, [0.11, 0.58, 0.004], [0.64, 0.26, 0.001], -pi/2, [0.20 0.22 0.24], 1.0);
-    drawBox(ax, [0.13, 0.008, 0.03], [0.22, S.conv1StopY + 0.023, 0.016], 0, [0.85 0.68 0.12], 1.0);
-    drawBox(ax, [0.008, 0.13, 0.03], [S.conv2StopX + 0.023, 0.26, 0.016], 0, [0.85 0.68 0.12], 1.0);
-    drawCylinder(ax, 0.006, 0.05, [0.30, S.conv1StopY, 0.025], [0.78 0.25 0.20], 1.0);
-    drawCylinder(ax, 0.006, 0.05, [S.conv2StopX, 0.34, 0.025], [0.78 0.25 0.20], 1.0);
-    % Pheu cap phoi o dau moi bang tai (OT#5 -> BT1, OT#8 -> BT2)
-    drawBox(ax, [0.06, 0.012, 0.05], [0.22, S.conv1FeedY - 0.034, 0.030], 0, [0.40 0.44 0.50], 1.0);
-    drawBox(ax, [0.012, 0.06, 0.05], [S.conv2FeedX - 0.034, 0.26, 0.030], 0, [0.40 0.44 0.50], 1.0);
-    text(ax, 0.22, S.conv1FeedY - 0.05, 0.07, 'OT#5', 'Color', [0.15 0.30 0.60], 'FontSize', 7, 'HorizontalAlignment', 'center');
-    text(ax, S.conv2FeedX - 0.05, 0.26, 0.07, 'OT#8', 'Color', [0.15 0.30 0.60], 'FontSize', 7, 'HorizontalAlignment', 'center');
+    % 2. Bang tai chung (v9) doc +Y tai x = S.convX, 2 robot doi dien 2 ben:
+    %    cap phoi (OT#5) -> quet ma -> tram 1 (chan bat len OT#4, cam bien IN#1, R1) -> tram 2 (chan cuoi, IN#5, R2)
+    cx = S.convX; cy = S.convY; cL = diff(cy); cM = mean(cy);
+    drawBox(ax, [0.14, cL, 0.06], [cx, cM, -0.03], 0, [0.56 0.63 0.58], 1.0);
+    G.hBelt = drawBox(ax, [0.11, cL - 0.02, 0.004], [cx, cM, 0.001], 0, [0.20 0.22 0.24], 1.0);
+    G.hStop1 = hgtransform('Parent', ax);                                 % chan tram 1 (bat len / ha xuong)
+    drawBox(G.hStop1, [0.13, 0.008, 0.03], [cx, S.stop1Y + 0.023, 0.016], 0, [0.85 0.68 0.12], 1.0);
+    drawBox(ax, [0.13, 0.008, 0.03], [cx, S.stop2Y + 0.023, 0.016], 0, [0.85 0.68 0.12], 1.0);   % chan cuoi
+    drawCylinder(ax, 0.006, 0.05, [cx + 0.08, S.stop1Y, 0.025], [0.78 0.25 0.20], 1.0);   % cam bien IN#1 (phia R2)
+    drawCylinder(ax, 0.006, 0.05, [cx - 0.08, S.stop2Y, 0.025], [0.78 0.25 0.20], 1.0);   % cam bien IN#5 (phia R1)
+    drawBox(ax, [0.06, 0.012, 0.05], [cx, S.convFeedY - 0.034, 0.030], 0, [0.40 0.44 0.50], 1.0);   % pheu cap phoi
+    text(ax, cx, S.convFeedY - 0.06, 0.07, 'OT#5 cap phoi', 'Color', [0.15 0.30 0.60], 'FontSize', 7, 'HorizontalAlignment', 'center');
+    text(ax, cx + 0.09, S.stop1Y, 0.07, 'IN#1', 'Color', [0.80 0.15 0.15], 'FontSize', 7, 'HorizontalAlignment', 'center');
+    text(ax, cx - 0.10, S.stop1Y + 0.03, 0.05, 'OT#4 chan', 'Color', [0.60 0.45 0.05], 'FontSize', 7, 'HorizontalAlignment', 'center');
+    text(ax, cx - 0.09, S.stop2Y, 0.07, 'IN#5', 'Color', [0.80 0.15 0.15], 'FontSize', 7, 'HorizontalAlignment', 'center');
 
-    % 2b. Cong quet ma vach tren moi bang tai (cot ben canh + dau quet nhin xuong) & 2 thung loai mau
-    G.hScanLamp = gobjects(1, 2);
-    sy = S.scanY;                                   % BT1: cot o phia +X cua bang tai
-    drawBox(ax, [0.020, 0.020, 0.152], [0.313, sy, 0.016], 0, [0.55 0.58 0.62], 1.0);
-    drawBox(ax, [0.130, 0.024, 0.012], [0.255, sy, 0.086], 0, [0.55 0.58 0.62], 1.0);
-    drawBox(ax, [0.060, 0.030, 0.018], [0.215, sy, 0.077], 0, [0.18 0.20 0.23], 1.0);
-    G.hScanLamp(1) = drawBox(ax, [0.012, 0.012, 0.008], [0.255, sy, 0.096], 0, [0.30 0.32 0.35], 1.0);
-    line(ax, [0.22 0.22], [sy sy], [0.068 0.020], 'Color', [1.0 0.2 0.2], 'LineWidth', 1.2, 'LineStyle', ':');
-    text(ax, 0.36, sy, 0.10, 'Quet ma BT1', 'Color', [0.70 0.35 0.00], 'FontSize', 7, 'HorizontalAlignment', 'center');
-    sx = S.scanX;                                   % BT2: cot o phia +Y cua bang tai
-    drawBox(ax, [0.020, 0.020, 0.152], [sx, 0.343, 0.016], 0, [0.55 0.58 0.62], 1.0);
-    drawBox(ax, [0.024, 0.130, 0.012], [sx, 0.285, 0.086], 0, [0.55 0.58 0.62], 1.0);
-    drawBox(ax, [0.030, 0.060, 0.018], [sx, 0.245, 0.077], 0, [0.18 0.20 0.23], 1.0);
-    G.hScanLamp(2) = drawBox(ax, [0.012, 0.012, 0.008], [sx, 0.285, 0.096], 0, [0.30 0.32 0.35], 1.0);
-    line(ax, [sx sx], [0.26 0.26], [0.068 0.020], 'Color', [1.0 0.2 0.2], 'LineWidth', 1.2, 'LineStyle', ':');
-    text(ax, sx, 0.34, 0.12, 'Quet ma BT2', 'Color', [0.70 0.35 0.00], 'FontSize', 7, 'HorizontalAlignment', 'center');
+    % 2b. Cong quet ma vach (cot phia R2 + dau quet nhin xuong) & 2 thung loai mau
+    sy = S.scanY;
+    drawBox(ax, [0.020, 0.020, 0.152], [cx + 0.093, sy, 0.016], 0, [0.55 0.58 0.62], 1.0);
+    drawBox(ax, [0.130, 0.024, 0.012], [cx + 0.035, sy, 0.086], 0, [0.55 0.58 0.62], 1.0);
+    drawBox(ax, [0.060, 0.030, 0.018], [cx - 0.005, sy, 0.077], 0, [0.18 0.20 0.23], 1.0);
+    G.hScanLamp = drawBox(ax, [0.012, 0.012, 0.008], [cx + 0.035, sy, 0.096], 0, [0.30 0.32 0.35], 1.0);
+    line(ax, [cx cx], [sy sy], [0.068 0.020], 'Color', [1.0 0.2 0.2], 'LineWidth', 1.2, 'LineStyle', ':');
+    text(ax, cx + 0.14, sy, 0.10, 'Quet ma', 'Color', [0.70 0.35 0.00], 'FontSize', 7, 'HorizontalAlignment', 'center');
     bg = binGeom();
     G.hBinSamples = cell(1, 2);
     G.hBinText = gobjects(1, 2);
@@ -72,22 +65,39 @@ function G = build3DLabScene(ax, meshDir, S)
             'FontSize', 7, 'HorizontalAlignment', 'center');
     end
 
-    % 3. Danh dau 2 tram khay tren mat ban (khung vang = tram nap khay A, khung xanh = tram khay B)
+    % 3. Danh dau cac tram khay tren mat ban (vang = phia R1, xanh = phia R2; tram xep sang hon cua ra)
     rg = rackGeom();
-    drawStationMark(ax, rg.fillXY, rg.size(1:2) + 0.012, [0.95 0.80 0.15]);
-    drawStationMark(ax, rg.stationXY, rg.size(1:2) + 0.012, [0.25 0.60 0.90]);
+    sideCol = {[0.95 0.80 0.15], [0.25 0.60 0.90]};
+    for k = 1:numel(rg.st)
+        s = rg.st(k);
+        if strcmp(s.kind, 'drawer'), continue; end
+        sz = rg.size(1:2) + 0.012;
+        if mod(s.yaw, 180) ~= 0, sz = fliplr(sz); end
+        isFill = strcmp(s.kind, 'fill');
+        drawStationMark(ax, s.xy, sz, sideCol{s.side} * (0.7 + 0.3 * isFill));
+        if isFill
+            lbl = sprintf('Tram xep %d (IN#%d)', s.side, 2 + 2 * s.side);
+        else
+            lbl = sprintf('Cua ra %d', s.side);
+        end
+        off = rotz_tform(deg2rad(s.yaw)) * [0; -0.08; 0; 1];   % phia doi dien tay cam
+        text(ax, s.xy(1) + off(1), s.xy(2) + off(2), 0.0, lbl, 'Color', sideCol{s.side} * 0.75, ...
+            'FontSize', 7, 'HorizontalAlignment', 'center');
+    end
 
-    % 4a. Hai khay mau 6 vi tri (di chuyen duoc: robot hut tay cam cam khay) - ve trong he khay
-    G.hRack = gobjects(1, 2);
-    G.hRackSamples = cell(1, 2);
+    % 4a. Bon khay mau 6 vi tri (di chuyen duoc: robot hut tay cam cam khay) - ve trong he khay
+    nR = numel(S.racks);
+    G.hRack = gobjects(1, nR);
+    G.hRackSamples = cell(1, nR);
     rackCol = {[0.62 0.50 0.16], [0.24 0.42 0.64]};
-    for r = 1:2
+    for r = 1:nR
+        col = rackCol{S.racks(r).side};
         G.hRack(r) = hgtransform('Parent', ax, 'Matrix', S.racks(r).T);
-        drawBox(G.hRack(r), rg.size, [0, 0, rg.size(3) / 2], 0, rackCol{r}, 1.0);
+        drawBox(G.hRack(r), rg.size, [0, 0, rg.size(3) / 2], 0, col, 1.0);
         G.hRackSamples{r} = gobjects(1, 6);
         for idx = 1:6
             p = rackSlotLocal(idx);
-            drawCylinder(G.hRack(r), 0.014, 0.010, [p(1), p(2), 0.0375], rackCol{r} * 0.6, 1.0);
+            drawCylinder(G.hRack(r), 0.014, 0.010, [p(1), p(2), 0.0375], col * 0.6, 1.0);
             G.hRackSamples{r}(idx) = drawCylinder(G.hRack(r), 0.012, 0.042, p, [0.95 0.28 0.32], 1.0);
             set(G.hRackSamples{r}(idx), 'Visible', 'off');
         end
@@ -99,36 +109,46 @@ function G = build3DLabScene(ax, meshDir, S)
         drawBox(G.hRack(r), [hs(1), hs(2), 0.010], [hc(1), hc(2), rg.handleMax(3) - 0.005], 0, [0.86 0.55 0.16], 1.0);
         drawBox(G.hRack(r), [2 * rg.gripHalfLen, 0.006, 0.001], [rg.gripLocal(1), rg.gripLocal(2), rg.gripLocal(3) + 0.0005], 0, [1.0 0.90 0.20], 1.0);
         text('Parent', G.hRack(r), 'Position', [0, -0.075, 0.03], 'String', ['KHAY ' S.racks(r).name], ...
-            'Color', rackCol{r} * 0.7, 'FontSize', 7, 'FontWeight', 'bold', 'HorizontalAlignment', 'center');
+            'Color', col * 0.7, 'FontSize', 7, 'FontWeight', 'bold', 'HorizontalAlignment', 'center');
     end
 
-    % 4b. May phan tich + ngan keo nhan khay (keo vao +X)
-    drawBox(ax, [0.20, 0.345, 0.26], [0.99, 0.2175, 0.07], 0, [0.80 0.81 0.82], 1.0);
-    drawBox(ax, [0.02, 0.16, 0.12], [0.888, 0.26, 0.02], 0, [0.26 0.30 0.34], 1.0);
-    drawBox(ax, [0.004, 0.15, 0.05], [0.8885, rg.drawerXY(2), -0.032], 0, [0.22 0.25 0.30], 1.0);
-    G.hAnalyzerScreen = drawBox(ax, [0.01, 0.14, 0.08], [0.888, 0.26, 0.13], 0, [0.10 0.65 0.85], 1.0);
-    G.hDrawer = hgtransform('Parent', ax);
-    drawBox(G.hDrawer, [0.170, 0.130, 0.010], [0.793, 0.115, -0.052], 0, [0.58 0.60 0.62], 1.0);
-    drawBox(G.hDrawer, [0.008, 0.140, 0.044], [0.704, 0.115, -0.035], 0, [0.74 0.75 0.76], 1.0);
-    drawBox(G.hDrawer, [0.006, 0.050, 0.008], [0.698, 0.115, -0.030], 0, [0.45 0.50 0.56], 1.0);
+    % 4b. May phan tich 2 dau vao (sau cuoi bang tai): moi dau vao 1 ngan keo keo vao +Y + man hinh rieng
+    yF = 0.31;                                                          % mat truoc may
+    drawBox(ax, [0.80, 0.18, 0.26], [0.28, yF + 0.09, 0.07], 0, [0.80 0.81 0.82], 1.0);
+    G.hAnalyzerScreen = gobjects(1, 2);
+    G.hDrawer = gobjects(1, 2);
+    for i = 1:2
+        s = rg.st(rackStation('drawer', i));
+        dx = s.xy(1); dy = s.xy(2);
+        drawBox(ax, [0.16, 0.004, 0.12], [dx, yF - 0.002, 0.02], 0, [0.26 0.30 0.34], 1.0);
+        drawBox(ax, [0.15, 0.004, 0.05], [dx, yF - 0.0045, -0.032], 0, [0.22 0.25 0.30], 1.0);
+        G.hAnalyzerScreen(i) = drawBox(ax, [0.12, 0.01, 0.07], [dx, yF - 0.005, 0.135], 0, [0.10 0.65 0.85], 1.0);
+        text(ax, dx, yF - 0.02, 0.185, sprintf('DAU VAO %d', i), 'Color', [0.15 0.22 0.32], 'FontSize', 7, ...
+            'FontWeight', 'bold', 'HorizontalAlignment', 'center');
+        G.hDrawer(i) = hgtransform('Parent', ax);
+        drawBox(G.hDrawer(i), [0.170, 0.130, 0.010], [dx, dy, -0.052], 0, [0.58 0.60 0.62], 1.0);
+        drawBox(G.hDrawer(i), [0.140, 0.008, 0.044], [dx, dy - 0.069, -0.035], 0, [0.74 0.75 0.76], 1.0);
+        drawBox(G.hDrawer(i), [0.050, 0.006, 0.008], [dx, dy - 0.076, -0.030], 0, [0.45 0.50 0.56], 1.0);
+    end
+    text(ax, 0.28, yF + 0.09, 0.23, 'May Phan Tich (2 dau vao)', 'Color', [0.15 0.22 0.32], 'FontSize', 8, 'HorizontalAlignment', 'center');
 
     % 4c. Tu dieu khien YRC1000micro
-    drawBox(ax, [0.22, 0.18, 0.24], [-0.12, -0.36, 0.06], 0, [0.78 0.79 0.80], 1.0);
-    drawBox(ax, [0.01, 0.14, 0.18], [-0.008, -0.36, 0.06], 0, [0.30 0.33 0.36], 1.0);
+    drawBox(ax, [0.22, 0.16, 0.24], [-0.13, -0.47, 0.06], 0, [0.78 0.79 0.80], 1.0);
+    drawBox(ax, [0.14, 0.01, 0.18], [-0.13, -0.385, 0.06], 0, [0.30 0.33 0.36], 1.0);
 
-    % 4d. Den thap 3 tang
-    drawCylinder(ax, 0.012, 0.26, [-0.14, 0.36, 0.07], [0.75 0.75 0.78], 1.0);
-    G.hLightGreen = drawCylinder(ax, 0.022, 0.04, [-0.14, 0.36, 0.22], [0.1 0.95 0.3], 1.0);
-    G.hLightYel   = drawCylinder(ax, 0.022, 0.04, [-0.14, 0.36, 0.265], [0.55 0.50 0.25], 1.0);
-    G.hLightRed   = drawCylinder(ax, 0.022, 0.04, [-0.14, 0.36, 0.31], [0.55 0.25 0.25], 1.0);
+    % 4d. Den thap 3 tang (goc truoc - phai)
+    drawCylinder(ax, 0.012, 0.26, [1.02, -0.45, 0.07], [0.75 0.75 0.78], 1.0);
+    G.hLightGreen = drawCylinder(ax, 0.022, 0.04, [1.02, -0.45, 0.22], [0.1 0.95 0.3], 1.0);
+    G.hLightYel   = drawCylinder(ax, 0.022, 0.04, [1.02, -0.45, 0.265], [0.55 0.50 0.25], 1.0);
+    G.hLightRed   = drawCylinder(ax, 0.022, 0.04, [1.02, -0.45, 0.31], [0.55 0.25 0.25], 1.0);
 
     % 4e. Vach kinh an toan
     G.hSafetyGlass = hggroup('Parent', ax);
-    drawBox(G.hSafetyGlass, [1.36, 0.01, 0.44], [0.42,  0.50, 0.16], 0, [0.70 0.80 0.84], 0.12);
-    drawBox(G.hSafetyGlass, [0.01, 1.04, 0.44], [-0.26, -0.02, 0.16], 0, [0.70 0.80 0.84], 0.12);
+    drawBox(G.hSafetyGlass, [1.42, 0.01, 0.44], [0.39,  0.50, 0.16], 0, [0.70 0.80 0.84], 0.12);
+    drawBox(G.hSafetyGlass, [0.01, 1.04, 0.44], [-0.32, -0.02, 0.16], 0, [0.70 0.80 0.84], 0.12);
     drawBox(G.hSafetyGlass, [0.01, 1.04, 0.44], [1.10, -0.02, 0.16], 0, [0.70 0.80 0.84], 0.12);
 
-    % 4f. Vung giao thoa (Cube Interference) quanh tram nap khay A (R1 xep mau, R2 lay khay)
+    % 4f. Vung giao thoa (Cube Interference) tren bang tai giua 2 tram gap
     G.hZone = drawBox(ax, S.zoneSize, S.zoneCenter, 0, [1.0 0.60 0.10], 0.07);
     set(G.hZone, 'EdgeColor', [1.0 0.60 0.10], 'EdgeAlpha', 0.7, 'LineStyle', '--');
 
@@ -194,12 +214,7 @@ function G = build3DLabScene(ax, meshDir, S)
     drawCoordFrame(G.hTcpFrameR2, eye(4), 0.055, 'TCP2');
 
     text(ax, 0.0,  0.0,  0.37, 'ROBOT 1 (R1)', 'Color', [0.08 0.32 0.85], 'FontWeight', 'bold', 'FontSize', 9);
-    text(ax, 0.58, 0.14, 0.37, 'ROBOT 2 (R2)', 'Color', [0.85 0.42 0.00], 'FontWeight', 'bold', 'FontSize', 9);
-    text(ax, rg.fillXY(1), rg.fillXY(2) - 0.085, 0.0, 'Tram nap (IN#4)', 'Color', [0.60 0.45 0.05], 'FontSize', 7, 'HorizontalAlignment', 'center');
-    text(ax, rg.stationXY(1), rg.stationXY(2) - 0.085, 0.0, 'Tram B (IN#6)', 'Color', [0.05 0.42 0.72], 'FontSize', 7, 'HorizontalAlignment', 'center');
-    text(ax, 0.99, 0.26, 0.23, 'May Phan Tich', 'Color', [0.15 0.22 0.32], 'FontSize', 8, 'HorizontalAlignment', 'center');
-    text(ax, 0.30, S.conv1StopY, 0.07, 'IN#1', 'Color', [0.80 0.15 0.15], 'FontSize', 7, 'HorizontalAlignment', 'center');
-    text(ax, S.conv2StopX, 0.34, 0.07, 'IN#5', 'Color', [0.80 0.15 0.15], 'FontSize', 7, 'HorizontalAlignment', 'center');
+    text(ax, pR2(1), pR2(2), 0.37, 'ROBOT 2 (R2)', 'Color', [0.85 0.42 0.00], 'FontWeight', 'bold', 'FontSize', 9);
 
     % 8. Vet TCP, duong day diem (path preview) & diem con tro
     G.hTrailR1 = plot3(ax, nan, nan, nan, '-', 'Color', [0.00 0.75 0.35], 'LineWidth', 1.8);

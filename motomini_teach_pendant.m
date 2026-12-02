@@ -85,6 +85,7 @@ function varargout = motomini_teach_pendant()
 
     %% 4. MO HINH 3D PHONG THI NGHIEM VA 2 ROBOT TU STL MESHES
     app.G = build3DLabScene(app.ax, app.meshDir, app.S);
+    applyProdParams(app);
 
     if ~isfile(app.jbiFileDefault)
         writeLinesToFile(app.jbiFileDefault, getDefaultInformProgram());

@@ -19,11 +19,12 @@ function resetCellState(app)
     resetRack(app);
     app.S.smp = app.S.smp([]);
     app.S.sampleNo = 0;
-    app.S.scan = struct('done', {false, false}, 'ok', {false, false});
+    app.S.lotFed = 0;
+    app.S.feedT = 0;
+    app.S.scan = struct('done', false, 'ok', false);
     app.S.nextNG = false;
     app.S.binCount = 0;
     app.S.binN = [0 0];
-    spawnSample(app, 1);
     app.S.alarm = '';
     hideHitBox(app);
     app.S.shiftOn = false;
@@ -33,5 +34,6 @@ function resetCellState(app)
     app.S.stack = {};
     resetTasks(app, 'all');
     app.S.trail = {zeros(0, 3), zeros(0, 3)};
+    applyProdParams(app);
     refreshRegList(app, true);
 end

@@ -24,7 +24,7 @@ function buildJogPanel(app, parent)
     end
 
     yR = 0.035;
-    app.UI.lblRacks = mkTxt(pJog, 'KHAY A: 0/6 tram nap | KHAY B: 0/6 tram B', [0.010 yR 0.515 0.12], [1 0.85 0.35], cJ, 8, 'left');
+    app.UI.lblRacks = mkTxt(pJog, 'A1:0 xep | A2:0 ra | B1:0 xep | B2:0 ra', [0.010 yR 0.515 0.12], [1 0.85 0.35], cJ, 8, 'left');
 
     cartAx = {'X', 'Y', 'Z', 'Rx', 'Ry', 'Rz'};
     cartCol = {[0.70 0.22 0.22], [0.20 0.55 0.28], [0.20 0.38 0.72], ...
@@ -45,8 +45,8 @@ function buildJogPanel(app, parent)
     app.UI.btnGrip = mkBtn(pJog, 'OT#1 HUT: OFF', [0.535 0.255 0.148 0.15], [0.35 0.35 0.40], @(src, evt) onToggleGripper(app, src, evt), 7.8);
     mkBtn(pJog, 'HOME POS', [0.687 0.255 0.148 0.15], [0.28 0.42 0.58], @(src, evt) onGoHome(app, src, evt), 7.8);
     mkBtn(pJog, '+MOVJ -> JOB', [0.839 0.255 0.153 0.15], [0.18 0.48 0.72], @(~,~) onTeachMove(app, 'MOVJ'), 7.8);
-    app.UI.btnConv1 = mkBtn(pJog, 'BT1: OFF', [0.535 0.035 0.095 0.15], [0.14 0.40 0.28], @(~,~) onToggleOutputBtn(app, 3), 7.5);
-    app.UI.btnConv2 = mkBtn(pJog, 'BT2: OFF', [0.634 0.035 0.095 0.15], [0.10 0.36 0.45], @(~,~) onToggleOutputBtn(app, 4), 7.5);
+    app.UI.btnConv1 = mkBtn(pJog, 'BANG TAI: OFF', [0.535 0.035 0.095 0.15], [0.14 0.40 0.28], @(~,~) onToggleOutputBtn(app, 3), 7.5);
+    app.UI.btnConv2 = mkBtn(pJog, 'CHAN T1: OFF', [0.634 0.035 0.095 0.15], [0.10 0.36 0.45], @(~,~) onToggleOutputBtn(app, 4), 7.5);
     mkBtn(pJog, 'CAP PHOI', [0.733 0.035 0.100 0.15], [0.55 0.38 0.18], @(src, evt) onResetSample(app, src, evt), 7.5);
     app.UI.chkKeyJog = mkChk(pJog, 'Jog phim', [0.840 0.045 0.155 0.13], app.S.keyJog, @(src, evt) onToggleKeyJog(app, src, evt), cJ);
     app.UI.chkKeyJog.Tooltip = sprintf(['Giu phim de jog lien tuc:\n 1..6 = truc +, Q W E R T Y = truc -\n', ...

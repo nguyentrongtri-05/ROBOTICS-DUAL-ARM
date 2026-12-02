@@ -1,36 +1,34 @@
 function obs = getLabObstacles()
-    % Vat can dang hop (AABB, m) lay tu kich thuoc trong motomini_workcell.xacro.
+    % Vat can dang hop (AABB, m) - khop voi hinh ve trong scene/build3DLabScene.m (v9: 1 bang tai,
+    % R1 / R2 doi dien, May PT 2 dau vao sau cuoi bang tai). Thung loai lay tu binGeom.
     % Khay mau & ngan keo May PT di chuyen duoc -> xem world/rackBoxes.m
+    cx = 0.22; y1 = -0.12; y2 = 0.12; yFeed = -0.45; yScan = -0.33;
     defs = {
-        'Mat ban thi nghiem', [-0.280 -0.570 -0.100], [1.120  0.530 -0.057]
+        'Mat ban thi nghiem', [-0.340 -0.570 -0.100], [1.120  0.530 -0.057]
         'Be do R1',           [-0.085 -0.085 -0.060], [0.085  0.085  0.000]
-        'Be do R2',           [ 0.495  0.055 -0.060], [0.665  0.225  0.000]
-        'Bang tai 1',         [ 0.150 -0.293 -0.060], [0.290 -0.062  0.003]
-        'Bang tai 2',         [ 0.340  0.190 -0.060], [0.940  0.330  0.003]
-        'Chan phoi BT1',      [ 0.155 -0.081  0.001], [0.285 -0.073  0.031]
-        'Chan phoi BT2',      [ 0.659  0.195  0.001], [0.667  0.325  0.031]
-        'Cam bien IN#1',      [ 0.294 -0.106  0.000], [0.306 -0.094  0.050]
-        'Cam bien IN#5',      [ 0.634  0.334  0.000], [0.646  0.346  0.050]
-        'Quet ma BT1 (cot)',  [ 0.303 -0.200 -0.060], [0.323 -0.180  0.092]
-        'Quet ma BT1 (dau)',  [ 0.185 -0.205  0.068], [0.323 -0.175  0.092]
-        'Pheu cap phoi BT1',  [ 0.190 -0.290  0.005], [0.250 -0.278  0.055]
-        'Pheu cap phoi BT2',  [ 0.360  0.230  0.005], [0.372  0.290  0.055]
-        'Quet ma BT2 (cot)',  [ 0.490  0.333 -0.060], [0.510  0.353  0.092]
-        'Quet ma BT2 (dau)',  [ 0.485  0.215  0.068], [0.515  0.353  0.092]
-        'Thung loai 1',       [ 0.010 -0.260 -0.060], [0.110 -0.256  0.013]
-        'Thung loai 1',       [ 0.010 -0.184 -0.060], [0.110 -0.180  0.013]
-        'Thung loai 1',       [ 0.010 -0.260 -0.060], [0.014 -0.180  0.013]
-        'Thung loai 1',       [ 0.106 -0.260 -0.060], [0.110 -0.180  0.013]
-        'Thung loai 2',       [ 0.510  0.380 -0.060], [0.610  0.384  0.013]
-        'Thung loai 2',       [ 0.510  0.456 -0.060], [0.610  0.460  0.013]
-        'Thung loai 2',       [ 0.510  0.380 -0.060], [0.514  0.460  0.013]
-        'Thung loai 2',       [ 0.606  0.380 -0.060], [0.610  0.460  0.013]
-        'May phan tich',      [ 0.878  0.045 -0.060], [1.090  0.390  0.200]
-        'Tu dieu khien',      [-0.230 -0.450 -0.060], [-0.003 -0.270 0.180]
-        'Cot den bao',        [-0.165  0.335 -0.060], [-0.115  0.385 0.330]
-        'Vach kinh sau',      [-0.260  0.495 -0.060], [1.100  0.505  0.380]
-        'Vach kinh trai',     [-0.265 -0.540 -0.060], [-0.255 0.500  0.380]
+        'Be do R2',           [ 0.355 -0.085 -0.060], [0.525  0.085  0.000]
+        'Bang tai',           [cx-0.07 -0.480 -0.060], [cx+0.07  0.160  0.003]
+        'Chan cuoi bang tai', [cx-0.065 y2+0.019 0.001], [cx+0.065 y2+0.027 0.031]
+        'Cam bien IN#1',      [cx+0.074 y1-0.006 0.000], [cx+0.086 y1+0.006 0.050]
+        'Cam bien IN#5',      [cx-0.086 y2-0.006 0.000], [cx-0.074 y2+0.006 0.050]
+        'Quet ma (cot)',      [cx+0.083 yScan-0.010 -0.060], [cx+0.103 yScan+0.010 0.092]
+        'Quet ma (dau)',      [cx-0.035 yScan-0.015 0.068], [cx+0.103 yScan+0.015 0.092]
+        'Pheu cap phoi',      [cx-0.030 yFeed-0.040 0.005], [cx+0.030 yFeed-0.028 0.055]
+        'May phan tich',      [-0.120  0.310 -0.060], [0.680  0.490  0.200]
+        'Tu dieu khien',      [-0.240 -0.550 -0.060], [-0.020 -0.380 0.180]
+        'Cot den bao',        [ 0.995 -0.475 -0.060], [1.045 -0.425 0.330]
+        'Vach kinh sau',      [-0.320  0.495 -0.060], [1.100  0.505  0.380]
+        'Vach kinh trai',     [-0.325 -0.540 -0.060], [-0.315 0.500  0.380]
         'Vach kinh phai',     [ 1.095 -0.540 -0.060], [1.105  0.500  0.380]
     };
+    b = binGeom();
+    zT = -0.060 + b.size(3) + 0.003;   % mep tren thanh thung
+    for k = 1:size(b.xy, 1)
+        c = b.xy(k, :); h = b.size(1:2) / 2; nm = sprintf('Thung loai %d', k);
+        defs(end+1, :) = {nm, [c(1)-h(1) c(2)-h(2) -0.060], [c(1)+h(1) c(2)-h(2)+0.004 zT]}; %#ok<AGROW>
+        defs(end+1, :) = {nm, [c(1)-h(1) c(2)+h(2)-0.004 -0.060], [c(1)+h(1) c(2)+h(2) zT]}; %#ok<AGROW>
+        defs(end+1, :) = {nm, [c(1)-h(1) c(2)-h(2) -0.060], [c(1)-h(1)+0.004 c(2)+h(2) zT]}; %#ok<AGROW>
+        defs(end+1, :) = {nm, [c(1)+h(1)-0.004 c(2)-h(2) -0.060], [c(1)+h(1) c(2)+h(2) zT]}; %#ok<AGROW>
+    end
     obs = struct('name', defs(:, 1), 'mn', defs(:, 2), 'mx', defs(:, 3));
 end

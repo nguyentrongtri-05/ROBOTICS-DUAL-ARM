@@ -41,18 +41,18 @@ function updateAll(app)
                 setIfChanged(app.G.hBinSamples{b}(m), 'Visible', onOff(app.S.binN(b) >= m, 'on', 'off'));
             end
             setIfChanged(app.G.hBinText(b), 'String', sprintf('Thung loai %d (%d)', b, app.S.binN(b)));
-            if app.S.scan(b).done
-                cLamp = onOff(app.S.scan(b).ok, [0.15 1.0 0.35], [1.0 0.15 0.15]);
-            else
-                cLamp = [0.30 0.32 0.35];
-            end
-            setIfChanged(app.G.hScanLamp(b), 'FaceColor', cLamp);
         end
+        if app.S.scan.done
+            cLamp = onOff(app.S.scan.ok, [0.15 1.0 0.35], [1.0 0.15 0.15]);
+        else
+            cLamp = [0.30 0.32 0.35];
+        end
+        setIfChanged(app.G.hScanLamp, 'FaceColor', cLamp);
         setIfChanged(app.UI.btnNextNG, 'String', onOff(app.S.nextNG, 'MAU KE TIEP: LOI NHAN (NG)', 'MAU KE TIEP: THEO QUY LUAT'));
         setIfChanged(app.UI.btnNextNG, 'BackgroundColor', onOff(app.S.nextNG, [0.75 0.25 0.20], [0.40 0.30 0.45]));
     end
 
-    % 3b. 2 khay mau (dang hut: theo TCP) & ngan keo May phan tich
+    % 3b. 4 khay mau (dang hut: theo TCP) & 2 ngan keo May phan tich
     Ttcp = {Ttcp1, Ttcp2};
     for r = 1:numel(app.S.racks)
         for m = 1:6
@@ -64,9 +64,15 @@ function updateAll(app)
         end
         set(app.G.hRack(r), 'Matrix', app.S.racks(r).T);
     end
-    set(app.G.hDrawer, 'Matrix', trvec2tform_local([rackGeom().drawerTravel * app.S.an.pos, 0, 0]));
-    setIfChanged(app.UI.lblRacks, 'String', sprintf('KHAY A: %d/6 %s | KHAY B: %d/6 %s', ...
-        nnz(app.S.racks(1).slots), rackWhere(app, 1), nnz(app.S.racks(2).slots), rackWhere(app, 2)));
+    for i = 1:numel(app.S.an)
+        set(app.G.hDrawer(i), 'Matrix', trvec2tform_local([0, rackGeom().drawerTravel * app.S.an(i).pos, 0]));
+    end
+    set(app.G.hStop1, 'Matrix', trvec2tform_local([0, 0, onOff(app.S.out(4), 0, -0.032)]));
+    rTxt = cell(1, numel(app.S.racks));
+    for r = 1:numel(app.S.racks)
+        rTxt{r} = sprintf('%s:%d %s', app.S.racks(r).name, nnz(app.S.racks(r).slots), rackWhere(app, r));
+    end
+    setIfChanged(app.UI.lblRacks, 'String', [strjoin(rTxt, ' | '), sprintf(' | LO %d/%d', app.S.lotFed, app.S.prod.lotSize)]);
 
     % 4. Vet TCP
     tcpP = {Ttcp1(1:3, 4)', Ttcp2(1:3, 4)'};
@@ -95,15 +101,18 @@ function updateAll(app)
     setIfChanged(app.G.hLightRed, 'FaceColor', cRed);
     setIfChanged(app.G.hLightYel, 'FaceColor', cYel);
     setIfChanged(app.G.hLightGreen, 'FaceColor', cGrn);
-    setIfChanged(app.G.hBelt1, 'FaceColor', onOff(app.S.out(3), [0.26 0.42 0.30], [0.20 0.22 0.24]));
-    setIfChanged(app.G.hBelt2, 'FaceColor', onOff(app.S.out(4), [0.24 0.38 0.48], [0.20 0.22 0.24]));
-    anBusy = ~strcmp(app.S.an.state, 'open');
-    if anBusy
-        cScr = onOff(blinkOn, [1.0 0.70 0.10], [0.55 0.38 0.06]);   % dang phan tich: nhap nhay vang
-    else
-        cScr = onOff(app.S.out(6), [0.20 0.95 0.40], [0.10 0.65 0.85]);
+    setIfChanged(app.G.hBelt, 'FaceColor', onOff(app.S.out(3), [0.26 0.42 0.30], [0.20 0.22 0.24]));
+    anBusy = ~strcmp({app.S.an.state}, 'open');
+    otKich = [6 8];
+    for i = 1:numel(app.S.an)
+        if anBusy(i)
+            cScr = onOff(blinkOn, [1.0 0.70 0.10], [0.55 0.38 0.06]);   % dang phan tich: nhap nhay vang
+        else
+            cScr = onOff(app.S.out(otKich(i)), [0.20 0.95 0.40], [0.10 0.65 0.85]);
+        end
+        setIfChanged(app.G.hAnalyzerScreen(i), 'FaceColor', cScr);
     end
-    setIfChanged(app.G.hAnalyzerScreen, 'FaceColor', cScr);
+    anBusy = any(anBusy);
 
     setIfChanged(app.G.hSafetyGlass, 'Visible', onOff(app.S.showSafetyGlass, 'on', 'off'));
     setIfChanged(app.G.hFramesGroup, 'Visible', onOff(app.S.showFrames, 'on', 'off'));
@@ -118,9 +127,9 @@ function updateAll(app)
     end
     setIfChanged(app.UI.btnGrip, 'String', sprintf('OT#%d HUT: %s', rIdx, onOff(app.S.out(rIdx))));
     setIfChanged(app.UI.btnGrip, 'BackgroundColor', onOff(app.S.out(rIdx), [0.15 0.72 0.35], [0.35 0.35 0.40]));
-    setIfChanged(app.UI.btnConv1, 'String', sprintf('BT1: %s', onOff(app.S.out(3))));
+    setIfChanged(app.UI.btnConv1, 'String', sprintf('BANG TAI: %s', onOff(app.S.out(3))));
     setIfChanged(app.UI.btnConv1, 'BackgroundColor', onOff(app.S.out(3), [0.15 0.72 0.35], [0.14 0.40 0.28]));
-    setIfChanged(app.UI.btnConv2, 'String', sprintf('BT2: %s', onOff(app.S.out(4))));
+    setIfChanged(app.UI.btnConv2, 'String', sprintf('CHAN T1: %s', onOff(app.S.out(4))));
     setIfChanged(app.UI.btnConv2, 'BackgroundColor', onOff(app.S.out(4), [0.15 0.72 0.35], [0.10 0.36 0.45]));
     setIfChanged(app.UI.btnDoor, 'String', onOff(app.S.doorClosed, 'CUA AN TOAN: DONG', 'CUA AN TOAN: MO'));
     setIfChanged(app.UI.btnDoor, 'BackgroundColor', onOff(app.S.doorClosed, [0.20 0.50 0.30], [0.75 0.25 0.15]));
@@ -183,9 +192,9 @@ function updateAll(app)
     setIfChanged(app.UI.lblCartDRO, 'String', sprintf( ...
         '%s: X:%6.1f Y:%6.1f Z:%6.1f mm | Rx:%6.1f° Ry:%6.1f° Rz:%6.1f°', frameTag, posMM, rpyDeg));
     setIfChanged(app.UI.lblIODRO, 'String', sprintf( ...
-        'TU %d | OT1-10:%s | IN1-11:%s | I000:%3d | KHAY A:%d/6 B:%d/6 | SFT:%s', ...
-        vc, sprintf('%d', outVals), sprintf('%d', inVals), app.S.regI(1), nnz(app.S.racks(1).slots), ...
-        nnz(app.S.racks(2).slots), onOff(app.S.shiftOn)));
+        'TU %d | OT1-10:%s | IN1-12:%s | I002:%3d | KHAY TU:%d mau | SFT:%s', ...
+        vc, sprintf('%d', outVals), sprintf('%d', inVals), app.S.regI(3), ...
+        nnz([app.S.racks([app.S.racks.side] == vc).slots]), onOff(app.S.shiftOn)));
     if app.S.running
         runState = 'RUNNING';
     elseif app.S.busy
@@ -229,10 +238,10 @@ end
 function s = rackWhere(app, r)
     % Vi tri khay r hien tren thanh jog
     switch app.S.racks(r).state
-        case 'fill', s = 'tram nap';
-        case 'station', s = 'tram B';
+        case 'fill', s = 'xep';
+        case 'out', s = 'ra';
         case {'r1_grip', 'r2_grip'}, s = sprintf('@R%s', app.S.racks(r).state(2));
-        case {'drawer', 'inside'}, s = '@May PT';
-        otherwise, s = '@ban (lech)';
+        case {'drawer', 'inside'}, s = '@PT';
+        otherwise, s = '@ban';
     end
 end

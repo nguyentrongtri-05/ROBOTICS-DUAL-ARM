@@ -4,7 +4,7 @@ function onCycleForceInput(app, n)
         showStatus(app, sprintf('[I/O] IN#(%d) noi vao TU %d, khong phai TU %d dang hien.', n, 3 - app.S.viewCab, app.S.viewCab), 'warn', false);
         return;
     end
-    if n >= 10
+    if n == 10 || n == 11
         f = app.S.inForceX(app.S.viewCab, n - 9);
     else
         f = app.S.inForce(n);

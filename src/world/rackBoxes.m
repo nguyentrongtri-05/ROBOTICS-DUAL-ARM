@@ -1,11 +1,15 @@
 function B = rackBoxes(app)
-    % Vat can dong: ngan keo May PT va 2 khay (than, tay cam, ong mau trong o) khi khay khong bi hut.
+    % Vat can dong: 2 ngan keo May PT va 4 khay (than, tay cam, ong mau trong o) khi khay khong bi hut.
     % B: mang struct (name, mn, mx, allow); allow = do ep cho phep (m).
     g = rackGeom();
-    dx = g.drawerTravel * app.S.an.pos;
     B = struct('name', {}, 'mn', {}, 'mx', {}, 'allow', {});
-    B(end+1) = mkB('Ngan keo May PT', [0.708 + dx, 0.050, -0.057], [0.878 + dx, 0.180, -0.047], 0);
-    B(end+1) = mkB('Ngan keo May PT', [0.700 + dx, 0.045, -0.057], [0.708 + dx, 0.185, -0.013], 0);
+    for i = 1:numel(app.S.an)
+        s = g.st(rackStation('drawer', i));
+        c = s.xy + [0, g.drawerTravel * app.S.an(i).pos];
+        nm = sprintf('Ngan keo dau vao %d May PT', i);
+        B(end+1) = mkB(nm, [c - [0.085 0.065], -0.057], [c + [0.085 0.065], -0.047], 0); %#ok<AGROW>
+        B(end+1) = mkB(nm, [c(1) - 0.070, c(2) - 0.073, -0.057], [c(1) + 0.070, c(2) - 0.065, -0.013], 0); %#ok<AGROW>
+    end
     for r = 1:numel(app.S.racks)
         rk = app.S.racks(r);
         if any(strcmp(rk.state, {'r1_grip', 'r2_grip', 'inside'})), continue; end

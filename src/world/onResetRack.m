@@ -6,6 +6,6 @@ function onResetRack(app, ~, ~)
         end
     end
     resetRack(app);
-    showStatus(app, '[LAB RACK] Da dat 2 khay moi (0/6): khay A tai tram nap, khay B tai tram B - ngan keo May PT mo.', 'ok');
+    showStatus(app, '[LAB RACK] Da dat 4 khay moi (0/6): A1 / B1 tai tram xep, A2 / B2 tai cua ra - 2 ngan keo May PT mo.', 'ok');
     updateAll(app);
 end

@@ -1,13 +1,13 @@
 function [surf, kind, tgt, slot, ri] = findSupport(app, xy)
-    % Mat do ben duoi diem xy khi tha mau: o khay (khay A tai tram nap / khay B tai tram B),
-    % mat khay, thung loai, Bang tai 1 / 2 hoac mat ban. ri = chi so khay (0 neu khong phai khay).
+    % Mat do ben duoi diem xy khi tha mau: o khay (khay nam tai tram xep F1 / F2), mat khay,
+    % thung loai, bang tai hoac mat ban. ri = chi so khay (0 neu khong phai khay).
     slot = 0;
     ri = 0;
     tgt = [];
     g = rackGeom();
     for r = 1:numel(app.S.racks)
         rk = app.S.racks(r);
-        if ~any(strcmp(rk.state, {'fill', 'station'})), continue; end   % o khay chi dung duoc khi khay nam tai tram
+        if ~strcmp(rk.state, 'fill'), continue; end   % o khay chi dung duoc khi khay nam tai tram xep
         for k = 1:6
             p = rk.T * [rackSlotLocal(k), 1]';
             ps = p(1:2)';
@@ -40,12 +40,8 @@ function [surf, kind, tgt, slot, ri] = findSupport(app, xy)
             return;
         end
     end
-    if xy(1) >= 0.34 && xy(1) <= 0.94 && abs(xy(2) - 0.26) <= 0.055
-        surf = 0.003; kind = 'conv2'; tgt = [xy(1), 0.26];
-        return;
-    end
-    if abs(xy(1) - 0.22) <= 0.055 && xy(2) >= -0.30 && xy(2) <= -0.065
-        surf = 0.003; kind = 'conv1'; tgt = [0.22, xy(2)];
+    if abs(xy(1) - app.S.convX) <= 0.055 && xy(2) >= app.S.convY(1) && xy(2) <= app.S.convY(2)
+        surf = 0.003; kind = 'conv'; tgt = [app.S.convX, xy(2)];
         return;
     end
     surf = -0.057; kind = 'free';

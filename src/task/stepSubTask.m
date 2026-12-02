@@ -76,6 +76,10 @@ function [t, again] = endCabCycle(app, t)
         t.ctx = struct('prog', t.ctx.prog, 'pc', 1, 'isMain', true);
         t.stack = {};
         t.cycleStart = app.S.simTime;
+        % Ngu canh task dang nap trong app.S (subExec doc app.S.ctx): phai dat lai o day,
+        % neu khong vong lap chay lai dong END mai (chu ky 0.00 s lien tiep).
+        app.S.ctx = t.ctx;
+        app.S.stack = t.stack;
         return;
     end
     t.state = 'done';

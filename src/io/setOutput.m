@@ -20,13 +20,19 @@ function setOutput(app, n, val)
     switch n
         case {1, 2}
             handleGripperLogic(app, n);
-        case {5, 8}
-            if app.S.out(n) && ~prev
-                spawnSample(app, 1 + (n == 8));   % OT#5 cap phoi BT1, OT#8 cap phoi BT2
+        case 5
+            if app.S.out(5) && ~prev
+                if app.S.lotFed >= app.S.prod.lotSize
+                    app.S.lotFed = 0;   % lo truoc da cap du -> bat dau lo moi
+                    logEvent(app, sprintf('Bat dau lo moi: %d phoi, nhip cap %.2f s', ...
+                        app.S.prod.lotSize, app.S.prod.feedPeriod));
+                end
+                spawnSample(app);        % suon len: cap ngay 1 phoi; giu ON: cap tu dong (stepWorld)
+                app.S.feedT = 0;
             end
-        case 6
-            if app.S.out(6) && ~prev
-                startAnalyzer(app);
+        case {6, 8}
+            if app.S.out(n) && ~prev
+                startAnalyzer(app, 1 + (n == 8));   % OT#6 dau vao 1 (TU 1), OT#8 dau vao 2 (TU 2)
             end
     end
     updateAll(app);

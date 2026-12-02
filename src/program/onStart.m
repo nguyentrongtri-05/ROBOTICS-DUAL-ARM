@@ -10,6 +10,7 @@ function onStart(app, ~, ~)
         return;
     end
     syncFromText(app);
+    applyProdParams(app);   % so luong san xuat -> bien I010/I011/R010/R011 cua ca 2 tu
     if isempty(app.S.prog.lines)
         showStatus(app, '[START] Job trong!', 'warn', false);
         return;

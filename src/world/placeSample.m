@@ -11,7 +11,7 @@ function placeSample(app, rIdx, T_tcp, k)
     if strcmp(kind, 'bin')
         app.S.smp(k) = [];
         app.S.binCount = app.S.binCount + 1;
-        b = 1 + (tgt(1) > 0.3);    % thung 1 canh R1, thung 2 canh R2
+        b = 1 + (tgt(1) > app.S.convX);    % thung 1 phia R1, thung 2 phia R2
         app.S.binN(b) = app.S.binN(b) + 1;
         rec = struct('t', app.S.simTime, 'kind', kind, 'err', 0, 'drop', drop * 1000, ...
             'ok', true, 'robot', rIdx, 'slot', 0, 'rack', 0);
@@ -25,7 +25,7 @@ function placeSample(app, rIdx, T_tcp, k)
     end
     fallen = drop > 0.030 || strcmp(kind, 'rackbusy');
     names = struct('rack', 'o khay', 'rackbusy', 'o khay DA CO MAU', 'racktop', 'mat khay (LECH O)', ...
-        'conv1', 'Bang tai 1', 'conv2', 'Bang tai 2', 'free', 'mat ban');
+        'conv', 'bang tai', 'free', 'mat ban');
     if fallen
         if strcmp(kind, 'rackbusy'), surf = -0.0245; end
         app.S.smp(k).state = 'fallen';
@@ -35,7 +35,7 @@ function placeSample(app, rIdx, T_tcp, k)
             case 'rack'
                 app.S.racks(ri).slots(slot) = true;
                 app.S.smp(k).state = 'none';     % mau nam trong khay (ve bang hRackSamples)
-            case {'conv1', 'conv2'}
+            case 'conv'
                 app.S.smp(k).state = kind;
                 app.S.smp(k).pos = [c(1:2), surf + 0.018];
             otherwise

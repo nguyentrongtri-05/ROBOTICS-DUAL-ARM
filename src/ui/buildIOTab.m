@@ -5,7 +5,7 @@ function buildIOTab(app, t, cBG)
     mkTxt(t, 'DAU VAO IN# (bam de FORCE: tu dong > ON > OFF)', [0.510 0.915 0.485 0.07], [0.5 0.9 1], cBG, 8, 'left');
     app.UI.btnOut = gobjects(1, numel(outNames));
     app.UI.btnIn = gobjects(1, numel(inNames));
-    dy = 0.068;   % 11 hang: IN#1..11 | OT#1..10 + nut mau NG
+    dy = 0.062;   % 12 hang: IN#1..12 | OT#1..10 + nut mau NG
     for io = 1:numel(inNames)
         yI = 0.840 - (io-1)*dy;
         app.UI.btnIn(io) = uicontrol('Parent', t, 'Style', 'pushbutton', ...
@@ -28,5 +28,5 @@ function buildIOTab(app, t, cBG)
         'Bam de dat phoi cap TIEP THEO cung bi loi -> tap nhanh nhanh loai mau (IN#9 OFF).']);
     app.UI.btnDoor = mkBtn(t, 'CUA AN TOAN: DONG', [0.010 0.020 0.320 0.095], [0.20 0.50 0.30], @(src, evt) onToggleDoor(app, src, evt), 8);
     app.UI.btnAnalyzer = mkBtn(t, 'MAY PT: SAN SANG', [0.338 0.020 0.320 0.095], [0.20 0.45 0.55], @(src, evt) onToggleAnalyzer(app, src, evt), 8);
-    mkBtn(t, 'XOA KHAY LAB (0/6)', [0.666 0.020 0.324 0.095], [0.45 0.32 0.20], @(src, evt) onResetRack(app, src, evt), 8);
+    mkBtn(t, 'XOA 4 KHAY LAB', [0.666 0.020 0.324 0.095], [0.45 0.32 0.20], @(src, evt) onResetRack(app, src, evt), 8);
 end

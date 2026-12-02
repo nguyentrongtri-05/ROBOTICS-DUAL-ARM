@@ -1,13 +1,13 @@
-function T = rackPoseAt(where, drawerPos)
-    % Tu the khay tai tram nap ('fill'), tram khay B ('station') hoac tren ngan keo
-    % ('drawer', drawerPos 0 = keo ra, 1 = vao trong may).
+function T = rackPoseAt(stIdx, drawerPos)
+    % Tu the khay tai tram stIdx (chi so trong rackGeom().st, hoac key 'F1'...).
+    % Tram dau vao May PT ('drawer'): drawerPos 0 = ngan keo keo ra, 1 = vao trong may (+Y).
     g = rackGeom();
-    switch where
-        case 'drawer'
-            T = trvec2tform_local([g.drawerXY(1) + g.drawerTravel * drawerPos, g.drawerXY(2), g.drawerZ]);
-        case 'fill'
-            T = trvec2tform_local([g.fillXY, g.stationZ]);
-        otherwise
-            T = trvec2tform_local([g.stationXY, g.stationZ]);
+    if ischar(stIdx), stIdx = rackStation(stIdx); end
+    if nargin < 2, drawerPos = 0; end
+    s = g.st(stIdx);
+    p = [s.xy, s.z];
+    if strcmp(s.kind, 'drawer')
+        p(2) = p(2) + g.drawerTravel * drawerPos;
     end
+    T = trvec2tform_local(p) * rotz_tform(deg2rad(s.yaw));
 end

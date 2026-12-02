@@ -12,9 +12,11 @@ function S = createInitialState(baseDir, jbiFile)
     S.jointMaxSpd = [315 315 420 600 600 600];   % deg/s - MotoMINI
     S.linJointSpdLimit = 1.0;   % MOVL/MOVC: alarm AL3003 khi 1 khop can > (he so x toc do toi da) - di qua diem ky di
 
-    % Vi tri robot & he toa do theo motomini_workcell.xacro
-    S.T_world_r1 = eye(4);
-    S.T_world_r2 = trvec2tform_local([0.58, 0.14, 0.0]) * rotz_tform(pi/2);
+    % Vi tri robot (v9): 2 robot doi dien 2 ben bang tai (x = 0.22). Moi robot quay LUNG ve bang tai
+    % (S = 0 huong ra ngoai) nen vung chet +-10 deg cua truc S nam phia bang tai: robot di vong sau lung
+    % giua cac tram cua minh, khong quet ngang vung gap cua robot kia.
+    S.T_world_r1 = rotz_tform(pi);                     % R1 tai goc WORLD, truc X cua R1 = -X world
+    S.T_world_r2 = trvec2tform_local([0.44, 0.0, 0.0]);
     S.userFrameDef = [220 0 0 30];                % X, Y, Z (mm), Rz (deg)
     S.T_world_user1 = userFrameFromDef(S.userFrameDef);
     S.ufTeachPts = nan(3, 3);
@@ -37,7 +39,7 @@ function S = createInitialState(baseDir, jbiFile)
 
     % I/O & thanh ghi
     S.out = false(1, 8);
-    S.inForce = nan(1, 9);       % IN#1..IN#9 (NaN = tu dong theo cam bien)
+    S.inForce = nan(1, 12);      % IN#1..IN#12 (NaN = tu dong theo cam bien; o 10/11 dung S.inForceX)
     S.xout = false(2, 2);        % OT#9/10 cua TU 1 (hang 1) / TU 2 (hang 2) -> IN#10/11 cua tu kia
     S.lamp = false(1, 2);        % OT#7 den/coi cua tung tu (S.out(7) = OR)
     S.inForceX = nan(2, 2);      % FORCE IN#10/11 cua tung tu
@@ -73,38 +75,44 @@ function S = createInitialState(baseDir, jbiFile)
 
     % Phoi mau, bang tai, khay
     % Cac phoi mau dang co tren day chuyen (toi da S.maxSamples), moi phan tu:
-    %   pos [x y z] (m), state conv1 | conv2 | r1_grip | r2_grip | free | fallen,
+    %   pos [x y z] (m), state conv | r1_grip | r2_grip | free | fallen,
     %   good (nhan ma vach doc duoc), scanned (da qua tram quet ma), no (so thu tu),
     %   grip (tam mau trong he TCP khi dang hut)
-    % Hai lan song song (v8): lan 1 = BT1 (doc +Y) -> R1 -> khay A tai tram nap / thung loai 1,
-    %                       lan 2 = BT2 (doc +X) -> R2 -> khay B tai tram B / thung loai 2.
-    S.conv1FeedY = -0.25;        % vi tri cap phoi (OT#5 TU 1) tren Bang tai 1 (m)
-    S.conv2FeedX = 0.40;         % vi tri cap phoi (OT#8 TU 2) tren Bang tai 2 (m)
-    S.smp = newSample([0.22, S.conv1FeedY, 0.021], 1, true);
-    S.maxSamples = 8;
-    S.racks = newRacks();        % khay A (tram nap, R1 xep) & khay B (tram B, R2 xep) - xem newRacks
-    S.an = struct('state', 'open', 'pos', 0, 't', 0, 'nDone', 0);
-                                 % May PT: open | closing | running | opening; pos 0 = ngan keo ra, 1 = vao
-    S.places = {};
-    S.conv1StopY = -0.10;
-    S.conv2StopX = 0.64;
-    S.sampleNo = 1;              % so thu tu phoi mau da cap
-    S.ngEvery = 5;               % quy luat: phoi thu 5, 10, 15... bi loi nhan
-    S.nextNG = false;            % nut "MAU KE TIEP: LOI NHAN" (tab I/O)
-    S.scan = struct('done', {false, false}, 'ok', {false, false});   % ket qua quet gan nhat moi lan (IN#9 khi chan cuoi trong)
-    S.scanY = -0.19;             % cong quet ma tren Bang tai 1 (m)
-    S.scanX = 0.50;              % cong quet ma tren Bang tai 2 (m)
-    S.binCount = 0;              % tong so mau trong 2 thung loai
-    S.binN = [0 0];              % so mau trong thung loai 1 (canh R1) / 2 (canh R2)
-    S.conv1Speed = 0.30;         % toc do Bang tai 1 (m/s)
-    S.conv2Speed = 0.30;         % toc do Bang tai 2 (m/s)
+    % v9: 1 bang tai chung doc +Y tai x = S.convX. Cap phoi -> quet ma -> tram 1 (chan bat len OT#4, R1)
+    %   -> tram 2 (cuoi bang tai, R2). Chan tram 1 ha xuong thi phoi chay toi R2: robot nao ranh thi lay.
+    S.convX = 0.22;              % duong tam bang tai (m)
+    S.convY = [-0.48, 0.16];     % 2 dau bang tai (m)
+    S.convFeedY = -0.45;         % vi tri cap phoi (OT#5 TU 1)
+    S.scanY = -0.33;             % cong quet ma vach
+    S.stop1Y = -0.12;            % tram 1: chan bat len (OT#4) + cam bien IN#1 - R1 gap
+    S.stop2Y = 0.12;             % tram 2: chan cuoi bang tai + cam bien IN#5 - R2 gap
+    S.convSpeed = 0.30;          % toc do bang tai (m/s)
     S.convGap = 0.040;           % khoang cach toi thieu giua 2 phoi tren bang tai (m)
+    S.maxSamples = 10;
+    S.smp = newSample([S.convX, S.convFeedY, 0.021], 0, true);
+    S.smp = S.smp([]);           % bang tai trong - bo cap phoi (OT#5) cap theo lo
+    % So luong san xuat (sua bang applyProdParams; job doc qua bien I010/I011/R010/R011):
+    %   lotSize = so phoi cap moi lo (IN#12 "het lo" khi cap du va bang tai trong),
+    %   feedPeriod = nhip cap phoi tu dong khi OT#5 giu ON (s), ngEvery = phoi thu n, 2n... loi nhan,
+    %   trayRows x trayCols o moi khay, pitchX / pitchY = buoc o (mm) theo X / Y cua khay.
+    S.prod = struct('lotSize', 30, 'feedPeriod', 0.9, 'ngEvery', 5, ...
+        'trayRows', 2, 'trayCols', 3, 'pitchX', 45, 'pitchY', 50);
+    S.lotFed = 0;                % so phoi da cap trong lo hien tai
+    S.feedT = 0;                 % thoi gian tu lan cap phoi gan nhat (bo cap tu dong)
+    S.racks = newRacks();        % 4 khay: A1/A2 phia R1, B1/B2 phia R2 - xem newRacks / rackGeom
+    S.an = newAnalyzer();        % 2 dau vao May PT (doc lap) - xem newAnalyzer
+    S.places = {};
+    S.sampleNo = 0;              % so thu tu phoi mau da cap
+    S.nextNG = false;            % nut "MAU KE TIEP: LOI NHAN" (tab I/O)
+    S.scan = struct('done', false, 'ok', false);   % ket qua quet gan nhat (IN#9 khi tram gap trong)
+    S.binCount = 0;              % tong so mau trong 2 thung loai
+    S.binN = [0 0];              % so mau trong thung loai 1 (phia R1) / 2 (phia R2)
     S.lastWorldTic = tic;
 
     % An toan
     S.zoneEnable = true;
-    S.zoneCenter = [0.27, 0.05, 0.08];   % vung giao thoa quanh tram nap khay A (R1 xep mau, R2 lay khay)
-    S.zoneSize = [0.20, 0.18, 0.16];
+    S.zoneCenter = [0.22, 0.00, 0.08];   % vung giao thoa tren bang tai giua 2 tram gap (moi robot chi gap o tram cua minh)
+    S.zoneSize = [0.10, 0.12, 0.16];
     S.collEnable = true;
     S.collClear = 0.005;         % khe ho toi thieu R1-R2 (m)
     S.envCollEnable = true;      % va cham robot - vat the trong phong

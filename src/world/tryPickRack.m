@@ -1,13 +1,13 @@
 function handled = tryPickRack(app, rIdx, T_tcp)
-    % Hut khay (A hoac B) qua tay cam. handled = false neu dau hut khong o gan tay cam khay nao
+    % Hut khay (A1/A2/B1/B2) qua tay cam. handled = false neu dau hut khong o gan tay cam khay nao
     % (de logic hut phoi mau xu ly tiep).
     handled = false;
     g = rackGeom();
     best = inf; ri = 0; pBest = [];
     for r = 1:numel(app.S.racks)
         rk = app.S.racks(r);
-        if ~any(strcmp(rk.state, {'fill', 'station', 'drawer', 'free'})), continue; end
-        if strcmp(rk.state, 'drawer') && app.S.an.pos > 0, continue; end
+        if ~any(strcmp(rk.state, {'fill', 'out', 'drawer', 'free'})), continue; end
+        if strcmp(rk.state, 'drawer') && app.S.an(g.st(rk.st).side).pos > 0, continue; end
         pL = inv_tform(rk.T) * [T_tcp(1:3, 4); 1];
         dAlong = abs(pL(1) - g.gripLocal(1));
         dAcross = pL(2) - g.gripLocal(2);
@@ -26,6 +26,7 @@ function handled = tryPickRack(app, rIdx, T_tcp)
     tilt = acosd(max(min(-zT(3), 1), -1));
     if dAlong <= g.gripHalfLen && abs(dAcross) <= 0.005 && dz >= -0.004 && dz <= 0.005 && tilt <= 15
         app.S.racks(ri).state = sprintf('r%d_grip', rIdx);
+        app.S.racks(ri).st = 0;
         app.S.racks(ri).gripT = inv_tform(T_tcp) * rk.T;
         showStatus(app, sprintf('[HUT KHAY OK] R%d hut tay cam khay %s (%d mau): lech ngang %.1f mm, Z %+.1f mm.', ...
             rIdx, rk.name, nnz(rk.slots), dAcross * 1000, dz * 1000), 'ok');
