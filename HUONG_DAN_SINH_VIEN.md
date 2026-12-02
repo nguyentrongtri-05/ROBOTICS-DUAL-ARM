@@ -324,7 +324,8 @@ Mỗi tủ có job, chế độ, OVR, chu kỳ và **biến riêng**: `I000` c�
 
 1. Chọn **TP TU 2** → nạp job của R2 → **PLAY**, **1 CYCLE**, **START**. TỦ 2 chạy nền, giao diện vẫn dùng được.
 2. Chọn **TP TU 1** → nạp job của R1 → **PLAY**, **START**.
-3. **HOLD** chỉ dừng tủ đang cầm pendant. Không đổi pendant được khi TỦ 1 đang chạy (bấm HOLD trước). Alarm, E-STOP, cửa an toàn dừng cả hai tủ.
+3. **HOLD** chỉ dừng tủ đang cầm pendant. Alarm, E-STOP, cửa an toàn dừng cả hai tủ.
+4. Đổi pendant được cả khi TỦ 1 đang chạy: job TỦ 1 chuyển sang **chạy nền** (như TỦ 2), chạy tiếp từ lệnh đang làm dở — lệnh chuyển động đó đi tiếp từ vị trí hiện tại tới đích. Quay lại **TP TU 1** thì thấy job đang chạy; **HOLD** rồi **START** để chạy tiếp (vẫn nền). Không đổi được khi đang FWD/BWD/jog, ở chu kỳ **STEP**, hoặc khi job TỦ 1 đang có task con **PSTART** — khi đó bấm HOLD trước.
 
 Nút **MAU LAB** nạp job mẫu cho **cả hai tủ**.
 

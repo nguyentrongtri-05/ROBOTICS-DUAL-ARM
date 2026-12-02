@@ -59,8 +59,16 @@ function runCellFor(app, tMax)
     % Buoc mo phong (khong theo thoi gian thuc) khi chi con job cua tu khac chay nen
     if nargin < 2 || isempty(tMax), tMax = 120; end
     t0 = app.S.simTime;
+    app.S.inCell = true;     % bo dinh thoi the gioi khong buoc chen giua (drawnow trong updateAll)
+    c = onCleanup(@() setInCell(app));
     while cabRunning(app, 0) && app.S.simTime - t0 < tMax
         cellStep(app);
     end
+    clear c;
+    app.S.lastWorldTic = tic;
     updateAll(app);
+end
+
+function setInCell(app)
+    if isvalid(app), app.S.inCell = false; end
 end

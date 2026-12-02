@@ -48,7 +48,7 @@ api = motomini_teach_pendant;   % mo giao dien + tra ve API dieu khien bang code
 | `job/` | Job Editor INFORM III (danh sách dòng + con trỏ, chèn/sửa/xóa, UNDO, TEXT, NEW/LOAD/SAVE), CHECK lỗi / cảnh báo (`collectJobIssues`), dạy điểm, đường dạy điểm 3D |
 | `vars/` | Tab BIẾN: biến vị trí C/P, thanh ghi I/B/R |
 | `program/` | START / HOLD / FWD / BWD, vòng lặp chạy chương trình (`runProgram`, `execStep`) |
-| `cab/` | Hai tủ điều khiển (TỦ 1: R1, TỦ 2: R2): đổi pendant (`switchPendant`, `refreshPendantView`), trạng thái riêng mỗi tủ (`cabFields`, `S.cabStore`), job tủ kia chạy nền (`startCabTask`, `holdCabTask`, `cellStep`, `cellTick`), I/O nối vào tủ nào (`ioWired`) |
+| `cab/` | Hai tủ điều khiển (TỦ 1: R1, TỦ 2: R2): đổi pendant (`switchPendant`, `refreshPendantView`; TỦ 1 đang chạy → `detachMainToCab` chuyển job sang chạy nền), trạng thái riêng mỗi tủ (`cabFields`, `S.cabStore`), job tủ kia chạy nền (`startCabTask`, `holdCabTask`, `cellStep`, `cellTick`), I/O nối vào tủ nào (`ioWired`) |
 | `task/` | Đa nhiệm `PSTART` / `PWAIT`: task con chạy song song với job chính (`startSubTask`, `runSubTasks`, `stepSubTask`), giữ quyền điều khiển trục (`claimAxis`, AL4004) |
 | `interpreter/` | Bộ thông dịch một dòng lệnh INFORM III (`execInstr`, kể cả `PSTART` / `PWAIT`), WAIT/TIMER, điều kiện, biến |
 | `inform/` | Biên dịch & kiểm tra cú pháp job, job mẫu, thư viện job con, mẫu lệnh, bảng tra cứu lệnh (`getInstructionHelp`) và gợi ý sửa lỗi (`syntaxHint`) |

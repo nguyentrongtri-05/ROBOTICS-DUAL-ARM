@@ -15,6 +15,21 @@ function onStart(app, ~, ~)
         showStatus(app, '[START] Job trong!', 'warn', false);
         return;
     end
+    idx = cabTaskIdx(app, app.S.viewCab);
+    if app.S.viewCab == 1 && idx > 0
+        % Tu 1 dang co job chay nen (doi pendant luc dang chay): START chay tiep nen neu job / con tro
+        % khong doi; khac thi bo task nen, chay chan tu con tro nhu binh thuong
+        t = app.S.tasks{idx};
+        if strcmp(t.state, 'hold') && ~strcmp(app.S.cycleMode, 'STEP') && ...
+                isequal(t.mainLines, app.S.prog.lines) && (~t.ctx.isMain || app.S.cursor == t.ctx.pc)
+            startCabTask(app);
+            return;
+        end
+        app.S.axisOwner(app.S.axisOwner == t.slot) = -1;
+        app.S.tasks(idx) = [];
+        app.S.ctx = [];
+        app.S.stack = {};
+    end
     if app.S.viewCab ~= 1
         % Tu 2: job chay nen, doc lap voi tu 1 (START tu 1 tren pendant TU 1)
         if strcmp(app.S.cycleMode, 'STEP')

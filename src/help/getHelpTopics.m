@@ -148,7 +148,7 @@ function T = getHelpTopics()
 
     T(end+1) = topic('2 TU DIEU KHIEN & PSTART / PWAIT', {
         'Moi robot co tu dieu khien YRC1000micro + Teach Pendant rieng (giong phong thi nghiem that): TU 1 = R1 (lan BT1), TU 2 = R2 (lan BT2 + May phan tich).'
-        'Chon pendant: o "TP TU 1 / TP TU 2" tren thanh he thong (khong doi duoc khi TU 1 dang chay - HOLD truoc). Moi tu co job, che do, OVR, chu ky, bien I/B/R/P rieng.'
+        'Chon pendant: o "TP TU 1 / TP TU 2" tren thanh he thong (doi duoc ca khi TU 1 dang chay: job TU 1 chay tiep NEN tu lenh dang do; tru khi FWD/BWD, STEP hoac co task PSTART - HOLD truoc). Moi tu co job, che do, OVR, chu ky, bien I/B/R/P rieng.'
         'Job TU 1 chi dieu khien R1; job TU 2 chi dieu khien R2. SETROBOT / I/O cua tu kia -> AL2007 / AL2008 (CHECK bao truoc).'
         ''
         'HAI TU BAT TAY BANG DAY I/O: OT#9 / OT#10 cua tu nay noi vao IN#10 / IN#11 cua tu kia. Khong co bien dung chung giua 2 tu.'

@@ -36,6 +36,7 @@ function S = createInitialState(baseDir, jbiFile)
     S.running = false;
     S.busy = false;
     S.holdReq = false;
+    S.detachTo = 0;              % >0: doi pendant sang tu nay khi tu 1 dang chay chan (switchPendant -> runProgram)
 
     % I/O & thanh ghi
     S.out = false(1, 8);
@@ -158,6 +159,7 @@ function S = createInitialState(baseDir, jbiFile)
     S.opNextPc = 1;
     S.axisOwner = [-1 -1 -1];   % task dang dieu khien R1, R2 (o 3 du phong) (-1 = tu do)
     S.inSubTick = false;
+    S.inCell = false;            % dang buoc cell (cellTick / api.runCell): bo dinh thoi the gioi khong buoc chong len
     S.subAccum = 0;             % thoi gian lenh khong chuyen dong cua job chinh chua chia cho task con
     S.subLine = '';
     S.undo = {};

@@ -1,8 +1,10 @@
 function onWorldTick(app, ~, ~)
     try
         if isempty(app.fig) || ~isvalid(app.fig), return; end
-        if app.S.running || app.S.busy
-            % Khi robot chay, the gioi duoc buoc theo dong ho mo phong trong vong lap
+        if app.S.running || app.S.busy || app.S.inCell || app.S.inSubTick
+            % Khi robot chay, the gioi duoc buoc theo dong ho mo phong trong vong lap.
+            % inCell / inSubTick: timer chen vao giua 1 buoc cell (drawnow trong updateAll)
+            % -> khong buoc chong (the gioi chay ma robot dung yen)
             app.S.lastWorldTic = tic;
             return;
         end

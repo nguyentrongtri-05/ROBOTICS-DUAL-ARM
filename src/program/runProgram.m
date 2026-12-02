@@ -1,6 +1,7 @@
 function runProgram(app, singleStep)
     app.S.running = true;
     app.S.holdReq = false;
+    app.S.detachTo = 0;
     freshStart = isempty(app.S.ctx);
     if freshStart
         resetTasks(app);
@@ -70,6 +71,17 @@ function runProgram(app, singleStep)
     end
     if ~strcmp(stopReason, 'end')
         suspendSubTasks(app);
+    end
+    toCab = app.S.detachTo;
+    app.S.detachTo = 0;
+    if toCab > 0 && strcmp(stopReason, 'hold') && isempty(app.S.alarm) && ~app.S.eStop && app.S.servoOn
+        % Doi pendant khi dang chay: job chay tiep NEN tu lenh dang do, roi moi doi pendant
+        app.S.running = false;
+        app.S.holdReq = false;
+        detachMainToCab(app);
+        switchPendant(app, toCab);
+        updateAll(app);
+        return;
     end
     app.S.running = false;
     app.S.lastRun.endSim = app.S.simTime;

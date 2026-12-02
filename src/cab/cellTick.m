@@ -13,10 +13,17 @@ function cellTick(app)
         app.S.cellAccum = app.S.cellAccum - nMax * app.S.simDt;
     end
     n = 0;
-    while n < nMax && toc(t0) < 0.04
-        if ~cabRunning(app, 0), break; end
-        cellStep(app);
-        n = n + 1;
+    app.S.inCell = true;
+    try
+        while n < nMax && toc(t0) < 0.04
+            if ~cabRunning(app, 0), break; end
+            cellStep(app);
+            n = n + 1;
+        end
+    catch ME
+        app.S.inCell = false;
+        rethrow(ME);
     end
+    app.S.inCell = false;
     updateAll(app);
 end

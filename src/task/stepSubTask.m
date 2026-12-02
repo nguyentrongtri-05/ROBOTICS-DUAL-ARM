@@ -70,6 +70,15 @@ function [t, again] = endCabCycle(app, t)
     n = cabGetField(app, cab, 'cycleCount') + 1;
     cabSetField(app, cab, 'cycleCount', n);
     cabSetField(app, cab, 'lastCycleTime', ct);
+    lr = cabGetField(app, cab, 'lastRun');     % ban ghi lan chay (cham bai lab doc lastRun TU 1)
+    if ~isempty(lr)
+        lr.cycleTimes(end+1) = ct;
+        if ~strcmp(t.cycleMode, 'AUTO')
+            lr.endSim = app.S.simTime;
+            lr.stopReason = 'end';
+        end
+        cabSetField(app, cab, 'lastRun', lr);
+    end
     logEvent(app, sprintf('TU %d: ket thuc chu ky #%d cua %s - %.2f s (mo phong)', cab, n, t.job, ct));
     again = strcmp(t.cycleMode, 'AUTO');
     if again
