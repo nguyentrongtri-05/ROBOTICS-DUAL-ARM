@@ -1,0 +1,56 @@
+/JOB
+//NAME VD09_R1_DOI_KHAY
+//POS
+' VD09 - BAC 2, MOT ROBOT + MAY: R1 (TU 1) doi khay voi May phan tich (May PT), bat tay qua I/O.
+' Khay o tram xep 1 -> ngan keo dau vao 1 -> PULSE OT#6 (may keo ngan keo vao, phan tich, tra khay rong ra cua ra 1)
+' -> R1 lay khay rong o cua ra 1 dat ve tram xep 1.
+' IN#8 = dau vao 1 mo + trong VA cua ra 1 co khay rong (luc mo app: co san 1 khay du phong o cua ra 1).
+' Chay lien 2 lan: lan 2 cho may phan tich xong khay cu (IN#8 ON lai) roi moi doi.
+C00000=0.00,15.00,25.00,0.00,-10.00,0.00
+P005=-20.0,-187.5,200.0,180.0,0.0,0.0
+P006=-20.0,-187.5,50.5,180.0,0.0,0.0
+P007=-20.0,187.5,200.0,180.0,0.0,180.0
+P008=-20.0,187.5,63.0,180.0,0.0,180.0
+P009=-170.0,47.5,200.0,180.0,0.0,180.0
+P010=-170.0,47.5,50.5,180.0,0.0,180.0
+//INST
+NOP
+SETROBOT 1
+MOVJ C00000 VJ=50.00
+WAIT IN#(8)=ON T=20.00
+JUMP *LOIPT IF IN#(8)=OFF
+' 1. Hut tay cam khay o tram xep 1 -> dat len ngan keo dau vao 1 (khay quay 180 deg: Rz = 180)
+MOVJ P005 VJ=80.00
+MOVL P006 V=300.0
+DOUT OT#(1) ON
+WAIT IN#(2)=ON T=1.00
+JUMP *LOIKHAY IF IN#(2)=OFF
+MOVL P005 V=300.0
+MOVJ P007 VJ=60.00
+MOVL P008 V=200.0
+DOUT OT#(1) OFF
+MOVL P007 V=300.0
+' 2. Bao May PT bat dau
+PULSE OT#(6) T=0.10
+' 3. Lay khay rong o cua ra 1 -> dat ve tram xep 1
+MOVJ P009 VJ=80.00
+MOVL P010 V=300.0
+DOUT OT#(1) ON
+WAIT IN#(2)=ON T=1.00
+JUMP *LOIKHAY IF IN#(2)=OFF
+MOVL P009 V=300.0
+MOVJ P005 VJ=60.00
+MOVL P006 V=200.0
+DOUT OT#(1) OFF
+MOVL P005 V=300.0
+MOVJ C00000 VJ=50.00
+END
+*LOIPT
+DOUT OT#(7) ON
+MSG "May PT chua san sang (IN#8): ngan keo dau vao 1 chua trong hoac cua ra 1 chua co khay rong"
+END
+*LOIKHAY
+DOUT OT#(1) OFF
+DOUT OT#(7) ON
+MSG "Hut tay cam khay that bai (IN#2) - kiem tra P006 / P010"
+END

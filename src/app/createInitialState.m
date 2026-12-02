@@ -17,7 +17,7 @@ function S = createInitialState(baseDir, jbiFile)
     % giua cac tram cua minh, khong quet ngang vung gap cua robot kia.
     S.T_world_r1 = rotz_tform(pi);                     % R1 tai goc WORLD, truc X cua R1 = -X world
     S.T_world_r2 = trvec2tform_local([0.44, 0.0, 0.0]);
-    S.userFrameDef = [220 0 0 30];                % X, Y, Z (mm), Rz (deg)
+    S.userFrameDef = [-250 -20 0 30];             % X, Y, Z (mm), Rz (deg) - ban trong phia truoc R1 (v9)
     S.T_world_user1 = userFrameFromDef(S.userFrameDef);
     S.ufTeachPts = nan(3, 3);
     S.toolOffsetMM = [0 0 50];                    % TOOL#0: dau hut 50 mm duoi tool0

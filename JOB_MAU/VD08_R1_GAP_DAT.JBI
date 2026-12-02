@@ -1,0 +1,63 @@
+/JOB
+//NAME VD08_R1_GAP_DAT
+//POS
+' VD08 - BAC 2, MOT ROBOT + I/O: R1 (TU 1) gap 1 phoi tu bang tai, quet ma, xep khay hoac bo thung.
+' Viet "phang" (khong job con) de thay du cac buoc; KN_R1_GAP_TRAM1 / KN_R1_DAT_KHAY dong goi lai dung cac buoc nay.
+' I/O TU 1: OT#3 bang tai, OT#4 chan tram 1, OT#5 cap phoi (suon len = 1 phoi), OT#1 van hut R1, OT#7 den
+'           IN#1 phoi o tram 1, IN#2 hut OK, IN#9 ma vach OK cua phoi o tram 1.
+' Thu nhanh loi: tab I/O -> FORCE IN#1 = OFF (job dung o *KHONGPHOI) hoac FORCE IN#2 = OFF (*HUTLOI).
+C00000=0.00,15.00,25.00,0.00,-10.00,0.00
+P000=220.0,-120.0,110.0,180.0,0.0,0.0
+P001=220.0,-120.0,49.0,180.0,0.0,0.0
+' P002/P003 = tren / dat vao o 0 khay tram xep 1 (dinh nap mau trong o khay: Z = 30 mm)
+P002=-65.0,-265.0,95.0,180.0,0.0,0.0
+P003=-65.0,-265.0,30.0,180.0,0.0,0.0
+' P004 = tren thung loai 1
+P004=-170.0,-130.0,100.0,180.0,0.0,0.0
+//INST
+NOP
+SETROBOT 1
+MOVJ C00000 VJ=50.00
+' 1. Bat chan tram 1, chay bang tai, cap 1 phoi, cho phoi dung o tram 1 (toi da 8 s)
+DOUT OT#(4) ON
+DOUT OT#(3) ON
+PULSE OT#(5) T=0.30
+MOVJ P000 VJ=60.00
+WAIT IN#(1)=ON T=8.00
+JUMP *KHONGPHOI IF IN#(1)=OFF
+' 2. Doc ma vach (phoi da qua cong quet truoc tram 1), ha xuong, hut, kiem tra hut
+DIN B002 IN#(9)
+MOVL P001 V=150.0
+DOUT OT#(1) ON
+WAIT IN#(2)=ON T=1.00
+JUMP *HUTLOI IF IN#(2)=OFF
+MOVL P000 V=250.0
+DOUT OT#(3) OFF
+JUMP *LOAI IF B002=0
+' 3. Ma tot: dat vao o 0 khay tram xep 1
+MOVJ P002 VJ=60.00
+MOVL P003 V=150.0
+DOUT OT#(1) OFF
+MOVL P002 V=250.0
+MOVJ C00000 VJ=50.00
+END
+' ---- Ma loi: bo vao thung loai 1 ----
+*LOAI
+MOVJ P004 VJ=60.00
+DOUT OT#(1) OFF
+MOVJ C00000 VJ=50.00
+END
+' ---- Xu ly loi: khong co phoi sau 8 s ----
+*KHONGPHOI
+DOUT OT#(3) OFF
+DOUT OT#(7) ON
+MSG "Khong co phoi o tram 1 (IN#1)"
+END
+' ---- Xu ly loi: hut khong duoc ----
+*HUTLOI
+DOUT OT#(1) OFF
+MOVL P000 V=150.0
+DOUT OT#(3) OFF
+DOUT OT#(7) ON
+MSG "Hut that bai (IN#2) - kiem tra diem gap P001"
+END

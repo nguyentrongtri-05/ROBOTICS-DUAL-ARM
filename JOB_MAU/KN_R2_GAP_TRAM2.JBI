@@ -1,0 +1,47 @@
+/JOB
+//NAME KN_R2_GAP_TRAM2
+//POS
+' KY NANG R2 (TU 2): gap 1 phoi o tram 2 (cuoi bang tai, IN#5). Goi bang CALL JOB:KN_R2_GAP_TRAM2.
+' Bang tai / cap phoi / chan tram 1 thuoc TU 1: TU 1 phai chay bang tai va ha chan tram 1 (OT#4 OFF).
+' Ra  : B020 = 1 da hut phoi, robot o P150 (tren tram 2); B020 = 0 het lo (IN#12).
+'       B021 = ket qua quet ma vach (IN#9): 1 tot -> xep khay, 0 loi -> bo thung.
+' Dung rieng: P150-P151, I024. Cho phoi qua 20 s -> bao loi, PAUSE.
+P150=220.0,120.0,110.0,180.0,0.0,0.0
+P151=220.0,120.0,49.0,180.0,0.0,0.0
+//INST
+NOP
+SET B020 0
+SET B021 0
+MOVJ P150 VJ=100.00
+*CHO
+SET I024 0
+*CHOPHOI
+JUMP *GAP IF IN#(5)=ON
+JUMP *HETLO IF IN#(12)=ON
+TIMER T=0.02
+INC I024
+JUMP *CHOPHOI IF I024<1000
+DOUT OT#(7) ON
+MSG "R2: 20 s khong co phoi o tram 2 - TU 1 da chay bang tai / ha chan tram 1 chua?"
+PAUSE
+DOUT OT#(7) OFF
+JUMP *CHO
+*GAP
+DIN B021 IN#(9)
+MOVL P151 V=400.0
+DOUT OT#(2) ON
+WAIT IN#(3)=ON T=1.00
+JUMP *LOIHUT IF IN#(3)=OFF
+MOVL P150 V=400.0
+SET B020 1
+*HETLO
+RET
+*LOIHUT
+DOUT OT#(2) OFF
+MOVL P150 V=200.0
+DOUT OT#(7) ON
+MSG "R2: hut phoi khong duoc (IN#3) - kiem tra diem gap P151"
+PAUSE
+DOUT OT#(7) OFF
+JUMP *CHO
+END

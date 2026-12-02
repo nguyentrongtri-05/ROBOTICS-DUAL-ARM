@@ -1,0 +1,37 @@
+/JOB
+//NAME VD14_TU1_BANGTAI
+//POS
+' VD14 - BAC 4: R2 chay mot minh ca lo, TU 1 chi lo bang tai (R1 dung yen, job khong co lenh di chuyen).
+' Bang tai OT#3, chan tram 1 OT#4, cap phoi OT#5 thuoc TU 1 -> muon R2 co phoi thi TU 1 phai chay job nay.
+' Chan tram 1 ha (OT#4 OFF) -> moi phoi chay toi tram 2 cho R2.
+' Lien dong: OT#(10) -> IN#11 TU 2 = TU 1 da chay bang tai; IN#(11) = TU 2 dang chay (OT#10 cua TU 2).
+' Chay: pendant TU 2 nap VD14_TU2_R2_TRAM2 -> PLAY + START; pendant TU 1 nap job nay -> PLAY + START.
+//INST
+NOP
+DOUT OT#(4) OFF
+DOUT OT#(10) OFF
+WAIT IN#(11)=ON T=5.00
+JUMP *LOITU2 IF IN#(11)=OFF
+DOUT OT#(3) ON
+DOUT OT#(5) ON
+DOUT OT#(10) ON
+' Cho TU 2 xong lo (ha OT#10 -> IN#11 OFF)
+*CHOXONG
+WAIT IN#(11)=OFF T=300.00
+JUMP *LOIXONG IF IN#(11)=ON
+DOUT OT#(5) OFF
+DOUT OT#(3) OFF
+DOUT OT#(10) OFF
+MSG "VD14: R2 xong lo, tat bang tai"
+END
+*LOITU2
+DOUT OT#(7) ON
+MSG "TU 2 chua chay: pendant TU 2 nap VD14_TU2_R2_TRAM2, PLAY + START, roi START lai TU 1"
+END
+*LOIXONG
+DOUT OT#(7) ON
+MSG "TU 2 chua xong lo sau 300 s (IN#11 van ON) - kiem tra pendant TU 2"
+PAUSE
+DOUT OT#(7) OFF
+JUMP *CHOXONG
+END

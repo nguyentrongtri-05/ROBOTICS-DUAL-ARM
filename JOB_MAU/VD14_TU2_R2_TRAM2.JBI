@@ -1,0 +1,39 @@
+/JOB
+//NAME VD14_TU2_R2_TRAM2
+//POS
+' VD14 / VD16 - TU 2 (R2): gap moi phoi toi tram 2, xep khay tram xep 2 / bo thung loai 2, doi khay khi day.
+' Chi gom CALL cac job ky nang KN_R2_*. Job nay KHONG doi khi he thong lon len:
+'   VD14: TU 1 chay VD14_TU1_BANGTAI (R1 dung yen) -> R2 nhan het lo.
+'   VD16: TU 1 chay VD16_TU1_TOAN_PHONG (R1 cung gap, chia phoi) -> R2 nhan phan phoi R1 de chay qua.
+' Lien dong: OT#(10) -> IN#11 TU 1 = TU 2 dang chay; IN#(11) = TU 1 da bat lo. START TU 2 truoc.
+' Bien TU 2: I001 mau loai, I002 o khay tiep theo, I003 mau tot.
+C00000=0.00,15.00,25.00,0.00,-10.00,0.00
+//INST
+NOP
+SETROBOT 2
+SET I001 0
+SET I003 0
+JUMP *KHAYCU IF IN#(6)=OFF
+SET I002 0
+*KHAYCU
+MOVJ C00000 VJ=100.00
+DOUT OT#(10) ON
+WAIT IN#(11)=ON T=30.00
+JUMP *LOITU1 IF IN#(11)=OFF
+*CYCLE
+CALL JOB:KN_R2_DOI_KHAY IF I002>=I010
+CALL JOB:KN_R2_GAP_TRAM2
+JUMP *FIN IF B020=0
+CALL JOB:KN_R2_DAT_KHAY IF B021=1
+CALL JOB:KN_R2_BO_THUNG IF B021=0
+JUMP *CYCLE
+*FIN
+MOVJ C00000 VJ=100.00
+DOUT OT#(10) OFF
+MSG "TU 2: R2 xong lo"
+END
+*LOITU1
+DOUT OT#(10) OFF
+DOUT OT#(7) ON
+MSG "TU 1 chua chay sau 30 s: pendant TU 1 nap VD14_TU1_BANGTAI (hoac VD16_TU1_TOAN_PHONG), PLAY + START"
+END

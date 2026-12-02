@@ -1,0 +1,36 @@
+/JOB
+//NAME VD12_R1_TRAM_DON
+//POS
+' VD12 - BAC 3, GHEP JOB CON: R1 (TU 1) chay MOT MINH ca lo phoi, chi bang CALL cac job ky nang KN_R1_*.
+'   KN_R1_GAP_TRAM1 (gap + quet ma) -> KN_R1_DAT_KHAY (ma tot) / KN_R1_BO_THUNG (ma loi);
+'   khay day (I002 >= I010) -> KN_R1_DOI_KHAY; het lo (IN#12) -> ket thuc.
+' B023 = 0: KHONG chia phoi cho R2 -> chan tram 1 luon bat, moi phoi dung o tram 1. TU 2 de TEACH.
+' Co lo / so o khay: tab SAN XUAT (I010 so o, I011 so cot, R010 / R011 buoc o).
+' Bien: I001 mau loai, I002 o khay tiep theo, I003 mau tot.
+C00000=0.00,15.00,25.00,0.00,-10.00,0.00
+//INST
+NOP
+SETROBOT 1
+SET I001 0
+SET I003 0
+SET B023 0
+' Khay o tram xep 1 con trong -> bat dau tu o 0; khay da co mau -> xep tiep tu I002 cu
+JUMP *KHAYCU IF IN#(4)=OFF
+SET I002 0
+*KHAYCU
+MOVJ C00000 VJ=100.00
+DOUT OT#(3) ON
+DOUT OT#(5) ON
+*CYCLE
+CALL JOB:KN_R1_DOI_KHAY IF I002>=I010
+CALL JOB:KN_R1_GAP_TRAM1
+JUMP *FIN IF B020=0
+CALL JOB:KN_R1_DAT_KHAY IF B021=1
+CALL JOB:KN_R1_BO_THUNG IF B021=0
+JUMP *CYCLE
+*FIN
+DOUT OT#(5) OFF
+DOUT OT#(3) OFF
+MOVJ C00000 VJ=100.00
+MSG "VD12: R1 xong lo"
+END

@@ -1,0 +1,11 @@
+/JOB
+//NAME VD11_CHAM_DIEM
+//POS
+' Job con cua VD11: tai vi tri hien tai, ha thang 30 mm, cho 0.3 s, nang len, quay ve job goi.
+//INST
+NOP
+IMOV Z=-30.0 V=100.0
+TIMER T=0.30
+IMOV Z=30.0 V=150.0
+RET
+END

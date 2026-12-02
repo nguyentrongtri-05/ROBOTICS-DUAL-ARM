@@ -1,12 +1,12 @@
 /JOB
-//NAME VD09_KY_DI_MOVJ
+//NAME VD07_KY_DI_MOVJ
 //POS
-' VD09 - Cung 2 diem nhu VD09_KY_DI_MOVL nhung di bang MOVJ -> chay binh thuong.
+' VD07 - BAC 1: cung 2 diem nhu VD07_KY_DI_MOVL nhung di bang MOVJ -> chay binh thuong (R1).
 ' MOVJ noi suy goc khop, khong giai IK doc duong nen khong bi diem ky di
 ' (doi lai, duong di cua TCP la duong cong, khong thang).
 C00000=0.00,15.00,25.00,0.00,-10.00,0.00
-P000=316.4,-84.8,302.3,0.00,-80.00,165.00
-P001=316.4,84.8,302.3,0.00,-80.00,165.00
+P000=-84.8,-316.4,302.3,0.00,-80.00,75.00
+P001=84.8,-316.4,302.3,0.00,-80.00,75.00
 //INST
 NOP
 SETROBOT 1

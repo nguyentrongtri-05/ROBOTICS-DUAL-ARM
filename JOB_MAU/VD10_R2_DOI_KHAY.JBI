@@ -1,0 +1,55 @@
+/JOB
+//NAME VD10_R2_DOI_KHAY
+//POS
+' VD10 - BAC 2, MOT ROBOT + MAY: R2 (TU 2) doi khay voi dau vao 2 May PT. Cam pendant TU 2 roi nap job.
+' Cho thay R2 chay mot minh voi I/O cua TU 2: OT#2 van hut R2, OT#8 kich dau vao 2, IN#3 hut OK, IN#8 san sang.
+' (OT#3/4/5 bang tai thuoc TU 1 - TU 2 ghi vao se bi AL2007.)
+' Mang khay sat May PT phai MOVL: MOVJ quanh de R2 phinh ve +Y -> khay cat vao may (AL4003).
+C00000=0.00,15.00,25.00,0.00,-10.00,0.00
+P011=220.0,120.0,110.0,180.0,0.0,0.0
+P016=380.0,187.5,200.0,180.0,0.0,180.0
+P017=380.0,187.5,50.5,180.0,0.0,180.0
+P018=580.0,187.5,200.0,180.0,0.0,180.0
+P019=580.0,187.5,63.0,180.0,0.0,180.0
+P021=607.5,60.0,200.0,180.0,0.0,90.0
+P022=607.5,60.0,50.5,180.0,0.0,90.0
+//INST
+NOP
+SETROBOT 2
+MOVJ C00000 VJ=50.00
+WAIT IN#(8)=ON T=20.00
+JUMP *LOIPT IF IN#(8)=OFF
+MOVJ P016 VJ=80.00
+MOVL P017 V=300.0
+DOUT OT#(2) ON
+WAIT IN#(3)=ON T=1.00
+JUMP *LOIKHAY IF IN#(3)=OFF
+MOVL P016 V=300.0
+MOVL P018 V=300.0
+MOVL P019 V=200.0
+DOUT OT#(2) OFF
+MOVL P018 V=300.0
+PULSE OT#(8) T=0.10
+MOVJ P021 VJ=80.00
+MOVL P022 V=300.0
+DOUT OT#(2) ON
+WAIT IN#(3)=ON T=1.00
+JUMP *LOIKHAY IF IN#(3)=OFF
+MOVL P021 V=300.0
+MOVL P016 V=300.0
+MOVL P017 V=200.0
+DOUT OT#(2) OFF
+MOVL P016 V=300.0
+' Ve HOME qua phia tren tram 2 (khong di thang tu khay ve HOME)
+MOVJ P011 VJ=60.00
+MOVJ C00000 VJ=50.00
+END
+*LOIPT
+DOUT OT#(7) ON
+MSG "May PT chua san sang (IN#8 TU 2): ngan keo dau vao 2 / cua ra 2"
+END
+*LOIKHAY
+DOUT OT#(2) OFF
+DOUT OT#(7) ON
+MSG "Hut tay cam khay that bai (IN#3) - kiem tra P017 / P022"
+END

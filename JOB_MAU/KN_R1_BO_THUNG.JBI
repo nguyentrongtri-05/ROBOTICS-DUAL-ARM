@@ -1,0 +1,13 @@
+/JOB
+//NAME KN_R1_BO_THUNG
+//POS
+' KY NANG R1 (TU 1): bo phoi dang hut vao thung loai 1, I001 + 1.
+' Dung rieng: P104.
+P104=-170.0,-130.0,100.0,180.0,0.0,0.0
+//INST
+NOP
+MOVJ P104 VJ=100.00
+DOUT OT#(1) OFF
+INC I001
+RET
+END

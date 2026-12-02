@@ -1,0 +1,55 @@
+/JOB
+//NAME KN_R1_GAP_TRAM1
+//POS
+' KY NANG R1 (TU 1): gap 1 phoi o tram 1. Goi bang CALL JOB:KN_R1_GAP_TRAM1.
+' Vao : B023 = 1 -> chia phoi cho R2 (gap xong ha chan neu tram 2 trong), 0 -> R1 chay mot minh.
+'       Job goi phai bat bang tai OT#3 va cap phoi OT#5 truoc.
+' Ra  : B020 = 1 da hut phoi, robot o P100 (tren tram 1); B020 = 0 het lo (IN#12), da ha chan.
+'       B021 = ket qua quet ma vach (IN#9): 1 tot -> xep khay, 0 loi -> bo thung.
+' Dung rieng: P100-P101, I024. Cho phoi qua 10 s -> bao loi, PAUSE.
+P100=220.0,-120.0,110.0,180.0,0.0,0.0
+P101=220.0,-120.0,49.0,180.0,0.0,0.0
+//INST
+NOP
+SET B020 0
+SET B021 0
+DOUT OT#(4) ON
+MOVJ P100 VJ=100.00
+*CHO
+SET I024 0
+*CHOPHOI
+JUMP *GAP IF IN#(1)=ON
+JUMP *HETLO IF IN#(12)=ON
+TIMER T=0.02
+INC I024
+JUMP *CHOPHOI IF I024<500
+DOUT OT#(7) ON
+MSG "R1: 10 s khong co phoi o tram 1 - kiem tra OT#3 bang tai / OT#5 cap phoi"
+PAUSE
+DOUT OT#(7) OFF
+JUMP *CHO
+*GAP
+DIN B021 IN#(9)
+MOVL P101 V=400.0
+DOUT OT#(1) ON
+WAIT IN#(2)=ON T=1.00
+JUMP *LOIHUT IF IN#(2)=OFF
+JUMP *GIUCHAN IF B023=0
+JUMP *GIUCHAN IF IN#(5)=ON
+DOUT OT#(4) OFF
+*GIUCHAN
+MOVL P100 V=400.0
+SET B020 1
+RET
+*HETLO
+DOUT OT#(4) OFF
+RET
+*LOIHUT
+DOUT OT#(1) OFF
+MOVL P100 V=200.0
+DOUT OT#(7) ON
+MSG "R1: hut phoi khong duoc (IN#2) - kiem tra diem gap P101"
+PAUSE
+DOUT OT#(7) OFF
+JUMP *CHO
+END

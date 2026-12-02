@@ -1,10 +1,10 @@
 /JOB
 //NAME VD05_USER_FRAME
 //POS
-' VD05 - He toa do nguoi dung USER#1 (gan voi ban, cai o tab SETUP)
+' VD05 - BAC 1: he toa do nguoi dung USER#1 (gan voi ban, cai o tab SETUP; mac dinh X=-250 Y=-20 Z=0 Rz=30).
 ' Sau UF#(1), diem P hieu theo USER#1; UF#(0) quay lai WORLD.
 ' Hinh chu nhat 80 x 80 mm, cao 90 mm tren ban, canh song song truc USER#1 (lech 30 deg so voi WORLD).
-' Doi USER#1 o tab SETUP roi chay lai: hinh chu nhat di theo ban, khong can day lai diem.
+' Doi USER#1 o tab SETUP (vd Rz=0) roi chay lai: hinh chu nhat di theo ban, khong can day lai diem.
 C00000=0.00,15.00,25.00,0.00,-10.00,0.00
 P020=0.0,-40.0,90.0,180.0,0.0,0.0
 P021=80.0,-40.0,90.0,180.0,0.0,0.0

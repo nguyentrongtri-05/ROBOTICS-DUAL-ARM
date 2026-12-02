@@ -1,0 +1,21 @@
+/JOB
+//NAME VD11_CALL_JOB_CON
+//POS
+' VD11 - BAC 3, JOB CON: CALL JOB:... / RET (R1).
+' Job con VD11_CHAM_DIEM (cung thu muc) cham xuong 30 mm roi nang len, dung lai o 3 diem.
+' CALL JOB:LAB_HOME la job co san: dua robot cua tu dang chay ve HOME.
+' Luu y: bien P cua job con duoc nap vao bang P chung cua tu -> dat so P khac nhau (xem README.md).
+P050=-260.0,-40.0,120.0,180.0,0.0,0.0
+P051=-230.0,0.0,120.0,180.0,0.0,0.0
+P052=-200.0,40.0,120.0,180.0,0.0,0.0
+//INST
+NOP
+SETROBOT 1
+MOVJ P050 VJ=50.00
+CALL JOB:VD11_CHAM_DIEM
+MOVJ P051 VJ=50.00
+CALL JOB:VD11_CHAM_DIEM
+MOVJ P052 VJ=50.00
+CALL JOB:VD11_CHAM_DIEM
+CALL JOB:LAB_HOME
+END

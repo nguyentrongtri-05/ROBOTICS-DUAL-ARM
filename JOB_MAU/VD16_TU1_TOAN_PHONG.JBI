@@ -1,0 +1,63 @@
+/JOB
+//NAME VD16_TU1_TOAN_PHONG
+//POS
+' VD16 - BAC 4, CA PHONG TU CAC KHOI NHO: TU 1 (R1) chay cung VD14_TU2_R2_TRAM2 tren TU 2.
+' Cung chuc nang voi LAB_WORKCELL_AUTO nhung duoc ghep tu cac job ky nang KN_R1_* (so sanh 2 cach viet).
+' Khac VD12 (R1 mot minh) o 3 cho:
+'   B023 = 1 -> KN_R1_GAP_TRAM1 chia phoi: gap xong, tram 2 trong (IN#5 OFF) thi ha chan cho phoi chay sang R2;
+'   doi khay thi ha chan tram 1 truoc (R2 nhan het phoi trong luc R1 ban);
+'   lien dong dau / cuoi lo voi TU 2 qua OT#10 / IN#11.
+' Chay: pendant TU 2 nap VD14_TU2_R2_TRAM2 -> PLAY + START; pendant TU 1 nap job nay -> PLAY + START.
+C00000=0.00,15.00,25.00,0.00,-10.00,0.00
+//INST
+NOP
+SETROBOT 1
+SET I001 0
+SET I003 0
+SET B023 1
+JUMP *KHAYCU IF IN#(4)=OFF
+SET I002 0
+*KHAYCU
+DOUT OT#(4) OFF
+DOUT OT#(5) OFF
+MOVJ C00000 VJ=100.00
+*CHOTU2
+WAIT IN#(11)=ON T=5.00
+JUMP *LOITU2 IF IN#(11)=OFF
+DOUT OT#(3) ON
+DOUT OT#(5) ON
+DOUT OT#(10) ON
+*CYCLE
+JUMP *DOIKHAY IF I002>=I010
+CALL JOB:KN_R1_GAP_TRAM1
+JUMP *FIN IF B020=0
+CALL JOB:KN_R1_DAT_KHAY IF B021=1
+CALL JOB:KN_R1_BO_THUNG IF B021=0
+JUMP *CYCLE
+*DOIKHAY
+DOUT OT#(4) OFF
+CALL JOB:KN_R1_DOI_KHAY
+JUMP *CYCLE
+' Het lo: ve HOME, cho TU 2 xong (IN#11 OFF), tat cap phoi + bang tai
+*FIN
+MOVJ C00000 VJ=100.00
+WAIT IN#(11)=OFF T=60.00
+JUMP *LOIXONG IF IN#(11)=ON
+DOUT OT#(5) OFF
+DOUT OT#(3) OFF
+DOUT OT#(10) OFF
+MSG "VD16: hoan thanh lo R1 + R2"
+END
+*LOITU2
+DOUT OT#(7) ON
+MSG "TU 2 chua chay: pendant TU 2 nap VD14_TU2_R2_TRAM2, PLAY + START, roi START lai TU 1"
+PAUSE
+DOUT OT#(7) OFF
+JUMP *CHOTU2
+*LOIXONG
+DOUT OT#(7) ON
+MSG "TU 2 chua xong lo sau 60 s (IN#11 van ON) - kiem tra pendant TU 2"
+PAUSE
+DOUT OT#(7) OFF
+JUMP *FIN
+END

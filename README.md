@@ -129,7 +129,7 @@ END
 
 Đây là phần lệnh (`//INST`) của job. Các điểm P000, P001 được khai báo trong phần `//POS`, hoặc dạy bằng nút + MOVJ / + MOVL.
 
-Thư mục `JOB_MAU/` có sẵn các job chạy được ngay (mở bằng **LOAD .JBI**): di chuyển cơ bản, gắp – đặt có xử lý lỗi, vòng lặp, cung tròn MOVC, hệ USER#1, dịch quỹ đạo SFTON, gọi job con, 2 tủ bắt tay qua I/O (VD08), đa nhiệm PSTART trong TỦ 1 (VD10), và cặp job minh họa điểm kỳ dị (MOVL báo AL3003, MOVJ chạy được).
+Thư mục `JOB_MAU/` là thư viện job theo bố trí hiện tại, xếp 4 bậc từ một robot lẻ lên cả phòng (mở bằng **LOAD .JBI** trên đúng pendant): bậc 1 chuyển động một robot (R1 hoặc R2, MOVC, USER#1, SFTON lưới khay, điểm kỳ dị); bậc 2 một robot + cảm biến / May PT (gắp – quét mã – xếp khay, đổi khay); bậc 3 job kỹ năng `KN_R1_*` / `KN_R2_*` ghép bằng CALL (R1 chạy một mình cả lô); bậc 4 phối hợp (bắt tay 2 tủ, R2 chạy một mình với TỦ 1 chỉ lo băng tải, PSTART, cả phòng ghép từ kỹ năng). Chi tiết và quy ước biến: `JOB_MAU/README.md`.
 
 ## Cấu trúc thư mục
 
@@ -141,7 +141,7 @@ btl/
 ├── LAB_WORKCELL_SEQ.JBI       # bản tuần tự TỦ 1 (xuất phát của Bài 3)
 ├── LAB_SEQ_R2.JBI             # bản tuần tự TỦ 2
 ├── HUONG_DAN_SINH_VIEN.md     # hướng dẫn cho người mới (+ bản PDF HUONG_DAN_SINH_VIEN.pdf)
-├── JOB_MAU/                   # job mẫu cho các trường hợp phổ biến (VD01…VD10)
+├── JOB_MAU/                   # thư viện job mẫu VD01…VD16 + job kỹ năng KN_*
 ├── src/                       # mã nguồn, mỗi hàm một file, chia theo module
 ├── meshes/motomini/           # mesh STL của MotoMINI (visual, collision)
 ├── urdf/                      # mô tả robot và workcell (URDF / Xacro)

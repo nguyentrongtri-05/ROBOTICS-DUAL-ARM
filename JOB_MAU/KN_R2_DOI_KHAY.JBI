@@ -1,0 +1,59 @@
+/JOB
+//NAME KN_R2_DOI_KHAY
+//POS
+' KY NANG R2 (TU 2): doi khay. Khay o tram xep 2 -> dau vao 2 May PT, PULSE OT#8 cho may chay,
+' lay khay rong o cua ra 2 dat vao tram xep 2, SET I002 0. Robot dung o P155 (tren tay cam tram xep 2).
+' Can: IN#8 ON (cua TU 2) = ngan keo dau vao 2 mo + trong, cua ra 2 co khay rong. Cho toi 20 s.
+' Mang khay sat May PT phai dung MOVL: MOVJ quanh de R2 phinh ve +Y -> khay cat vao may (AL4003).
+' Dung rieng: P155-P160.
+P155=380.0,187.5,200.0,180.0,0.0,180.0
+P156=380.0,187.5,50.5,180.0,0.0,180.0
+P157=580.0,187.5,200.0,180.0,0.0,180.0
+P158=580.0,187.5,63.0,180.0,0.0,180.0
+P159=607.5,60.0,200.0,180.0,0.0,90.0
+P160=607.5,60.0,50.5,180.0,0.0,90.0
+//INST
+NOP
+*BATDAU
+WAIT IN#(8)=ON T=20.00
+JUMP *LOIPT IF IN#(8)=OFF
+' 1. Hut tay cam khay day o tram xep 2, dat len ngan keo dau vao 2 (MOVL de khong cham May PT)
+MOVJ P155 VJ=100.00
+MOVL P156 V=400.0
+DOUT OT#(2) ON
+WAIT IN#(3)=ON T=1.00
+JUMP *LOIKHAY IF IN#(3)=OFF
+MOVL P155 V=400.0
+MOVL P157 V=400.0
+MOVL P158 V=300.0
+DOUT OT#(2) OFF
+MOVL P157 V=400.0
+' 2. Bao May PT: keo ngan keo vao, phan tich
+PULSE OT#(8) T=0.10
+' 3. Lay khay rong o cua ra 2 dat vao tram xep 2
+MOVJ P159 VJ=100.00
+MOVL P160 V=400.0
+DOUT OT#(2) ON
+WAIT IN#(3)=ON T=1.00
+JUMP *LOIKHAY IF IN#(3)=OFF
+MOVL P159 V=400.0
+MOVL P155 V=400.0
+MOVL P156 V=300.0
+DOUT OT#(2) OFF
+MOVL P155 V=400.0
+SET I002 0
+RET
+*LOIPT
+DOUT OT#(7) ON
+MSG "R2: dau vao 2 May PT chua san sang (IN#8) - kiem tra ngan keo / cua ra 2"
+PAUSE
+DOUT OT#(7) OFF
+JUMP *BATDAU
+*LOIKHAY
+DOUT OT#(2) OFF
+DOUT OT#(7) ON
+MSG "R2: hut tay cam khay khong duoc (IN#3) - kiem tra P156 / P160"
+PAUSE
+DOUT OT#(7) OFF
+JUMP *BATDAU
+END

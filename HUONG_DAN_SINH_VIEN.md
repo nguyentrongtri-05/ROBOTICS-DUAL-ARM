@@ -259,7 +259,7 @@ Mỗi tủ chỉ dùng được I/O nối vào tủ đó (bảng ở mục 12). 
 | SETE / GETE | `SETE P010(1) 40` | Ghi / đọc 1 thành phần của biến P |
 | *NHAN, JUMP | `*VONG` … `JUMP *VONG IF I001<3` | Nhãn và lệnh nhảy (có điều kiện): vòng lặp, rẽ nhánh |
 | CALL / RET | `CALL JOB:LAB_HOME` | Gọi job con / quay về (`LAB_HOME` có sẵn: đưa robot của tủ về Home) |
-| PSTART / PWAIT | `PSTART JOB:VD10_CAPPHOI_SUB SUB1` … `PWAIT SUB1` | Chạy job khác **song song trong cùng tủ** / chờ nó xong (mục 9.3) |
+| PSTART / PWAIT | `PSTART JOB:VD15_CAPPHOI_SUB SUB1` … `PWAIT SUB1` | Chạy job khác **song song trong cùng tủ** / chờ nó xong (mục 9.3) |
 | PAUSE | `PAUSE IF IN#(8)=OFF` | Tạm dừng |
 | MSG | `MSG "Loi cam bien"` | Hiện thông báo trên LCD |
 | `'` | `' Gap mau tu BT1` | Ghi chú |
@@ -340,7 +340,7 @@ Hai tủ nối bằng 2 cặp dây: **OT#9 / OT#10 của tủ này nối vào IN
 | 3 | thấy `IN#(10)=ON`, `DOUT OT#(9) OFF` | |
 | 4 | | thấy `IN#(10)=OFF`, `DOUT OT#(9) OFF` → sẵn sàng lần sau |
 
-Ví dụ ngắn: `JOB_MAU/VD08_TU1_LIEN_DONG` + `VD08_TU2_LIEN_DONG`.
+Ví dụ ngắn: `JOB_MAU/VD13_TU1_LIEN_DONG` + `VD13_TU2_LIEN_DONG`.
 
 Trong job mẫu:
 
@@ -374,15 +374,15 @@ Không có biến dùng chung giữa hai tủ, nên không cần lo "task kia ch
 
 ### 9.3 Đa nhiệm trong một tủ: PSTART / PWAIT
 
-Trong **cùng một tủ**, `PSTART` chạy một job khác **song song** trên task con. Ví dụ `JOB_MAU/VD10_PSTART_CAPPHOI`: task con lo băng tải 1 và cấp phôi, còn R1 (job chính) chỉ gắp mẫu. Hai bên bắt tay bằng biến `B010`:
+Trong **cùng một tủ**, `PSTART` chạy một job khác **song song** trên task con. Ví dụ `JOB_MAU/VD15_PSTART_CAPPHOI`: task con lo băng tải, chặn trạm 1 và cấp phôi, còn R1 (job chính) chỉ gắp mẫu. Hai bên bắt tay bằng biến `B010`:
 
-**Job `VD10_PSTART_CAPPHOI` (R1, job chính của TỦ 1):**
+**Job `VD15_PSTART_CAPPHOI` (R1, job chính của TỦ 1):**
 
 ```
 SET B010 0
-PSTART JOB:VD10_CAPPHOI_SUB SUB1   <- khoi dong task con cap phoi
+PSTART JOB:VD15_CAPPHOI_SUB SUB1   <- khoi dong task con cap phoi
 *LAP
-MOVJ P000 VJ=60.00                 <- R1 toi tren BT1 trong luc SUB1 cap phoi
+MOVJ P000 VJ=60.00                 <- R1 toi tren tram 1 trong luc SUB1 cap phoi
 WAIT B010=1 T=10.00                <- SUB1 bao: phoi da toi IN#1
 MOVL P001 V=200.0
 DOUT OT#(1) ON
@@ -391,24 +391,26 @@ MOVL P000 V=250.0
 SET B010 0                         <- bao SUB1: da gap xong, cap phoi tiep
 MOVJ P004 VJ=60.00                 <- bo mau vao thung loai 1
 DOUT OT#(1) OFF
-INC I011
-JUMP *LAP IF I011<2
+INC I031
+JUMP *LAP IF I031<2
 PWAIT SUB1                         <- cho SUB1 chay toi END
 END
 ```
 
-**Job `VD10_CAPPHOI_SUB` (task con SUB1 của TỦ 1, chỉ dùng I/O):**
+**Job `VD15_CAPPHOI_SUB` (task con SUB1 của TỦ 1, chỉ dùng I/O):**
 
 ```
-DOUT OT#(3) ON                     <- chay BT1
+DOUT OT#(4) ON                     <- bat chan tram 1
+DOUT OT#(3) ON                     <- chay bang tai
 *LAP
 PULSE OT#(5) T=0.10                <- cap 1 phoi
-WAIT IN#(1)=ON T=5.00
+WAIT IN#(1)=ON T=8.00
 SET B010 1                         <- bao R1: co phoi
 WAIT B010=0 T=30.00                <- cho R1 gap xong
-INC I010
-JUMP *LAP IF I010<2
+INC I030
+JUMP *LAP IF I030<2
 DOUT OT#(3) OFF
+DOUT OT#(4) OFF
 END
 ```
 
@@ -420,7 +422,7 @@ END
 - Task kia có thể chen vào giữa hai lệnh đọc biến dùng chung. Sắp thứ tự đọc sao cho nếu bị chen thì kết quả chỉ lệch về phía an toàn.
 - `PWAIT SUB1`: job chính chờ SUB1 chạy tới END. Job chính tới END cũng tự chờ mọi task con xong rồi mới kết thúc chu kỳ.
 - Mỗi trục chỉ do **một** task điều khiển tại một thời điểm. Hai task cùng di chuyển R1 sẽ báo **AL4004**.
-- Task con chỉ chạy ở **PLAY**. Trong TEACH, FWD bỏ qua `PSTART` / `PWAIT`. Ví dụ: `JOB_MAU/VD10_PSTART_CAPPHOI`.
+- Task con chỉ chạy ở **PLAY**. Trong TEACH, FWD bỏ qua `PSTART` / `PWAIT`. Ví dụ: `JOB_MAU/VD15_PSTART_CAPPHOI`.
 
 Vùng giao thoa quanh **trạm nạp khay A** được kiểm tra giữa hai robot: robot vào vùng khi robot kia đang ở trong sẽ báo **AL4002**. Vì vậy chỉ báo cho tủ kia (`DOUT OT#(9) ON`) **sau khi** robot của mình đã ra khỏi vùng.
 
@@ -467,29 +469,67 @@ T_tool = tịnh tiến 50 mm theo z (đầu hút TOOL#0, đổi ở tab SETUP).
 - **MOVJ** nội suy góc khớp, không tính IK dọc đường nên đi qua điểm kỳ dị bình thường. Đổi lại, đường đi của TCP là đường cong.
 - Cách tránh: đi xa / đổi tư thế lớn bằng MOVJ; dùng MOVL cho đoạn ngắn sát vật; giữ B xa 90°. Đầu hút thẳng đứng xuống (cách gắp thông thường) có B ≈ q₂ − q₃, thường trong khoảng −40° … +60°, cách xa 90°.
 
-Xem minh họa: job `VD09_KY_DI_MOVL` (báo AL3003) và `VD09_KY_DI_MOVJ` (chạy được), mục 11.
+Xem minh họa: job `VD07_KY_DI_MOVL` (báo AL3003) và `VD07_KY_DI_MOVJ` (chạy được), mục 11.
 
 ## 11. Job mẫu (thư mục JOB_MAU)
 
-Thư mục `JOB_MAU/` có sẵn các job chạy được ngay cho những trường hợp hay gặp. Mở bằng **LOAD .JBI** ở tab JOB INFORM, rồi **CHECK** → **CON TRO -> 0000** → **FWD** từng bước → **PLAY / 1 CYCLE / START**. Đầu mỗi file có ghi chú giải thích.
+Thư mục `JOB_MAU/` là **thư viện job** theo bố trí hiện tại (1 băng tải chung, R1 / R2 đối diện, 4 khay, May PT 2 đầu vào). Các job xếp theo 4 bậc, **từ một robot lẻ lên cả phòng**. Mở bằng **LOAD .JBI** ở tab JOB INFORM, trên **đúng pendant** (job R1 → TP TỦ 1, job R2 → TP TỦ 2), rồi **CHECK** → **CON TRO -> 0000** → **FWD** từng bước → **PLAY / 1 CYCLE / START**. Đầu mỗi file có ghi chú; `JOB_MAU/README.md` mô tả chi tiết.
 
-| File | Nội dung | Lệnh chính |
-|---|---|---|
-| `VD01_DI_CHUYEN` | Di chuyển cơ bản, không I/O | MOVJ, MOVL, IMOV |
-| `VD02_GAP_DAT` | Gắp mẫu từ BT1 đặt vào ô 1 khay A, xử lý lỗi cảm biến và lỗi hút | PULSE, DOUT, WAIT … T=, JUMP … IF, MSG |
-| `VD03_VONG_LAP` | Đi 4 góc hình vuông, lặp 3 lần có đếm | SET, INC, *NHAN, JUMP … IF |
-| `VD04_MOVC_CUNG_TRON` | Vẽ đường tròn bằng 2 cung | MOVC (2 dòng liền nhau) |
-| `VD05_USER_FRAME` | Hình chữ nhật theo hệ USER#1 trên bàn | UF#(1), UF#(0) |
-| `VD06_SFTON_DICH_QUY_DAO` | Vẽ 1 hình vuông 3 lần, mỗi lần lệch 50 mm | SFTON, SFTOFF, SETE, ADD R |
-| `VD07_CALL_JOB_CON` | Gọi job con `VD07_CHAM_DIEM` ở 3 điểm, rồi về HOME (job có sẵn `LAB_HOME`) | CALL, RET |
-| `VD08_TU1_LIEN_DONG` + `VD08_TU2_LIEN_DONG` | R1 (TỦ 1) và R2 (TỦ 2) chạy cùng lúc, bắt tay 4 bước qua dây I/O. Nạp `TU2` trên pendant TỦ 2, START TỦ 2 trước | DOUT OT#(9), WAIT IN#(10) |
-| `VD09_KY_DI_MOVL` | MOVL qua gần điểm kỳ dị cổ tay → **AL3003** (cố ý) | MOVL |
-| `VD09_KY_DI_MOVJ` | Cùng 2 điểm nhưng dùng MOVJ → chạy bình thường | MOVJ |
-| `VD10_PSTART_CAPPHOI` | Đa nhiệm trong TỦ 1: R1 gắp mẫu trong lúc task con `VD10_CAPPHOI_SUB` chạy BT1 và cấp phôi | PSTART, PWAIT, WAIT B |
+**Bậc 1 – Một robot, chuyển động (không I/O)**
 
-- Job con (`VD07_CHAM_DIEM`, `VD10_CAPPHOI_SUB`) nằm cùng thư mục; chương trình tìm job con trong thư mục của job vừa mở.
-- Thử nhánh xử lý lỗi của `VD02`: tab I/O → FORCE IN#1 = OFF, rồi chạy lại.
-- Các job này phục vụ tham khảo. `VD02` gần giống lời giải Bài 2 và Bài 4: khi làm bài, hãy tự viết job của mình.
+| File | Tủ | Nội dung | Lệnh chính |
+|---|---|---|---|
+| `VD01_R1_DI_CHUYEN` | 1 | R1: HOME → trạm 1 → ô 0 khay trạm xếp 1 → HOME | MOVJ, MOVL, IMOV |
+| `VD02_R2_DI_CHUYEN` | 2 | Như VD01 cho R2, chỉ dùng TP TỦ 2 (TỦ 1 để TEACH) | SETROBOT 2 |
+| `VD03_VONG_LAP` | 1 | Hình vuông, lặp 3 lần có đếm | SET, INC, JUMP … IF |
+| `VD04_MOVC_CUNG_TRON` | 1 | Đường tròn bằng 2 cung | MOVC |
+| `VD05_USER_FRAME` | 1 | Hình chữ nhật theo USER#1 trên bàn | UF#(1), UF#(0) |
+| `VD06_SFTON_LUOI_KHAY` | 1 | Chạm lần lượt mọi ô khay, chỉ dạy ô 0, ô khác tính từ I010/I011/R010/R011 | SFTON, SETE, DIV/MUL |
+| `VD07_KY_DI_MOVL` / `_MOVJ` | 1 | MOVL qua gần điểm kỳ dị cổ tay → **AL3003** (cố ý); cùng 2 điểm bằng MOVJ → chạy được | MOVL / MOVJ |
+
+**Bậc 2 – Một robot + cảm biến / thiết bị**
+
+| File | Tủ | Nội dung | Lệnh chính |
+|---|---|---|---|
+| `VD08_R1_GAP_DAT` | 1 | Cấp 1 phôi, chặn trạm 1, gắp, đọc mã vạch → khay hoặc thùng loại, xử lý lỗi | PULSE, WAIT … T=, DIN, JUMP … IF |
+| `VD09_R1_DOI_KHAY` | 1 | Đổi khay với May PT: trạm xếp 1 → đầu vào 1, lấy khay rỗng ở cửa ra 1 | WAIT IN#(8), PULSE OT#(6) |
+| `VD10_R2_DOI_KHAY` | 2 | Như VD09 cho R2 (đầu vào 2, OT#8), mang khay sát máy bằng MOVL | WAIT IN#(8), PULSE OT#(8) |
+
+**Bậc 3 – Job con (kỹ năng) và ghép job con**
+
+| File | Nội dung |
+|---|---|
+| `VD11_CALL_JOB_CON` + `VD11_CHAM_DIEM` | CALL / RET đơn giản, job có sẵn `LAB_HOME` |
+| `KN_R1_GAP_TRAM1`, `KN_R1_DAT_KHAY`, `KN_R1_BO_THUNG`, `KN_R1_DOI_KHAY` | Kỹ năng của R1 (TỦ 1) |
+| `KN_R2_GAP_TRAM2`, `KN_R2_DAT_KHAY`, `KN_R2_BO_THUNG`, `KN_R2_DOI_KHAY` | Kỹ năng của R2 (TỦ 2) |
+| `VD12_R1_TRAM_DON` | R1 **chạy một mình cả lô** chỉ bằng CALL các `KN_R1_*` (TỦ 2 để TEACH) |
+
+**Bậc 4 – Phối hợp**
+
+| File | Nội dung |
+|---|---|
+| `VD13_TU1_LIEN_DONG` + `VD13_TU2_LIEN_DONG` | Hai tủ bắt tay 4 bước qua dây OT#9 → IN#10 |
+| `VD14_TU2_R2_TRAM2` + `VD14_TU1_BANGTAI` | R2 chạy một mình cả lô; TỦ 1 chỉ chạy băng tải (R1 đứng yên) vì băng tải thuộc TỦ 1 |
+| `VD15_PSTART_CAPPHOI` + `VD15_CAPPHOI_SUB` | Đa nhiệm trong TỦ 1: task con lo băng tải + cấp phôi, R1 gắp |
+| `VD16_TU1_TOAN_PHONG` + `VD14_TU2_R2_TRAM2` | **Cả phòng** ghép từ kỹ năng, cùng chức năng với `LAB_WORKCELL_AUTO`. Job TỦ 2 giữ nguyên như VD14 |
+
+**Quy ước của thư viện kỹ năng** (để ghép job con không giẫm lên nhau):
+
+- Job con dùng chung thanh ghi và biến P với job gọi trong cùng tủ (CALL chưa có tham số), nên truyền dữ liệu qua biến:
+  - vào: `B023` = 1 thì R1 chia phôi cho R2 (gắp xong, trạm 2 trống thì hạ chặn);
+  - ra: `B020` = 1 đã hút phôi / 0 hết lô; `B021` = kết quả mã vạch (1 tốt, 0 lỗi);
+  - trạng thái: `I001` mẫu loại, `I002` ô khay tiếp theo, `I003` mẫu tốt; `I010`/`I011`/`R010`/`R011` do tab SAN XUAT ghi.
+- Vùng riêng: job chính dùng `P000`–`P049`, kỹ năng R1 `P100`–`P120`, kỹ năng R2 `P150`–`P170`; biến tạm của kỹ năng `I024`–`I026`, `R024`–`R025`. Dạy lại điểm trong kỹ năng thì mở và lưu chính job kỹ năng đó.
+- Nhánh lỗi trong kỹ năng (không có phôi, hút hỏng, May PT chưa sẵn sàng) bật đèn OT#7, hiện MSG rồi **PAUSE**: sửa xong nhấn START để thử lại.
+- `CALL JOB:... IF B021=1` gọi có điều kiện, nên job chính rất ngắn: xem `VD12_R1_TRAM_DON`.
+
+**Chạy cặp 2 tủ**: nạp job TỦ 2 trên TP TỦ 2 → PLAY + START (chạy nền), rồi nạp job TỦ 1 trên TP TỦ 1 → PLAY + START.
+
+Số đo tham khảo (OVR 100, lô 30 = 24 tốt + 6 loại): `VD12` (R1 một mình) ~59 s, `VD14` (R2 một mình) ~58 s, `VD16` (cả phòng) ~36 s.
+
+- Job con nằm cùng thư mục với job gọi; chương trình tìm job con trong thư mục của job vừa mở.
+- Thử nhánh lỗi của `VD08`: tab I/O → FORCE IN#1 = OFF (hoặc IN#2 = OFF), rồi chạy lại.
+- Các job này để tham khảo. `VD08` gần giống lời giải Bài 2 và Bài 4: khi làm bài, hãy tự viết job của mình.
 
 ---
 

@@ -1,14 +1,14 @@
 /JOB
 //NAME VD03_VONG_LAP
 //POS
-' VD03 - Vong lap co dem: di qua 4 goc mot hinh vuong, lap 3 lan
+' VD03 - BAC 1: vong lap co dem (R1). Di qua 4 goc hinh vuong 60 mm, lap 3 lan.
 ' Dung: SET / INC thanh ghi I, nhan *VONG, JUMP ... IF, PULSE den bao moi vong.
-' Xem I001 tang dan o tab BIEN (hoac I000 tren LCD).
+' Xem I001 tang dan o tab BIEN. Hinh vuong nam o vung trong phia truoc R1 (giua thung loai 1 va cua ra 1).
 C00000=0.00,15.00,25.00,0.00,-10.00,0.00
-P010=230.0,-60.0,130.0,180.0,0.0,0.0
-P011=290.0,-60.0,130.0,180.0,0.0,0.0
-P012=290.0,0.0,130.0,180.0,0.0,0.0
-P013=230.0,0.0,130.0,180.0,0.0,0.0
+P010=-260.0,-40.0,130.0,180.0,0.0,0.0
+P011=-200.0,-40.0,130.0,180.0,0.0,0.0
+P012=-200.0,20.0,130.0,180.0,0.0,0.0
+P013=-260.0,20.0,130.0,180.0,0.0,0.0
 //INST
 NOP
 SETROBOT 1

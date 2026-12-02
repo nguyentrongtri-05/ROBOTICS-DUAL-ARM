@@ -1,0 +1,25 @@
+/JOB
+//NAME VD02_R2_DI_CHUYEN
+//POS
+' VD02 - BAC 1, MOT ROBOT: di chuyen co ban R2 tren TU 2 (cam pendant TU 2 truoc khi nap job).
+' R2 dat tai (440, 0) mm, khong xoay: cung quay LUNG ve bang tai. TU 1 de TEACH, R1 dung yen.
+' Duong di: HOME -> tren tram 2 -> ha -> nang -> tren o 0 khay tram xep 2 -> ha -> nang -> tram 2 -> HOME.
+' Tu khay ve HOME phai qua tram 2: di thang tu khay ve HOME, canh tay cham May PT.
+C00000=0.00,15.00,25.00,0.00,-10.00,0.00
+P011=220.0,120.0,110.0,180.0,0.0,0.0
+P012=220.0,120.0,60.0,180.0,0.0,0.0
+P013=425.0,265.0,95.0,180.0,0.0,0.0
+P014=425.0,265.0,60.0,180.0,0.0,0.0
+//INST
+NOP
+SETROBOT 2
+MOVJ C00000 VJ=50.00
+MOVJ P011 VJ=60.00
+MOVL P012 V=100.0
+MOVL P011 V=250.0
+MOVJ P013 VJ=60.00
+MOVL P014 V=100.0
+MOVL P013 V=250.0
+MOVJ P011 VJ=60.00
+MOVJ C00000 VJ=50.00
+END

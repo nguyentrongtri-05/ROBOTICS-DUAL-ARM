@@ -1,0 +1,40 @@
+/JOB
+//NAME VD06_SFTON_LUOI_KHAY
+//POS
+' VD06 - BAC 1: dich quy dao SFTON theo luoi o khay (R1). Chi day 1 diem (o 0), cac o khac tinh bang bien.
+' So o I010, so cot I011, buoc o R010 / R011 (mm) do tab SAN XUAT ghi san (mac dinh 6 o = 2 hang x 3 cot).
+' O k: cot = k mod I011 -> dich X = cot * R010; hang = k / I011 (chia nguyen) -> dich Y = hang * R011.
+' SETE P040 (1) R001: gan thanh phan X cua P040; SFTON P040 cong vector P040 vao moi diem phia sau; SFTOFF tat.
+' Robot cham xuong tren tung o khay tram xep 1 (khong mang mau). Day la phan loi cua KN_R1_DAT_KHAY.
+C00000=0.00,15.00,25.00,0.00,-10.00,0.00
+P030=-65.0,-265.0,95.0,180.0,0.0,0.0
+P031=-65.0,-265.0,60.0,180.0,0.0,0.0
+P040=0.0,0.0,0.0,0.0,0.0,0.0
+//INST
+NOP
+SETROBOT 1
+SET I002 0
+MOVJ C00000 VJ=50.00
+*LOP
+' I004 = hang, I007 = cot
+SET I004 I002
+DIV I004 I011
+SET I005 I004
+MUL I005 I011
+SET I007 I002
+SUB I007 I005
+SET R001 I007
+MUL R001 R010
+SET R002 I004
+MUL R002 R011
+SETE P040 (1) R001
+SETE P040 (2) R002
+SFTON P040
+MOVJ P030 VJ=60.00
+MOVL P031 V=150.0
+MOVL P030 V=250.0
+SFTOFF
+INC I002
+JUMP *LOP IF I002<I010
+MOVJ C00000 VJ=50.00
+END

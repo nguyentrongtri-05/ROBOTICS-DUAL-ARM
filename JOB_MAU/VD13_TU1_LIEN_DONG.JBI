@@ -1,15 +1,16 @@
 /JOB
-//NAME VD08_TU1_LIEN_DONG
+//NAME VD13_TU1_LIEN_DONG
 //POS
-' VD08 - Hai tu dieu khien bat tay bang day I/O (job nay chay tren TU 1 / R1)
+' VD13 - BAC 4, HAI TU: bat tay bang day I/O (job nay chay tren TU 1 / R1).
 ' Moi robot co tu + Teach Pendant rieng, KHONG dung chung bien. TU 1 OT#9 noi vao IN#10 cua TU 2 va nguoc lai.
-' Chay: nap VD08_TU2_LIEN_DONG tren pendant TU 2 -> PLAY + START; nap job nay tren TU 1 -> PLAY + START.
+' Chay: pendant TU 2 nap VD13_TU2_LIEN_DONG -> PLAY + START; pendant TU 1 nap job nay -> PLAY + START.
 ' Bat tay 4 buoc: TU 1 OT#9 ON (xong vong 1) -> TU 2 lam vong 2, OT#9 ON -> TU 1 ha OT#9 -> TU 2 ha OT#9.
 C00000=0.00,15.00,25.00,0.00,-10.00,0.00
 C00001=-35.00,30.00,20.00,0.00,-30.00,0.00
 C00002=-35.00,10.00,40.00,0.00,-30.00,0.00
 //INST
 NOP
+SETROBOT 1
 DOUT OT#(9) OFF
 MOVJ C00000 VJ=50.00
 ' Vong 1 cua R1 (R2 dang chay cung luc tren TU 2)
@@ -24,5 +25,5 @@ MOVJ C00000 VJ=40.00
 ' Cho TU 2 bao xong (IN#10 = OT#9 cua TU 2), roi ha tin hieu cua minh
 WAIT IN#(10)=ON T=30.00
 DOUT OT#(9) OFF
-MSG "VD08: ca 2 robot da xong"
+MSG "VD13: ca 2 robot da xong"
 END

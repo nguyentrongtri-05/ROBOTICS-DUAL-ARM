@@ -1,0 +1,35 @@
+/JOB
+//NAME KN_R1_DAT_KHAY
+//POS
+' KY NANG R1 (TU 1): dat phoi dang hut vao o I002 cua khay o tram xep 1, roi I002 + 1, I003 + 1.
+' O k: cot = k mod I011 (dich R010 mm theo X), hang = k / I011 (dich R011 mm theo Y).
+'   I010 / I011 / R010 / R011 do tab SAN XUAT ghi san (so o, so cot, buoc o).
+' Job goi phai kiem tra khay day (I002 >= I010) va goi KN_R1_DOI_KHAY truoc.
+' Dung rieng: P102-P103 (o 0), P120 (vector dich), I024-I026, R024-R025.
+P102=-65.0,-265.0,95.0,180.0,0.0,0.0
+P103=-65.0,-265.0,30.0,180.0,0.0,0.0
+P120=0.0,0.0,0.0,0.0,0.0,0.0
+//INST
+NOP
+SET I024 I002
+DIV I024 I011
+SET I025 I024
+MUL I025 I011
+SET I026 I002
+SUB I026 I025
+SET R024 I026
+MUL R024 R010
+SET R025 I024
+MUL R025 R011
+SETE P120 (1) R024
+SETE P120 (2) R025
+SFTON P120
+MOVJ P102 VJ=100.00
+MOVL P103 V=400.0
+DOUT OT#(1) OFF
+MOVL P102 V=400.0
+SFTOFF
+INC I002
+INC I003
+RET
+END

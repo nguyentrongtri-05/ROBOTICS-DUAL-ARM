@@ -1,0 +1,30 @@
+/JOB
+//NAME VD01_R1_DI_CHUYEN
+//POS
+' VD01 - BAC 1, MOT ROBOT: di chuyen co ban R1 (TU 1). MOVJ / MOVL / IMOV, khong dung I/O.
+' R1 dat o goc WORLD, de xoay 180 deg: quay LUNG ve bang tai, di vong sau lung toi cac tram.
+' Duong di: HOME -> tren tram 1 (bang tai) -> ha -> nang -> tren o 0 khay tram xep 1 -> ha -> IMOV len -> HOME.
+' Chay: pendant TU 1 -> LOAD .JBI -> CHECK -> CON TRO -> 0000 -> FWD tung buoc, roi PLAY / 1 CYCLE / START.
+' P = X,Y,Z (mm), Rx,Ry,Rz (deg) he WORLD; dau hut thang dung xuong: Rx=180 Ry=0 Rz=0. C = goc khop (deg).
+C00000=0.00,15.00,25.00,0.00,-10.00,0.00
+P000=220.0,-120.0,110.0,180.0,0.0,0.0
+P001=220.0,-120.0,60.0,180.0,0.0,0.0
+P002=-65.0,-265.0,95.0,180.0,0.0,0.0
+P003=-65.0,-265.0,60.0,180.0,0.0,0.0
+//INST
+NOP
+SETROBOT 1
+' HOME bang bien C (goc khop) - MOVJ: nhanh, duong di cua TCP la duong cong
+MOVJ C00000 VJ=50.00
+' Toi diem tiep can phia tren tram 1 bang MOVJ
+MOVJ P000 VJ=60.00
+' Ha thang xuong / nang thang len bang MOVL (mm/s)
+MOVL P001 V=100.0
+MOVL P000 V=250.0
+' Sang phia tren o 0 khay tram xep 1
+MOVJ P002 VJ=60.00
+MOVL P003 V=100.0
+' IMOV: di tuong doi so voi vi tri hien tai (len 40 mm)
+IMOV Z=40.0 V=150.0
+MOVJ C00000 VJ=50.00
+END
