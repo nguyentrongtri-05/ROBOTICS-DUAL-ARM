@@ -113,7 +113,7 @@ function [res, nextPc, didWork] = execInstr(app, lin, pc, prog)
         r = str2double(tok{1});
         if r == app.S.curCab
             app.S.activeRobot = r;
-            updateAll(app);
+            requestRedraw(app);
         elseif r == 1 || r == 2
             % Moi robot co tu dieu khien (YRC1000micro) rieng: job tren tu nay khong dieu khien duoc robot kia
             raiseAlarm(app, 2008, sprintf('SETROBOT %d: TU %d chi dieu khien %s - R%d thuoc TU %d, viet job rieng cho tu do (dong %04d)', ...
@@ -129,14 +129,14 @@ function [res, nextPc, didWork] = execInstr(app, lin, pc, prog)
         app.S.runFrame = 'USER1';
         app.S.coordMode = 'USER1';
         updateCoordButtons(app);
-        updateAll(app);
+        requestRedraw(app);
         return;
     end
     if startsWith(u, 'UF#(0)') || startsWith(u, 'FRAME WORLD') || startsWith(u, 'FRAME BASE')
         app.S.runFrame = 'WORLD';
         app.S.coordMode = 'WORLD';
         updateCoordButtons(app);
-        updateAll(app);
+        requestRedraw(app);
         return;
     end
 
@@ -231,7 +231,7 @@ function [res, nextPc, didWork] = execInstr(app, lin, pc, prog)
         end
         setVar(app, tok{2}, v);
         refreshRegList(app, false);
-        updateAll(app);
+        requestRedraw(app);
         return;
     end
     tok = regexp(u, '^(INC|DEC)\s+([IBR]\d+)$', 'tokens', 'once');
@@ -244,7 +244,7 @@ function [res, nextPc, didWork] = execInstr(app, lin, pc, prog)
         end
         if strcmp(tok{1}, 'INC'), setVar(app, tok{2}, a + 1); else, setVar(app, tok{2}, a - 1); end
         refreshRegList(app, false);
-        updateAll(app);
+        requestRedraw(app);
         return;
     end
 

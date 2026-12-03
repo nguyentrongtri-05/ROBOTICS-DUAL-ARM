@@ -1,6 +1,6 @@
 function ok = waitSeconds(app, t)
     ok = true;
-    paceStart(app);
+    if ~app.S.running, paceStart(app); end   % dang chay: giu moc dieu nhip cua runProgram
     for k = 1:round(t / app.S.simDt)
         if ~motionOk(app)
             ok = false;

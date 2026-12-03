@@ -13,7 +13,7 @@ function res = moveRobot(app, rIdx, qGoal, linType, T, arcMid, untilCond)
         res = 'alarm';
         return;
     end
-    paceStart(app);
+    if ~app.S.running, paceStart(app); end   % dang chay: giu moc dieu nhip cua runProgram
     while true
         if ~motionOk(app)
             res = 'hold';
@@ -33,5 +33,5 @@ function res = moveRobot(app, rIdx, qGoal, linType, T, arcMid, untilCond)
         end
     end
     releaseAxis(app, rIdx);
-    updateAll(app);
+    requestRedraw(app);
 end

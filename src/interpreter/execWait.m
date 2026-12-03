@@ -18,7 +18,7 @@ function res = execWait(app, condStr, tStr, pc)
     end
     t0 = app.S.simTime;
     shown = false;
-    paceStart(app);
+    if ~app.S.running, paceStart(app); end   % dang chay: giu moc dieu nhip cua runProgram
     while true
         if evalCond(app, condStr), return; end
         if app.S.simTime - t0 >= tmo - 1e-9

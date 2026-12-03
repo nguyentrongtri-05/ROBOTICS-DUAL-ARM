@@ -9,7 +9,7 @@ function res = waitSubTasks(app, slot)
         return;
     end
     shown = false;
-    paceStart(app);
+    if ~app.S.running, paceStart(app); end   % dang chay: giu moc dieu nhip cua runProgram
     while anyAlive(app, slot)
         if ~shown
             if slot > 0

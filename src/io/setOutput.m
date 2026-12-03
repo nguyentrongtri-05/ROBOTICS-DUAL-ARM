@@ -4,7 +4,7 @@ function setOutput(app, n, val)
 %   S.out(7) = OR cua 2 den (de ve canh 3D).
     if n == 9 || n == 10
         app.S.xout(app.S.curCab, n - 8) = logical(val);
-        updateAll(app);
+        requestRedraw(app);
         return;
     end
     if n < 1 || n > 8, return; end
@@ -35,5 +35,5 @@ function setOutput(app, n, val)
                 startAnalyzer(app, 1 + (n == 8));   % OT#6 dau vao 1 (TU 1), OT#8 dau vao 2 (TU 2)
             end
     end
-    updateAll(app);
+    requestRedraw(app);
 end
