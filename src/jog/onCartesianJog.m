@@ -1,12 +1,16 @@
-function onCartesianJog(app, axisIdx, dirSign)
+function onCartesianJog(app, axisIdx, dirSign, scale)
+% scale: so buoc jog trong 1 lan (giu nut: ti le thoi gian da troi qua - jogHoldTick); mac dinh 1
+    if nargin < 4, scale = 1; end
     if strcmp(app.S.coordMode, 'JOINT')
-        onStepJoint(app, axisIdx, dirSign);
+        onStepJoint(app, axisIdx, dirSign, scale);
         return;
     end
     if ~canJog(app), return; end
     rIdx = app.S.activeRobot;
     [~, T_tcp] = fkR(app, rIdx, app.S.qDeg(rIdx, :));
     [~, dL, dR] = getJogSteps(app);
+    dL = dL * scale;
+    dR = dR * scale;
     dPos = [0; 0; 0];
     dRot = [0; 0; 0];
     if axisIdx <= 3

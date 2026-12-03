@@ -73,6 +73,8 @@ function S = createInitialState(baseDir, jbiFile)
     S.orbitP0 = [0 0];
     S.orbitV0 = [0 0];
     S.keyJog = false;
+    S.jogHold = [];              % nut jog dang nhan giu (startJogHold / jogHoldTick / stopJogHold)
+    S.jogHoldDelay = 0.35;       % giu nut lau hon (s) thi jog lien tuc
 
     % Phoi mau, bang tai, khay
     % Cac phoi mau dang co tren day chuyen (toi da S.maxSamples), moi phan tu:

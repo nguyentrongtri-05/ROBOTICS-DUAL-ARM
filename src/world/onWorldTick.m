@@ -1,6 +1,9 @@
 function onWorldTick(app, ~, ~)
     try
         if isempty(app.fig) || ~isvalid(app.fig), return; end
+        if ~isempty(app.S.jogHold)
+            jogHoldTick(app);     % dang giu nut jog
+        end
         if app.S.running || app.S.busy || app.S.inCell || app.S.inSubTick
             % Khi robot chay, the gioi duoc buoc theo dong ho mo phong trong vong lap.
             % inCell / inSubTick: timer chen vao giua 1 buoc cell (drawnow trong updateAll)

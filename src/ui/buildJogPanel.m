@@ -11,14 +11,14 @@ function buildJogPanel(app, parent)
         yP = 0.845 - (jj-1)*0.135;
         limJ = app.S.jointLimitsDeg(jj, :);
         mkTxt(pJog, sprintf('%s:', app.S.jointNames{jj}), [0.010 yP 0.095 0.12], 'w', cJ, 8, 'left');
-        mkBtn(pJog, '-', [0.108 yP 0.045 0.12], [0.28 0.33 0.42], @(~,~) onStepJoint(app, jj, -1), 9);
+        holdBtn(app, mkBtn(pJog, '-', [0.108 yP 0.045 0.12], [0.28 0.33 0.42], [], 9), @(s) onStepJoint(app, jj, -1, s));
         app.UI.sldJoint(jj) = uicontrol('Parent', pJog, 'Style', 'slider', ...
             'Min', limJ(1), 'Max', limJ(2), 'Value', app.S.qDeg(1, jj), ...
             'SliderStep', [1/(limJ(2)-limJ(1)), 10/(limJ(2)-limJ(1))], ...
             'Units', 'normalized', 'Position', [0.156 yP 0.235 0.12], ...
             'Tooltip', sprintf('Gioi han mem: [%.0f, %.0f] deg', limJ(1), limJ(2)), ...
             'Callback', @(src,~) onSliderJoint(app, jj, src.Value));
-        mkBtn(pJog, '+', [0.395 yP 0.045 0.12], [0.28 0.33 0.42], @(~,~) onStepJoint(app, jj, +1), 9);
+        holdBtn(app, mkBtn(pJog, '+', [0.395 yP 0.045 0.12], [0.28 0.33 0.42], [], 9), @(s) onStepJoint(app, jj, +1, s));
         app.UI.edtJoint(jj) = mkEdit(pJog, sprintf('%.1f', app.S.qDeg(1, jj)), [0.443 yP 0.082 0.12], ...
             @(src,~) onEditJoint(app, jj, src.String), [0.4 1 0.7]);
     end
@@ -36,10 +36,10 @@ function buildJogPanel(app, parent)
         cI = floor((cc-1)/3);
         xB = 0.535 + cI * 0.232;
         yB = 0.80 - rI * 0.165;
-        app.UI.btnCartNeg(cc) = mkBtn(pJog, [cartAx{cc}, '-'], [xB, yB, 0.112, 0.145], cartCol{cc}, ...
-            @(~,~) onCartesianJog(app, cc, -1), 8.5);
-        app.UI.btnCartPos(cc) = mkBtn(pJog, [cartAx{cc}, '+'], [xB + 0.116, yB, 0.112, 0.145], cartCol{cc}, ...
-            @(~,~) onCartesianJog(app, cc, +1), 8.5);
+        app.UI.btnCartNeg(cc) = holdBtn(app, mkBtn(pJog, [cartAx{cc}, '-'], [xB, yB, 0.112, 0.145], cartCol{cc}, [], 8.5), ...
+            @(s) onCartesianJog(app, cc, -1, s));
+        app.UI.btnCartPos(cc) = holdBtn(app, mkBtn(pJog, [cartAx{cc}, '+'], [xB + 0.116, yB, 0.112, 0.145], cartCol{cc}, [], 8.5), ...
+            @(s) onCartesianJog(app, cc, +1, s));
     end
 
     app.UI.btnGrip = mkBtn(pJog, 'OT#1 HUT: OFF', [0.535 0.255 0.148 0.15], [0.35 0.35 0.40], @(src, evt) onToggleGripper(app, src, evt), 7.8);
@@ -51,4 +51,10 @@ function buildJogPanel(app, parent)
     app.UI.chkKeyJog = mkChk(pJog, 'Jog phim', [0.840 0.045 0.155 0.13], app.S.keyJog, @(src, evt) onToggleKeyJog(app, src, evt), cJ);
     app.UI.chkKeyJog.Tooltip = sprintf(['Giu phim de jog lien tuc:\n 1..6 = truc +, Q W E R T Y = truc -\n', ...
         ' ESC = HOLD\n(JOINT: J1..J6, cac he khac: X Y Z Rx Ry Rz)']);
+end
+
+function h = holdBtn(app, h, stepFn)
+    % Nut jog nhan giu: Enable 'inactive' -> chuot trai goi ButtonDownFcn (Callback chi chay khi nha)
+    set(h, 'Enable', 'inactive', 'ButtonDownFcn', @(src, ~) startJogHold(app, src, stepFn), ...
+        'Tooltip', 'Nhap = 1 buoc, giu = jog lien tuc (toc do theo SPD)');
 end

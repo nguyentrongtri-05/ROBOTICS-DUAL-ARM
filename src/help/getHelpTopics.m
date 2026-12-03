@@ -16,7 +16,7 @@ function T = getHelpTopics()
         ''
         'QUY TRINH LAP TRINH 1 JOB:'
         '1. Kiem tra LCD: che do TEACH, nut SERVO: ON mau xanh, khong co ALARM.'
-        '2. Jog robot toi vi tri can day (khung 3. JOG; hoac tick "Jog phim" roi giu phim 1..6 / Q..Y).'
+        '2. Jog robot toi vi tri can day (khung 3. JOG: nhap = 1 buoc, giu nut = jog lien tuc; hoac tick "Jog phim" roi giu phim 1..6 / Q..Y).'
         '3. Tab JOB INFORM: bam + MOVJ (di chuyen tu do) hoac + MOVL (di thang) de ghi diem vao job.'
         '4. Chen lenh I/O, WAIT... bang o soan lenh: chon mau lenh, sua tham so, bam CHEN. Bam ? de xem cu phap lenh dang go.'
         '5. Bam CHECK de kiem tra loi. Bam CON TRO -> 0000 roi FWD tung buoc de chay thu cham.'

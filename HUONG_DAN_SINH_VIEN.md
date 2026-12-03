@@ -105,16 +105,16 @@ Chọn hệ tọa độ ở ô **COORD**:
 | **TOOL** | Theo trục của đầu hút (Z tool là hướng hút) | Tiến / lùi vuông góc với vật |
 | **USER#1** | Theo hệ tọa độ gắn với bàn làm việc (cài ở tab SETUP) | Bài 1, các điểm đo trên bàn |
 
-Mỗi lần bấm, robot đi một bước theo **SPD**:
+Nhấp nút jog một lần thì robot đi **một bước**. **Nhấn giữ** nút quá 0,35 s thì robot đi liên tục, nhả chuột là dừng. Robot cũng tự dừng khi chạm giới hạn khớp, ngoài tầm với hoặc sắp va chạm. Bước và tốc độ khi giữ đều theo **SPD**:
 
-| SPD | Bước khớp | Bước Đề-các |
-|---|---|---|
-| INCH | 0.2° | 0.5 mm |
-| LOW | 1° | 2 mm |
-| MED | 3° | 6 mm |
-| HIGH | 6° | 12 mm |
+| SPD | Bước khớp | Bước Đề-các | Giữ nút: khớp | Giữ nút: Đề-các |
+|---|---|---|---|---|
+| INCH | 0.2° | 0.5 mm | 4°/s | 10 mm/s |
+| LOW | 1° | 2 mm | 20°/s | 40 mm/s |
+| MED | 3° | 6 mm | 60°/s | 120 mm/s |
+| HIGH | 6° | 12 mm | 120°/s | 240 mm/s |
 
-Khi tinh chỉnh vị trí, dùng **INCH**.
+Khi tinh chỉnh vị trí, dùng **INCH** và nhấp từng bước.
 
 **Jog bằng bàn phím**: tick **Jog phim** ở khung JOG, rồi giữ phím:
 
@@ -134,7 +134,7 @@ Vào tab **HƯỚNG DẪN**, bấm **BAT DAU BAI 0 (LAM QUEN)**. Hoặc vào tab
 
 **Bước 1 – Kiểm tra LCD.** Chế độ TEACH, nút SERVO: ON màu xanh, ROBOT 1, COORD = JOINT, SPD = MED.
 
-**Bước 2 – Jog theo khớp.** Ở khung JOG, bấm − / + của S, L, U vài lần. Robot R1 di chuyển, góc khớp trên LCD thay đổi theo.
+**Bước 2 – Jog theo khớp.** Ở khung JOG, bấm − / + của S, L, U vài lần (hoặc nhấn giữ để robot đi liên tục). Robot R1 di chuyển, góc khớp trên LCD thay đổi theo.
 
 **Bước 3 – Dạy điểm 1.** Vào tab JOB INFORM, bấm **+ MOVJ**. Job xuất hiện dòng:
 

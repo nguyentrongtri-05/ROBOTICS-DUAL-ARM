@@ -1,4 +1,5 @@
 function onHold(app, ~, ~)
+    stopJogHold(app);
     if cabRunning(app, app.S.viewCab)
         holdCabTask(app, app.S.viewCab, 'HOLD');
         updateAll(app);
