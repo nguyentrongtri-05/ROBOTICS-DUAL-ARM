@@ -24,8 +24,10 @@ function moved = stepWorld(app, dt)
     hb = heldInLane(app);
     for k = idx(ord)
         y0 = app.S.smp(k).pos(2);
-        if app.S.out(4) && y0 <= app.S.stop1Y + 1e-9
-            lim = min(lim, app.S.stop1Y);    % chan tram 1 dang bat len
+        if app.S.out(4) && y0 <= app.S.stop1Y + 0.0005
+            % chan tram 1 dang bat len. Dung sai 0.5 mm nhu cam bien IN#1: phoi xep hang sau mau dang
+            % hut (vi tri tinh tu FK) co the lech ~1e-8 m qua tram -> truoc day chan khong giu, phoi troi di
+            lim = min(lim, app.S.stop1Y);
         end
         lim = min([lim, hb(hb >= y0) - app.S.convGap]);
         y1 = max(min(y0 + app.S.convSpeed * dt, lim), y0);

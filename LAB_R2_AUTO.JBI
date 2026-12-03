@@ -29,15 +29,19 @@ NOP
 ' V9: R2 gap moi phoi toi tram 2 (cuoi bang tai, IN#5) - la cac phoi R1 de chay qua tram 1.
 '   R2 co khay, thung loai va dau vao 2 May PT rieng -> khong cho TU 1 giua lo.
 '   Khay day (I002 >= I010): dua khay vao dau vao 2 May PT, lay khay rong o cua ra 2.
+'   Vua gap mau tot cho o cuoi khay -> bat OT#9 (-> IN#10 TU 1): TU 1 giu chan tram 1, phoi khong
+'   chay sang tram 2 nam cho trong luc R2 doi khay; doi khay xong ha OT#9.
 ' So luong: I010 so o / khay, I011 so cot, R010 / R011 buoc o (mm) - ghi san boi applyProdParams.
 ' Lien dong: OT#(10) -> IN#11 TU 1 = TU 2 dang chay; IN#(11) = TU 1 dang chay (bat lo)
-' Bien TU 2: I001 mau loai, I002 o khay tiep theo, I003 mau tot, I004/I005/I007 tinh dich o
+'   OT#(9) -> IN#10 TU 1 = R2 sap / dang doi khay (dung gui phoi sang tram 2)
+' Bien TU 2: I001 mau loai, I002 o khay tiep theo, I003 mau tot, I004/I005/I007 tinh dich o, I006 o sau o nay
 ' 0. Khoi tao, bao TU 1 la TU 2 da chay, cho TU 1 bat lo (IN#11 ON)
 SET I001 0
 SET I003 0
 JUMP *KHAYCU IF IN#(6)=OFF
 SET I002 0
 *KHAYCU
+DOUT OT#(9) OFF
 DOUT OT#(10) ON
 WAIT IN#(11)=ON T=30.00
 JUMP *LOITU1 IF IN#(11)=OFF
@@ -59,7 +63,13 @@ WAIT IN#(3)=ON T=1.00
 JUMP *LOIHUT IF IN#(3)=OFF
 MOVL P011 V=400.0
 JUMP *LOAIMAU IF B002=0
+' O cuoi khay (I002 + 1 >= I010): bao TU 1 giu chan tram 1 trong luc R2 doi khay
+SET I006 I002
+INC I006
+JUMP *XEP IF I006<I010
+DOUT OT#(9) ON
 ' 3. Xep vao o I002: cot = I002 mod I011 (dich R010), hang = I002 / I011 (dich R011)
+*XEP
 SET I004 I002
 DIV I004 I011
 SET I005 I004
@@ -116,6 +126,7 @@ MOVL P017 V=300.0
 DOUT OT#(2) OFF
 MOVL P016 V=400.0
 SET I002 0
+DOUT OT#(9) OFF
 MOVJ P011 VJ=100.00
 JUMP *CYCLE
 ' 5. Het lo: ve Home, bao TU 1 la TU 2 da xong (OT#10 OFF)

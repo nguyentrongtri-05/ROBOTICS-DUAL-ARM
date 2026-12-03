@@ -32,6 +32,7 @@ NOP
 '     R1 ranh -> bat chan tram 1 -> phoi dung o tram 1 (IN#1) -> R1 gap.
 '     Gap xong: tram 2 trong (IN#5 OFF) -> ha chan, phoi chay qua tram 1 toi tram 2 cho R2 (TU 2);
 '     tram 2 con phoi cho -> giu chan, phoi xep hang cho R1 (can tai: khong robot nao bi don phoi).
+'     R2 sap / dang doi khay (IN#10 = OT#9 TU 2) -> cung giu chan: phoi cho R1, khong nam cho o tram 2.
 '   Moi robot co khay, thung loai va dau vao May PT rieng -> giua lo 2 tu KHONG cho nhau.
 '   Khay day (I002 >= I010): dua khay vao dau vao 1 May PT, lay khay rong o cua ra 1 (May PT tu tra).
 ' So luong khong viet cung: I010 so o / khay, I011 so cot, R010 / R011 buoc o (mm) - tab SAN XUAT
@@ -69,9 +70,10 @@ MOVL P001 V=400.0
 DOUT OT#(1) ON
 WAIT IN#(2)=ON T=1.00
 JUMP *LOIHUT IF IN#(2)=OFF
-' Chia phoi: tram 2 con phoi cho (IN#5 ON) -> giu chan, phoi sau xep hang cho R1;
-'   tram 2 trong -> ha chan, phoi sau chay sang R2
+' Chia phoi: tram 2 con phoi cho (IN#5 ON) hoac R2 doi khay (IN#10 ON) -> giu chan, phoi sau
+'   xep hang cho R1; con lai -> ha chan, phoi sau chay sang R2
 JUMP *GIUCHAN IF IN#(5)=ON
+JUMP *GIUCHAN IF IN#(10)=ON
 DOUT OT#(4) OFF
 *GIUCHAN
 MOVL P000 V=400.0
