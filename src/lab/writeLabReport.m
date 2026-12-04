@@ -1,5 +1,5 @@
 function writeLabReport(app, p)
-    ex = getLabExercises(app.S.lab3Target, app.S.lab3Baseline);
+    ex = getLabExercises(app.S.lab3Target, app.S.lab3Baseline, app.S.lab3Lot);
     rows = app.S.lab.result;
     L = {'=== BAO CAO THI NGHIEM AO - YASKAWA MOTOMINI LAB WORKCELL ==='; ...
          ['Sinh vien      : ', strtrim(app.UI.edtStudent.String)]; ...

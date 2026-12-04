@@ -4,11 +4,12 @@ function onLabStart(app, ~, ~)
         return;
     end
     k = app.UI.popLab.Value;
-    ex = getLabExercises(app.S.lab3Target, app.S.lab3Baseline);
+    ex = getLabExercises(app.S.lab3Target, app.S.lab3Baseline, app.S.lab3Lot);
     if app.S.eStop
         showStatus(app, '[LAB] Nha E-STOP truoc khi bat dau bai.', 'warn', false);
         return;
     end
+    restoreLabLot(app);
     resetCellState(app);
     app.S.fault.in1Stuck = false;
     set(app.G.hTarget, 'Visible', 'off');
@@ -27,7 +28,10 @@ function onLabStart(app, ~, ~)
             setJobLines(app, ex(k).starter, false);
         case 'cycle'
             % Bai 3 xuat phat tu ban TUAN TU; sinh vien co the dung PSTART de chay song song
-            % Moi tu 1 job: TU 1 LAB_WORKCELL_SEQ (R1), TU 2 LAB_SEQ_R2 (R2)
+            % Moi tu 1 job: TU 1 LAB_WORKCELL_SEQ (R1), TU 2 LAB_SEQ_R2 (R2). Lo ngan S.lab3Lot phoi
+            % (tra lai co lo cu khi doi bai / KET THUC BAI - restoreLabLot)
+            app.S.lab.prevLot = app.S.prod.lotSize;
+            app.S.prod.lotSize = app.S.lab3Lot;
             app.S.jobFile = fullfile(app.baseDir, 'LAB_WORKCELL_SEQ.JBI');
             app.S.jobName = 'LAB_WORKCELL_SEQ';
             setJobLines(app, getSequentialInformProgram(), false);

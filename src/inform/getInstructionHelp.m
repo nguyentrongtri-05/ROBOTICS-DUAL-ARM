@@ -50,7 +50,7 @@ function H = getInstructionHelp()
 
     H(end+1) = mk('SETROBOT (robot cua tu)', '^(SETROBOT|ROBOT)\>', ...
         'SETROBOT <1|2>', {
-        'Moi robot co tu dieu khien + Teach Pendant rieng: TU 1 = R1 (lan BT1), TU 2 = R2 (lan BT2 + May PT). Job chi dieu khien robot cua tu dang chay.'
+        'Moi robot co tu dieu khien + Teach Pendant rieng: TU 1 = R1 + bang tai / cap phoi / chan tram 1, TU 2 = R2. Job chi dieu khien robot cua tu dang chay.'
         'SETROBOT 1 trong job TU 1 (hoac SETROBOT 2 trong job TU 2) chi ghi ro robot; chon robot cua tu kia -> AL2008. Job khong co SETROBOT dung robot cua tu.'
         'Muon R1 va R2 phoi hop: viet 2 job (moi tu 1 job), bat tay qua day I/O OT#9/10 -> IN#10/11 (vd JOB_MAU/VD13_TU1_LIEN_DONG + VD13_TU2_LIEN_DONG).'
         }, 'SETROBOT 1');
@@ -131,7 +131,7 @@ function H = getInstructionHelp()
     H(end+1) = mk('PSTART / PWAIT (da nhiem trong 1 tu)', '^(PSTART|PWAIT)\>', ...
         'PSTART JOB:<TEN> SUB1|SUB2   |   PWAIT SUB1|SUB2', {
         'PSTART: chay job <TEN> tren task con SUBn cua CUNG TU, SONG SONG voi job chinh (job chinh chay tiep ngay dong sau).'
-        'Trong mo phong dung o TU 1: job chinh di chuyen R1, task con lam viec I/O cung luc (vd chay BT1 + cap phoi). Task con khong dieu khien duoc R2 (R2 thuoc TU 2).'
+        'Trong mo phong dung o TU 1: job chinh di chuyen R1, task con lam viec I/O cung luc (vd chay bang tai + chan tram 1 + cap phoi). Task con khong dieu khien duoc R2 (R2 thuoc TU 2).'
         'Task con co con tro, CALL, UF#, SFTON rieng. PWAIT SUBn: job chinh cho task con chay toi END. Job chinh toi END cung tu cho moi task con xong.'
         'Dong bo giua cac task CUNG TU bang bien B / I (dung chung trong tu): task nay SET B001 1, task kia WAIT B001=1 roi SET B001 0.'
         'Moi truc chi do 1 task dieu khien tai 1 thoi diem (AL4004). Chi chay o PLAY; TEACH/FWD bo qua PSTART.'

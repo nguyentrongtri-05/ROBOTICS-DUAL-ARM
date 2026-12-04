@@ -1,5 +1,5 @@
 function onLabSelect(app, src, ~)
-    ex = getLabExercises(app.S.lab3Target, app.S.lab3Baseline);
+    ex = getLabExercises(app.S.lab3Target, app.S.lab3Baseline, app.S.lab3Lot);
     k = src.Value;
     app.UI.lblLabDesc.String = ex(k).desc;
     if app.S.lab.id ~= k

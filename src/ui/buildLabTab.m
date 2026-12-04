@@ -1,5 +1,5 @@
 function buildLabTab(app, t, cBG)
-    ex = getLabExercises(app.S.lab3Target, app.S.lab3Baseline);
+    ex = getLabExercises(app.S.lab3Target, app.S.lab3Baseline, app.S.lab3Lot);
     mkTxt(t, 'Bai:', [0.010 0.925 0.050 0.06], [1 0.85 0.35], cBG, 8, 'left');
     app.UI.popLab = uicontrol('Parent', t, 'Style', 'popupmenu', 'String', {ex.title}, 'Value', 1, ...
         'FontSize', 8, 'FontWeight', 'bold', 'Units', 'normalized', ...

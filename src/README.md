@@ -43,7 +43,7 @@ api = motomini_teach_pendant;   % mo giao dien + tra ve API dieu khien bang code
 | `jog/` | Jog khớp / Đề-các / bàn phím |
 | `kinematics/` | Động học thuận / nghịch MotoMINI (`fkR`, `ikR` theo TOOL hiện tại) |
 | `io/` | Đầu ra OT#, đầu vào IN# (cảm biến mô phỏng + FORCE), cửa an toàn, máy phân tích |
-| `world/` | Hai làn băng tải, cấp phôi OT#5 / OT#8 (`spawnSample(app, lane)`), phôi mẫu, vật lý gắp - đặt mẫu, hai khay A / B (`S.racks`, `newRacks`, `rackGeom`, `rackPoseAt('fill' \| 'station' \| 'drawer')`; hút tay cầm, đặt lên ngăn kéo), máy phân tích (`stepAnalyzer`), cổng quét mã vạch mỗi làn (`scanSample(app, k, lane)`, `S.scan(lane)`) và hai thùng loại (`binGeom`, `S.binN`) |
+| `world/` | Một băng tải chung (`stepWorld`: chạy băng, chặn trạm 1 khi OT#4 ON, trạm 2 cuối băng), bộ cấp phôi theo lô OT#5 (`spawnSample`, `S.prod`, `S.lotFed`, `applyProdParams` ghi I010/I011/R010/R011 cho cả 2 tủ), phôi mẫu, vật lý gắp - đặt mẫu, 4 khay A1/A2/B1/B2 (`S.racks`, `newRacks`, bảng trạm F/M/D mỗi phía trong `rackGeom().st`, `rackStation`, `rackAt`, `rackPoseAt`; hút tay cầm, đặt lên ngăn kéo), máy phân tích 2 đầu vào độc lập (`S.an`, `startAnalyzer`, `stepAnalyzer`: xong thì đẩy khay rỗng ra cửa ra), cổng quét mã vạch (`scanSample(app, k)`, `S.scan`) và hai thùng loại (`binGeom`, `S.binN`) |
 | `setup/` | HOME, TOOL#0, USER#1 (nhập số / dạy 3 điểm), bật tắt an toàn, reset cell |
 | `job/` | Job Editor INFORM III (danh sách dòng + con trỏ, chèn/sửa/xóa, UNDO, TEXT, NEW/LOAD/SAVE), CHECK lỗi / cảnh báo (`collectJobIssues`), dạy điểm, đường dạy điểm 3D |
 | `vars/` | Tab BIẾN: biến vị trí C/P, thanh ghi I/B/R |
@@ -56,7 +56,7 @@ api = motomini_teach_pendant;   % mo giao dien + tra ve API dieu khien bang code
 | `safety/` | Mô hình khối cầu robot, va chạm robot-robot / môi trường, vùng giao thoa |
 | `sim/` | Đồng hồ mô phỏng cố định (20 ms) & điều tốc thời gian thực |
 | `data/` | Ghi dữ liệu, xuất CSV, vẽ đồ thị |
-| `lab/` | Bài thí nghiệm ảo (Bài 0 làm quen → Bài 4 xử lý sự cố): thiết lập - chấm điểm - báo cáo. Mỗi bài có `key` cố định (`intro`, `jog`, `pick`, `cycle`, `fault`) dùng trong `onLabStart` / `gradeExercise` |
+| `lab/` | Bài thí nghiệm ảo (Bài 0 làm quen → Bài 4 xử lý sự cố): thiết lập - chấm điểm - báo cáo. Mỗi bài có `key` cố định (`intro`, `jog`, `pick`, `cycle`, `fault`) dùng trong `onLabStart` / `gradeExercise`. Bài 3 đặt lô ngắn `S.lab3Lot` (trả lại bằng `restoreLabLot`), chấm theo `S.lab3Baseline` / `S.lab3Target` |
 | `scene/` | Dựng cảnh 3D phòng thí nghiệm từ mesh STL |
 | `math/` | Ma trận biến đổi, RPY, trục-góc, cung tròn 3 điểm |
 | `util/` | Đọc/ghi file dòng, `onOff` |
@@ -70,8 +70,8 @@ api = motomini_teach_pendant;   % mo giao dien + tra ve API dieu khien bang code
 - Mỗi task con (`S.tasks{i}`) có ngữ cảnh riêng: `ctx`, CALL `stack`, robot, `runFrame`, SFTON. `runSubTasks` nạp ngữ cảnh đó vào `app.S`, chạy, rồi trả lại cho job chính, nên `execInstr` / `execMotion` dùng chung cho cả hai.
 - Trong task con `S.noBlock = true`: lệnh cần thời gian (MOVx, WAIT, TIMER, PULSE) không lặp mà trả `'op'` kèm “lệnh chờ” `S.pendingOp`; `stepSubTask` tiến lệnh chờ mỗi nhịp một bước (`motionOpStep`, `taskOpStep`). `moveRobot` của job chính dùng chung hàm bước này.
 - Job chính dừng (HOLD, alarm, PAUSE, STEP): `suspendSubTasks` hủy lệnh chờ, task con chạy lại từ dòng đó khi START. Đặt lại con trỏ / nạp job / reset cell: `resetTasks`.
-- `S.axisOwner` (R1, R2, ô 3 dự phòng) ghi task đang điều khiển robot; hai task cùng di chuyển một robot → AL4004. Task không có lệnh chuyển động (vd `VD10_CAPPHOI_SUB` trên SUB1 của TỦ 1) được gắn nhãn `I/O` (`t.label` trong `startSubTask`) thay cho `R<n>` ở log / dòng SUB.
-- Phôi mẫu là mảng `S.smp` (tối đa `S.maxSamples`), nên hai robot xử lý được hai phôi cùng lúc; băng tải xếp hàng phôi cách nhau `S.convGap` (mẫu robot vừa hút mà còn thấp trong làn băng tải cũng chặn hàng phía sau). Mỗi phôi lưu kết quả quét riêng (`scanned`, `good`), nên IN#9 (theo `S.curCab`: TỦ 1 → cuối BT1, TỦ 2 → cuối BT2) báo đúng mẫu đang ở cuối băng tải dù phía sau còn mẫu xếp hàng.
+- `S.axisOwner` (R1, R2, ô 3 dự phòng) ghi task đang điều khiển robot; hai task cùng di chuyển một robot → AL4004. Task không có lệnh chuyển động (vd `VD15_CAPPHOI_SUB` trên SUB1 của TỦ 1) được gắn nhãn `I/O` (`t.label` trong `startSubTask`) thay cho `R<n>` ở log / dòng SUB.
+- Phôi mẫu là mảng `S.smp` (tối đa `S.maxSamples`), nên hai robot xử lý được hai phôi cùng lúc; băng tải xếp hàng phôi cách nhau `S.convGap` (mẫu robot vừa hút mà còn thấp trong làn băng tải cũng chặn hàng phía sau). Mỗi phôi lưu kết quả quét riêng (`scanned`, `good`), nên IN#9 (theo `S.curCab`: TỦ 1 → phôi ở trạm 1, TỦ 2 → phôi ở trạm 2) báo đúng mẫu đang ở trạm dù phía sau còn mẫu xếp hàng.
 
 ## Hai tủ điều khiển (`src/cab/`)
 

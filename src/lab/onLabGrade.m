@@ -13,7 +13,7 @@ function rows = onLabGrade(app, ~, ~)
         return;
     end
     rows = gradeExercise(app, app.S.lab.id);
-    ex = getLabExercises(app.S.lab3Target, app.S.lab3Baseline);
+    ex = getLabExercises(app.S.lab3Target, app.S.lab3Baseline, app.S.lab3Lot);
     num = ex(app.S.lab.id).num;
     app.S.lab.result = rows;
     pass = cell2mat(rows(:, 3));

@@ -138,9 +138,10 @@ function S = createInitialState(baseDir, jbiFile)
 
     % Phong thi nghiem: bai tap, cham diem, loi gia lap
     S.lab = struct('id', 0, 'startSim', 0, 'startTime', datetime('now'), 'alarms', 0, ...
-        'blocked', 0, 'targetT', eye(4), 'result', {{}}, 'fwdSteps', 0);
-    S.lab3Baseline = 13.0;       % chu ky cap job tuan tu LAB_WORKCELL_SEQ + LAB_SEQ_R2 (OVR 100%, dong ho mo phong; v8 2 lan song song)
-    S.lab3Target = 11.0;         % muc tieu bai 3 (~85% job mau; job AUTO dat ~6.8 s)
+        'blocked', 0, 'targetT', eye(4), 'result', {{}}, 'fwdSteps', 0, 'prevLot', []);
+    S.lab3Lot = 8;               % co lo cua Bai 3 (phoi le R1, phoi chan R2; phoi 5 loi nhan -> 7 mau tot)
+    S.lab3Baseline = 32.9;       % chu ky cap job tuan tu LAB_WORKCELL_SEQ + LAB_SEQ_R2, lo S.lab3Lot (OVR 100%, dong ho mo phong, v9)
+    S.lab3Target = 18.0;         % muc tieu bai 3 (can cho R1 / R2 lam song song; cap job AUTO cung lo dat ~10.0 s)
     S.fault.in1Stuck = false;
 
     % Job

@@ -2,7 +2,7 @@ function rows = gradeExercise(app, id)
     rows = cell(0, 3);
     lr = app.S.lastRun;
     ran = ~isempty(lr) && lr.startSim >= app.S.lab.startSim;
-    ex = getLabExercises(app.S.lab3Target, app.S.lab3Baseline);
+    ex = getLabExercises(app.S.lab3Target, app.S.lab3Baseline, app.S.lab3Lot);
     key = ex(id).key;
     if ~any(strcmp(key, {'intro', 'jog'})) && ~ran
         rows(end+1, :) = {'Da chay job trong bai', 'chua chay (PLAY > START)', 0};
@@ -45,8 +45,8 @@ function rows = gradeExercise(app, id)
             rows(end+1, :) = {'Khong alarm khi chay', sprintf('%d alarm', lr.alarms), lr.alarms == 0};
             pl = lastPlaceOfKind(lr.places, 'rack');
             inA = ~isempty(pl) && isfield(pl, 'rack') && pl.rack == 1;
-            if inA, s0 = sprintf('o %d khay A', pl.slot); else, s0 = 'khong'; end
-            rows(end+1, :) = {'Mau nam trong o khay A', s0, inA};
+            if inA, s0 = sprintf('o %d khay A1', pl.slot); else, s0 = 'khong'; end
+            rows(end+1, :) = {'Mau nam trong o khay A1 (tram xep 1)', s0, inA};
             if isempty(pl)
                 rows(end+1, :) = {'Sai so dat so voi tam o khay', 'khong co lan dat vao o khay', 0};
                 rows(end+1, :) = {'Do cao tha mau', '-', 0};
@@ -85,7 +85,7 @@ function rows = gradeExercise(app, id)
                 any(strcmp(lr.stopReason, {'end', 'pause'})) && dur <= 20};
             rows(end+1, :) = {'Robot khong bat hut OT#(1)', onOff(lr.outEverOn(1), 'da bat', 'khong bat'), ~lr.outEverOn(1)};
             rows(end+1, :) = {'Bat den canh bao OT#(7)', onOff(lr.outEverOn(7), 'da bat', 'khong bat'), lr.outEverOn(7)};
-            rows(end+1, :) = {'Bang tai 1 (OT#3) da tat', onOff(app.S.out(3), 'van chay', 'da tat'), ~app.S.out(3)};
+            rows(end+1, :) = {'Bang tai (OT#3) da tat', onOff(app.S.out(3), 'van chay', 'da tat'), ~app.S.out(3)};
             rows(end+1, :) = {'Khong alarm khi chay', sprintf('%d alarm', lr.alarms), lr.alarms == 0};
     end
     for k = 1:size(rows, 1)

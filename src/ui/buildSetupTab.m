@@ -31,7 +31,7 @@ function buildSetupTab(app, t, cBG)
     mkTxt(t, 'HOME / AN TOAN', [0.010 0.350 0.980 0.06], cH, cBG, 8, 'left');
     mkBtn(t, 'DAT HOME = TU THE HIEN TAI', [0.010 0.265 0.485 0.075], [0.40 0.36 0.50], @(src, evt) onSetHome(app, src, evt), 8);
     mkBtn(t, 'VE HOME CA 2 ROBOT', [0.505 0.265 0.485 0.075], [0.28 0.42 0.58], @(src, evt) onHomeAll(app, src, evt), 8);
-    app.UI.chkZone2 = mkChk(t, 'Vung giao thoa tram nap khay A (Cube)', [0.010 0.185 0.485 0.065], app.S.zoneEnable, @(src, evt) onToggleSafety(app, src, evt), cBG);
+    app.UI.chkZone2 = mkChk(t, 'Vung giao thoa giua 2 tram gap (Cube)', [0.010 0.185 0.485 0.065], app.S.zoneEnable, @(src, evt) onToggleSafety(app, src, evt), cBG);
     app.UI.chkColl = mkChk(t, 'Phat hien va cham R1 - R2', [0.505 0.185 0.485 0.065], app.S.collEnable, @(src, evt) onToggleSafety(app, src, evt), cBG);
     app.UI.chkEnv = mkChk(t, 'Va cham moi truong (ban, bang tai, 2 khay, thung loai, may PT, tu, cot den, vach kinh, phoi)', ...
         [0.010 0.115 0.980 0.065], app.S.envCollEnable, @(src, evt) onToggleSafety(app, src, evt), cBG);

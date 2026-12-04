@@ -8,9 +8,9 @@ function T = getHelpTopics()
     T = struct('title', {}, 'body', {}, 'example', {}, 'instr', {});
 
     T(end+1) = topic('BAT DAU NHANH (nguoi moi)', {
-        'Mo phong phong thi nghiem nho voi 2 robot MotoMINI, MOI ROBOT 1 tu dieu khien YRC1000micro + Teach Pendant rieng: TU 1 = R1 (trai), TU 2 = R2 (phai). Them 2 bang tai co cong quet ma, 2 khay mau, 2 thung loai, may phan tich.'
+        'Mo phong phong thi nghiem nho voi 2 robot MotoMINI, MOI ROBOT 1 tu dieu khien YRC1000micro + Teach Pendant rieng: TU 1 = R1 (trai), TU 2 = R2 (phai). Them 1 bang tai chung (cap phoi, cong quet ma, chan tram 1), 4 khay mau, 2 thung loai, May phan tich 2 dau vao.'
         'Chon pendant dang cam o o "TP TU 1 / TP TU 2" tren thanh he thong. Moi tu co job, che do TEACH/PLAY, OVR, bien rieng; 2 tu chi noi voi nhau bang day I/O (OT#9/10 -> IN#10/11 cua tu kia).'
-        'Day chuyen 2 LAN SONG SONG (job mau MAU LAB): lan 1 = BT1 -> quet ma -> R1 -> KHAY A (tram nap giua 2 robot) / thung loai 1; lan 2 = BT2 -> quet ma -> R2 -> KHAY B / thung loai 2. R2 dua khay day (A hoac B) vao May phan tich.'
+        'SAN XUAT THEO LO (job mau MAU LAB): bang tai chung -> quet ma -> TRAM 1 (R1, chan OT#4) hoac TRAM 2 (R2, cuoi bang). R1 va R2 doi dien, quay lung ve bang tai; moi robot co khay, thung loai, dau vao May PT rieng o phia minh.'
         ''
         'CACH HOC DE NHAT: bam nut BAT DAU BAI 0 ben duoi (hoac tab THI NGHIEM > "BAI 0 - Lam quen" > BAT DAU BAI), lam theo 6 buoc trong mo ta roi bam CHAM DIEM.'
         ''
@@ -28,7 +28,7 @@ function T = getHelpTopics()
     T(end+1) = topic('GIAO DIEN TEACH PENDANT', {
         '1. HE THONG: E-STOP, SERVO, khoa TEACH / PLAY, START / HOLD, chon pendant TU 1 (R1) / TU 2 (R2), he toa do (COORD), toc do tay (SPD), override (OVR).'
         '2. LCD: thong bao trang thai, 6 goc khop, toa do TCP, I/O, thong tin chay job. Nut RESET xoa alarm.'
-        '3. JOG: nut - / + tung khop S L U R B T (hoac keo thanh truot / go goc), nut X- .. Rz+ (jog De-cac), hut OT#1, HOME, bang tai, cap phoi; dong vang ghi so mau trong khay A / B.'
+        '3. JOG: nut - / + tung khop S L U R B T (hoac keo thanh truot / go goc), nut X- .. Rz+ (jog De-cac), hut OT#1, HOME, BANG TAI (OT#3), CHAN T1 (OT#4), CAP PHOI (1 phoi); dong vang ghi so mau + vi tri 4 khay va so phoi da cap cua lo (LO n/30).'
         ''
         'CAC TAB: JOB INFORM (soan va chay job), I/O (dau ra / dau vao, cua an toan), BIEN (bien vi tri C/P, thanh ghi), SETUP (TOOL, USER#1, HOME, an toan), DU LIEU (ghi du lieu, ve do thi, CSV), THI NGHIEM (bai tap cham diem), ALARM / LOG, HUONG DAN.'
         ''
@@ -43,18 +43,20 @@ function T = getHelpTopics()
         'SERVO OFF hoac E-STOP: robot khong the chuyen dong. E-STOP dung moi thu va ngat servo: bam RESET E-STOP roi SERVO ON.'
         'Cua an toan (IN#7): mo cua khi dang PLAY -> AL1001, robot dung. Dong cua o tab I/O.'
         'ALARM: robot dung ngay. Doc ma loi tren LCD hoac tab ALARM / LOG, khac phuc nguyen nhan roi bam RESET.'
-        'Phat hien va cham: R1 - R2, moi truong (ban, bang tai, cong quet ma, 2 khay, thung loai, ngan keo May PT, vach kinh, phoi...), vung giao thoa quanh tram nap khay A. Jog bi chan hoac job bao AL400x. Bat / tat o tab SETUP.'
+        'Phat hien va cham: R1 - R2, moi truong (ban, bang tai, cong quet ma, 2 khay, thung loai, ngan keo May PT, vach kinh, phoi...), vung giao thoa tren bang tai giua 2 tram gap. Jog bi chan hoac job bao AL400x. Bat / tat o tab SETUP.'
         ''
-        'HAI KHAY: KHAY A (vang) nam o TRAM NAP giua 2 robot - R1 xep mau, IN#4 = khay A rong; KHAY B (xanh) nam o TRAM B canh R2 - R2 xep mau, IN#6 = khay B rong. O k: cot (k-1) mod 3 cach 45 mm theo X, hang cach 50 mm theo Y.'
-        'KHAY & MAY PHAN TICH: khay day 6/6 thi robot hut TAY CAM CAM (thanh mau cam tren khay) de dua khay len NGAN KEO May PT. Hut duoc khi dau hut cham mat tren tay cam (lech ngang <= 5 mm, doc tay cam <= 40 mm, Z -4..+5 mm).'
-        'Dat khay dung cho: lech <= 6 mm, xoay <= 5 deg, tha <= 8 mm. PULSE OT#(6) khi khay nam tren ngan keo -> ngan keo dong, may phan tich (IN#8 OFF), xong tra khay rong ra (IN#8 ON). Robot dua khay rong ve dung tram cu.'
-        'Job LAB_R2_AUTO (TU 2) lam tu dong: khay B day -> nhan *RACKFULL (P012..P015); TU 1 bao khay A day (IN#10) -> nhan *DOIKHAYA (P017/P018, vong qua P019/P021). Khay bi roi / nam lech: hut lai tay cam hoac bam XOA KHAY LAB (tab I/O).'
+        'BO TRI: bang tai doc +Y tai X = 220 mm: cap phoi (Y -450) -> cong quet ma (Y -330) -> TRAM 1 (Y -120, chan bat len khi OT#4 ON, IN#1, R1 gap) -> TRAM 2 (Y 120, cuoi bang, IN#5, R2 gap).'
+        '4 KHAY: phia R1 - A1 o TRAM XEP 1 (dang xep, IN#4 = rong), A2 o CUA RA 1 May PT (du phong); phia R2 - B1 o TRAM XEP 2 (IN#6 = rong), B2 o CUA RA 2. O 1: tram xep 1 X -65 Y -265, tram xep 2 X 425 Y 265 (khay quay 180 deg); tha mau o Z = 30 mm.'
+        'O KHAY: I010 so o, I011 so cot, R010 / R011 buoc o (mm, tram xep 2 am) - chuong trinh ghi san truoc moi START. O I002 (dem tu 0): cot = I002 mod I011, hang = I002 / I011 -> SETE P020, SFTON P020.'
+        'DOI KHAY (khay day 6/6): WAIT IN#(8)=ON (dau vao May PT cua tu trong, cua ra co khay rong) -> hut TAY CAM (thanh mau cam) khay day -> dat len NGAN KEO dau vao -> PULSE OT#(6) (TU 1) / OT#(8) (TU 2) -> hut khay rong o cua ra dat vao tram xep, SET I002 0. May PT tu phan tich (1.5 + 4 + 1.5 s) roi day khay rong ra cua ra.'
+        'Hut tay cam: lech ngang <= 5 mm, doc tay cam <= 40 mm, Z -4..+5 mm. Dat len ngan keo: lech <= 6 mm, xoay <= 5 deg, tha <= 8 mm. R2 mang khay sat May PT phai MOVL (MOVJ -> khay cat vao may, AL4003). Khay roi / lech: hut lai hoac bam XOA 4 KHAY LAB (tab I/O).'
         ''
-        'CAP PHOI: xung OT#(5) (TU 1) cap 1 phoi vao dau BT1, xung OT#(8) (TU 2) cap 1 phoi vao dau BT2. Dau bang tai con phoi -> khong cap them.'
+        'CAP PHOI (OT#5, TU 1): giu ON -> 1 phoi moi 0.9 s toi du lo (30 phoi); suon len -> cap ngay 1 phoi. Dau bang tai con phoi -> khong cap them. IN#12 = HET LO (da cap du + khong con phoi tren bang tai); bat lai OT#5 -> lo moi.'
+        'CHIA PHOI: R1 ranh -> OT#(4) ON, phoi dung o tram 1 cho R1. Gap xong: tram 2 trong (IN#5 OFF) -> ha chan, phoi sau chay toi tram 2 cho R2; tram 2 con phoi -> giu chan, phoi xep hang cho R1 (tu can tai).'
         ''
-        'CONG QUET MA VACH (moi bang tai 1 cong): mau di qua -> den tren cong xanh = doc nhan OK, do = loi nhan. IN#9 cua TU 1 = ket qua cua mau o cuoi BT1 (IN#1 ON), IN#9 cua TU 2 = mau o cuoi BT2 (IN#5 ON); chan cuoi trong -> ket qua lan quet gan nhat.'
-        'Phoi thu 5, 10, 15... bi loi nhan (nhan mau toi tren than phoi). Nut MAU KE TIEP o tab I/O dat phoi cap tiep theo bi loi de tap.'
-        'Mau loi: bo vao THUNG LOAI thay vi xep vao khay (R1: thung loai 1 canh R1, diem P004; R2: thung loai 2 sau BT2, diem P016). Job mau: DIN B002 IN#(9) khi mau toi cuoi bang tai, gap len roi JUMP *LOAIMAU IF B002=0.'
+        'CONG QUET MA VACH: phoi di qua -> den tren cong xanh = doc nhan OK, do = loi nhan. IN#9 cua TU 1 = ket qua cua phoi o tram 1 (IN#1 ON), IN#9 cua TU 2 = phoi o tram 2 (IN#5 ON); tram trong -> ket qua lan quet gan nhat.'
+        'Phoi thu 5, 10, 15... cua lo bi loi nhan (nhan mau toi tren than phoi). Nut MAU KE TIEP o tab I/O dat phoi cap tiep theo bi loi de tap.'
+        'Mau loi: bo vao THUNG LOAI cua robot (R1: thung loai 1, diem P004; R2: thung loai 2, diem P015). Job mau: DIN B002 IN#(9) khi phoi dung o tram, gap len roi JUMP *LOAIMAU IF B002=0.'
         ''
         'THOI QUEN TOT: luon chay thu job bang FWD voi SPD thap truoc khi PLAY; lan PLAY dau tien dat OVR 10 - 25%.'
         }, '', 0);
@@ -168,7 +170,7 @@ function T = getHelpTopics()
         }, '', 0);
 
     T(end+1) = topic('2 TU DIEU KHIEN & PSTART / PWAIT', {
-        'Moi robot co tu dieu khien YRC1000micro + Teach Pendant rieng (giong phong thi nghiem that): TU 1 = R1 (lan BT1), TU 2 = R2 (lan BT2 + May phan tich).'
+        'Moi robot co tu dieu khien YRC1000micro + Teach Pendant rieng (giong phong thi nghiem that): TU 1 = R1 + bang tai, chan tram 1, cap phoi, dau vao 1 May PT; TU 2 = R2 + dau vao 2 May PT.'
         'Chon pendant: o "TP TU 1 / TP TU 2" tren thanh he thong (doi duoc ca khi TU 1 dang chay: job TU 1 chay tiep NEN tu lenh dang do; tru khi FWD/BWD, STEP hoac co task PSTART - HOLD truoc). Moi tu co job, che do, OVR, chu ky, bien I/B/R/P rieng.'
         'Job TU 1 chi dieu khien R1; job TU 2 chi dieu khien R2. SETROBOT / I/O cua tu kia -> AL2007 / AL2008 (CHECK bao truoc).'
         ''
@@ -176,15 +178,15 @@ function T = getHelpTopics()
         'Bat tay 4 buoc: tu A bat OT#9 (yeu cau) -> tu B thay IN#10 ON, lam viec, bat OT#9 (xong) -> tu A ha OT#9 -> tu B thay IN#10 OFF, ha OT#9. Vi du: JOB_MAU/VD13_TU1_LIEN_DONG + VD13_TU2_LIEN_DONG.'
         'Chay 2 tu: pendant TU 2 -> PLAY -> START (TU 2 chay nen), roi pendant TU 1 -> PLAY -> START. Tab I/O hien I/O nhin tu tu dang cam; I/O cua tu kia ghi [TU k], ve mo.'
         ''
-        'DA NHIEM TRONG 1 TU: PSTART JOB:<TEN> SUB1 chay job <TEN> SONG SONG tren task con cua CUNG TU (o day: TU 1, vd task con chay BT1 + cap phoi trong luc R1 di chuyen).'
+        'DA NHIEM TRONG 1 TU: PSTART JOB:<TEN> SUB1 chay job <TEN> SONG SONG tren task con cua CUNG TU (o day: TU 1, vd task con chay bang tai + chan tram 1 + cap phoi trong luc R1 gap - JOB_MAU/VD15_PSTART_CAPPHOI).'
         'Task con co con tro, CALL, UF#, SFTON rieng; dung chung bien I/B/R voi job chinh cua tu. Dong bo bang bien: task nay SET B010 1, task kia WAIT B010=1 roi SET B010 0.'
         'Doc nhieu bien dung chung: task kia co the chen giua 2 lenh -> doc theo thu tu an toan hoac dung 1 bien.'
         'PWAIT SUB1: job chinh cho SUB1 toi END. Job chinh toi END cung tu cho moi task con. Moi truc chi do 1 task dieu khien (AL4004).'
         'Task con chi chay o PLAY (TEACH/FWD bo qua PSTART). Dong mau tim duoi tab JOB INFORM hien lenh dang chay cua task con / tu kia.'
         ''
-        'Job mau (v8, 2 lan song song, 6 mau tot ~6.8 s): TU 1 LAB_WORKCELL_AUTO (R1: BT1 -> khay A), TU 2 LAB_R2_AUTO (R2: BT2 -> khay B + May PT). Moi lan tu cap phoi, mau loi -> cap bu 1 phoi.'
-        'Lien dong: TU 1 OT#9 = khay A day (R2 dua khay A vao May PT, tra ve tram nap, bat OT#9 cua TU 2 = xong); OT#10 moi tu = dang chay. TU 1 cho TU 2 xong lan BT2 (IN#11 OFF) roi moi ket thuc.'
-        'Ban tuan tu (Bai 3): TU 1 LAB_WORKCELL_SEQ + TU 2 LAB_SEQ_R2: cap phoi roi moi cho, ve Home sau moi mau, toc do thap.'
+        'Job mau (lo 30 phoi ~39.9 s, ~36 mau tot / phut): TU 1 LAB_WORKCELL_AUTO (bang tai, cap phoi, R1 o tram 1), TU 2 LAB_R2_AUTO (R2 o tram 2). Giua lo 2 tu KHONG cho nhau.'
+        'Lien dong: OT#10 moi tu = dang chay lo (TU 2 cho IN#11 roi moi bat dau; TU 1 cho IN#11 OFF = TU 2 xong roi moi ket thuc). OT#9 cua TU 2 = R2 sap / dang doi khay -> TU 1 thay IN#10 ON thi giu chan tram 1.'
+        'Ban tuan tu (Bai 3): TU 1 LAB_WORKCELL_SEQ + TU 2 LAB_SEQ_R2: cap tung phoi (le R1, chan R2), chi cap tiep khi phoi truoc da gap xong, ve Home sau moi mau, toc do thap.'
         }, 'DOUT OT#(9) ON', 0);
 
     T(end+1) = topic('MA ALARM THUONG GAP', {
@@ -198,7 +200,7 @@ function T = getHelpTopics()
         'AL3002  Diem vuot gioi han mem cua khop.'
         'AL3003  MOVL / MOVC di qua (gan) diem ky di: 1 khop can vuot toc do toi da -> dung MOVJ, hoac doi tu the / quy dao (xem bang DONG HOC, F3).'
         'AL4001  Nguy co va cham R1 - R2.'
-        'AL4002  Vung giao thoa tram nap khay A dang bi robot kia chiem.'
+        'AL4002  Vung giao thoa tren bang tai giua 2 tram gap dang bi robot kia chiem.'
         'AL4003  Va cham moi truong (ban, bang tai, khay, vach kinh...) -> nang diem tiep can / doi quy dao.'
         'AL2006  PSTART khi SUBn dang chay (them PWAIT SUBn truoc), hoac PSTART / PWAIT nam trong job con / job TU 2.'
         'AL2007  Job dung I/O khong noi vao tu cua no (vd TU 1 bat OT#(2) van hut R2) -> trao doi voi tu kia qua OT#9/10 -> IN#10/11.'
